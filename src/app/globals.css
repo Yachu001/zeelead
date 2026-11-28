@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Official Zeelead Primary Palette */
+  --color-cream: #F8F7E6;        /* Rum Swizzle - Light Surface */
+  --color-forest: #152B23;       /* Timber Green - Dark Surface / Primary */
+  --color-forest-card: #1D3A2F;  /* Elevated Dark Card */
+
+  /* Official Zeelead Secondary Accents */
+  --color-straw: #EDD2A2;        /* Warm Highlight */
+  --color-vista: #84CDA7;        /* Fresh Mint Accent */
+  --color-twine: #C8A065;        /* Gold/Bronze Accent */
+  --color-cumin: #A54C2E;        /* Terracotta Accent */
+
+  /* Typography */
+  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: #F8F7E6;
+  color: #152B23;
+}

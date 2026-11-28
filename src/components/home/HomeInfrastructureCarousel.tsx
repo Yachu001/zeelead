@@ -1,0 +1,220 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Building2,
+} from "lucide-react";
+
+export interface InfraSlideItem {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  href: string;
+  ctaLabel?: string;
+}
+
+const DEFAULT_SLIDES: InfraSlideItem[] = [
+  {
+    id: "hardware-lab",
+    title: "Mobile & Laptop Service Lab",
+    description:
+      "Hands-on diagnostics, component repair, and real device servicing benches built for practical technician training at our Manjeri campus.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1920&q=85",
+    href: "/infrastructure",
+    ctaLabel: "Read More",
+  },
+  {
+    id: "finance-studio",
+    title: "Finance & Accounting Studio",
+    description:
+      "Practical bookkeeping, taxation workflows, and business financial reporting practiced in a structured workstation environment.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1920&q=85",
+    href: "/infrastructure",
+    ctaLabel: "Read More",
+  },
+  {
+    id: "management-hub",
+    title: "Management & Admin Hub",
+    description:
+      "Workplace coordination, office systems, and operational leadership practiced through real-world team scenarios.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1920&q=85",
+    href: "/infrastructure",
+    ctaLabel: "Read More",
+  },
+  {
+    id: "campus-hall",
+    title: "Campus Training & Review Space",
+    description:
+      "Dedicated learning and mentorship space for interactive sessions, lab reviews, and one-on-one career guidance.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85",
+    href: "/infrastructure",
+    ctaLabel: "Read More",
+  },
+];
+
+const AUTO_SLIDE_MS = 5500;
+
+interface HomeInfrastructureCarouselProps {
+  items?: InfraSlideItem[];
+  intervalMs?: number;
+}
+
+export function HomeInfrastructureCarousel({
+  items = DEFAULT_SLIDES,
+  intervalMs = AUTO_SLIDE_MS,
+}: HomeInfrastructureCarouselProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isCardHovered, setIsCardHovered] = useState(false);
+
+  const total = items.length;
+  const activeItem = items[activeIndex];
+
+  useEffect(() => {
+    if (isCardHovered || total <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [isCardHovered, total, intervalMs, activeIndex]);
+
+  if (total === 0 || !activeItem) return null;
+
+  const previewCards = Array.from({ length: Math.min(3, total) }, (_, idx) => {
+    const itemIndex = (activeIndex + 1 + idx) % total;
+    return {
+      item: items[itemIndex],
+      itemIndex,
+      isHalf: idx === 2,
+    };
+  });
+
+  const goPrev = () => setActiveIndex((prev) => (prev - 1 + total) % total);
+  const goNext = () => setActiveIndex((prev) => (prev + 1) % total);
+
+  return (
+    <section
+      id="infrastructure"
+      className="relative w-full min-h-[36rem] lg:min-h-[44rem] overflow-hidden bg-black text-white flex items-center pt-24 pb-16 lg:pt-32 lg:pb-24"
+    >
+      {/* FULL-WIDTH ACTIVE BACKGROUND IMAGE WITH TOP CORNER RADIUS — NO OVERLAY */}
+      <AnimatePresence mode="sync">
+        <motion.div
+          key={`bg-${activeItem.id}`}
+          initial={{ opacity: 0, scale: 1.04 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 z-0 rounded-t-[32px] sm:rounded-t-[48px] overflow-hidden pointer-events-none"
+        >
+          <img
+            src={activeItem.imageUrl}
+            alt={activeItem.title}
+            className="w-full h-full object-cover object-center"
+          />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* MAIN CONTENT: LEFT TEXT | RIGHT 2.5 CARDS FLUSH TO RIGHT END WITH NO PADDING */}
+      <div className="relative z-10 w-full max-w-[1440px] ml-auto pl-4 sm:pl-6 lg:pl-8 pr-0 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center translate-y-3 sm:translate-y-5">
+        {/* LEFT SIDE: NO BACKDROP BLUR, TEXT SHADOW FOR READABILITY, GREEN READ MORE BUTTON */}
+        <div className="lg:col-span-5 flex items-center justify-start pr-4 lg:pr-0">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`left-${activeItem.id}`}
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full max-w-md scale-[0.9] origin-left flex flex-col justify-center items-start text-left space-y-3"
+            >
+              <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#82f525] [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
+                <Building2 className="w-3.5 h-3.5 text-[#82f525]" />
+                <span>
+                  Campus Infrastructure • 0{activeIndex + 1} / 0{total}
+                </span>
+              </div>
+
+              <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.1] text-white [text-shadow:0_3px_14px_rgba(0,0,0,0.9)]">
+                {activeItem.title}
+              </h2>
+
+              <p className="text-xs sm:text-sm text-white leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
+                {activeItem.description}
+              </p>
+
+              <div className="pt-0.5">
+                <Link
+                  href={activeItem.href}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#82f525] hover:bg-white text-[#071A10] font-heading font-bold text-xs shadow-lg transition-all"
+                >
+                  <span>{activeItem.ctaLabel || "Read More"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        {/* RIGHT SIDE: RIGHT-ALIGNED, NO PADDING, 2.5 CARDS (HALF CARD NO TOP/BOTTOM RIGHT RADIUS) */}
+        <div className="lg:col-span-7 flex flex-col items-end justify-center space-y-4 p-0 m-0">
+          <div className="w-full overflow-hidden flex justify-end p-0 m-0">
+            <div className="flex items-center justify-end gap-3.5 p-0 m-0">
+              {previewCards.map(({ item, itemIndex, isHalf }) => (
+                <button
+                  key={`${item.id}-${itemIndex}`}
+                  type="button"
+                  onMouseEnter={() => setIsCardHovered(true)}
+                  onMouseLeave={() => setIsCardHovered(false)}
+                  onClick={() => setActiveIndex(itemIndex)}
+                  aria-label={`Show ${item.title}`}
+                  className={`group relative shrink-0 p-0 overflow-hidden border border-white/40 hover:border-white shadow-2xl transition-all duration-300 cursor-pointer ${
+                    isHalf
+                      ? "w-24 sm:w-28 h-52 sm:h-64 rounded-tl-2xl rounded-bl-2xl rounded-tr-none rounded-br-none opacity-90 hover:opacity-100"
+                      : "w-44 sm:w-56 h-52 sm:h-64 rounded-2xl opacity-100"
+                  }`}
+                >
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* BELOW CARDS: LEFT & RIGHT ARROWS IN WHITE CIRCLES */}
+          <div className="flex items-center justify-end gap-3 mt-2 pr-4 sm:pr-6 lg:pr-8">
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous slide"
+              className="w-10 h-10 rounded-full bg-white hover:bg-[#82f525] text-black flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next slide"
+              className="w-10 h-10 rounded-full bg-white hover:bg-[#82f525] text-black flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
