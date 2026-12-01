@@ -20,6 +20,13 @@ import { AboutInfrastructureSection } from "@/components/home/AboutInfrastructur
 import { AboutHoverClipSection } from "@/components/home/AboutHoverSection";
 import { HomeInfrastructureSection } from "@/components/home/HomeInfrastructureSection";
 import { HomeInfrastructureCarousel } from "@/components/home/HomeInfrastructureCarousel";
+import { ZeeleadMarqueeCardsSection } from "@/components/home/ZeeleadMarqueeCardsSection";
+import DemoWhite from "@/components/home/DemoWhite";
+import { OurProgramsSection } from "@/components/home/OurProgramsSection";
+import { BrandPillarsRibbon } from "@/components/home/BrandPillarsRibbon";
+import { WhyChooseUsSection } from "@/components/home/WhyChooseUsSection";
+import { MeetOurMentorsSection } from "@/components/home/MeetOurMentorsSection";
+import { FaqSection } from "@/components/home/FaqSection";
 
 const applySteps = [
   {
@@ -51,127 +58,21 @@ export default function HomePage() {
       {/* 1B. ABOUT & INFRASTRUCTURE SHOWCASE (Pure Black Theme) */}
       <div className="bg-black text-white">
         <AboutInfrastructureSection />
+        <ZeeleadMarqueeCardsSection />
+        {/* <DemoWhite /> */}
       </div>
       {/* <AboutHoverClipSection /> */}
       {/* <HomeInfrastructureSection /> */}
+      <OurProgramsSection />
       <HomeInfrastructureCarousel />
+      <WhyChooseUsSection />
+      <MeetOurMentorsSection />
+      <FaqSection />
+      
 
       {/* 2. THREE OFFLINE COURSES SECTION (Light Rum Swizzle) */}
-      <section className="bg-cream text-forest py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-widest text-cumin">
-                Our Flagship Programs
-              </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-extrabold mt-2">
-                Practical Offline Courses at Manjeri Campus
-              </h2>
-            </div>
-            <Link
-              href="/courses"
-              className="inline-flex items-center gap-1.5 text-sm font-heading font-bold text-forest hover:text-cumin"
-            >
-              View All Details <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {coursesData.map((course) => (
-              <div
-                key={course.id}
-                className="bg-white border border-forest/12 rounded-3xl p-7 flex flex-col justify-between shadow-xs hover:shadow-md transition-shadow"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 mb-4">
-                    <span className="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-forest/8 text-forest">
-                      {course.category}
-                    </span>
-                    <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-vista/25 text-forest">
-                      {course.mode}
-                    </span>
-                  </div>
-
-                  <h3 className="font-heading text-xl font-bold text-forest">
-                    {course.title}
-                  </h3>
-
-                  <div className="flex items-center gap-4 text-xs text-forest/70 mt-3 pb-4 border-b border-forest/10">
-                    <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-cumin" />
-                      {course.duration}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-cumin" />
-                      Manjeri Campus
-                    </span>
-                  </div>
-
-                  <p className="text-sm text-forest/80 mt-4 leading-relaxed">
-                    {course.shortDescription}
-                  </p>
-
-                  <ul className="mt-5 space-y-2">
-                    {course.highlights.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-2 text-xs font-medium text-forest/85"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-forest shrink-0" />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="pt-6 mt-6 border-t border-forest/10">
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="w-full inline-flex items-center justify-center gap-2 bg-forest hover:bg-forest-card text-cream font-heading font-semibold text-sm py-3 rounded-xl transition-colors"
-                  >
-                    Learn More <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* 3. WHY CHOOSE US / BRAND CORE VALUES (Dark Timber Green) */}
-      <section className="bg-forest text-cream py-20 lg:py-24">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-12">
-            <p className="text-xs font-bold uppercase tracking-widest text-vista">
-              Why Choose Zeelead
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold mt-2">
-              Guided by Real-World Purpose & Core Values
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
-            {brandValues.map((value, idx) => (
-              <div
-                key={value.title}
-                className="bg-forest-card border border-cream/12 rounded-2xl p-6 flex flex-col justify-between"
-              >
-                <span className="font-heading text-xs font-bold text-straw">
-                  0{idx + 1}
-                </span>
-                <div className="mt-4">
-                  <h3 className="font-heading text-lg font-bold text-cream">
-                    {value.title}
-                  </h3>
-                  <p className="text-xs text-cream/75 mt-2 leading-relaxed">
-                    {value.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
 
       {/* 4. HOW TO APPLY IN 3 STEPS + INFRASTRUCTURE STRIP (Light Rum Swizzle) */}
       <section className="bg-cream text-forest py-20 lg:py-24">

@@ -161,7 +161,7 @@ export function Navbar() {
                 transition={springGlide}
                 className="pointer-events-auto rounded-full zeelead-nav-border"
               >
-                <div className="bg-[#0B0F0C]/95 backdrop-blur-xl rounded-full px-1.5 py-1 flex items-center">
+                <div className="bg-[#0B0F0C]/95 backdrop-blur-xl rounded-full px-1.5 py-3 flex items-center">
                   {renderLogo()}
                 </div>
               </motion.div>

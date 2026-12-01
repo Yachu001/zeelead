@@ -104,7 +104,7 @@ export function HomeInfrastructureCarousel({
   return (
     <section
       id="infrastructure"
-      className="relative w-full min-h-[36rem] lg:min-h-[44rem] overflow-hidden bg-black text-white flex items-center pt-24 pb-16 lg:pt-32 lg:pb-24"
+      className="relative w-full min-h-[38rem] lg:min-h-[44rem] overflow-hidden text-white flex items-stretch lg:items-center pt-24 pb-0 lg:pt-32 lg:pb-24"
     >
       {/* FULL-WIDTH ACTIVE BACKGROUND IMAGE WITH TOP CORNER RADIUS — NO OVERLAY */}
       <AnimatePresence mode="sync">
@@ -124,51 +124,56 @@ export function HomeInfrastructureCarousel({
         </motion.div>
       </AnimatePresence>
 
-      {/* MAIN CONTENT: LEFT TEXT | RIGHT 2.5 CARDS FLUSH TO RIGHT END WITH NO PADDING */}
-      <div className="relative z-10 w-full max-w-[1440px] ml-auto pl-4 sm:pl-6 lg:pl-8 pr-0 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center translate-y-3 sm:translate-y-5">
-        {/* LEFT SIDE: NO BACKDROP BLUR, TEXT SHADOW FOR READABILITY, GREEN READ MORE BUTTON */}
-        <div className="lg:col-span-5 flex items-center justify-start pr-4 lg:pr-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`left-${activeItem.id}`}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="w-full max-w-md scale-[0.9] origin-left flex flex-col justify-center items-start text-left space-y-3"
-            >
-              <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#82f525] [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
-                <Building2 className="w-3.5 h-3.5 text-[#82f525]" />
-                <span>
-                  Campus Infrastructure • 0{activeIndex + 1} / 0{total}
-                </span>
-              </div>
+      {/* MAIN CONTENT */}
+      <div className="relative z-10 w-full max-w-[1440px] ml-auto pl-4 sm:pl-6 lg:pl-8 pr-0 flex flex-col justify-between lg:grid lg:grid-cols-12 gap-8 lg:gap-8 items-start lg:items-center lg:translate-y-4">
+        {/* LEFT SIDE: FIXED HEADER & READ MORE BUTTON; ANIMATED CONTENT FROM BOTTOM */}
+        <div className="lg:col-span-5 flex items-center justify-start pr-4 lg:pr-0 w-full pb-4 lg:pb-0">
+          <div className="w-full max-w-md lg:scale-[0.9] origin-left flex flex-col justify-center items-start text-left space-y-3">
+            {/* FIXED HEADER: ICON + CAMPUS INFRASTRUCTURE + 0X / 04 */}
+            <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#82f525] [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
+              <Building2 className="w-3.5 h-3.5 text-[#82f525] shrink-0" />
+              <span>
+                Campus Infrastructure • 0{activeIndex + 1} / 0{total}
+              </span>
+            </div>
 
-              <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.1] text-white [text-shadow:0_3px_14px_rgba(0,0,0,0.9)]">
-                {activeItem.title}
-              </h2>
+            {/* ANIMATED CONTENT: COMES FROM BOTTOM SIMULTANEOUSLY WHEN BG CHANGES */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`content-${activeItem.id}`}
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full space-y-2.5"
+              >
+                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.1] text-white [text-shadow:0_3px_14px_rgba(0,0,0,0.9)]">
+                  {activeItem.title}
+                </h2>
 
-              <p className="text-xs sm:text-sm text-white leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
-                {activeItem.description}
-              </p>
+                <p className="text-xs sm:text-sm text-white leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
+                  {activeItem.description}
+                </p>
+              </motion.div>
+            </AnimatePresence>
 
-              <div className="pt-0.5">
-                <Link
-                  href={activeItem.href}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#82f525] hover:bg-white text-[#071A10] font-heading font-bold text-xs shadow-lg transition-all"
-                >
-                  <span>{activeItem.ctaLabel || "Read More"}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+            {/* FIXED READ MORE BUTTON */}
+            <div className="pt-0.5">
+              <Link
+                href={activeItem.href}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#82f525] hover:bg-white text-[#071A10] font-heading font-bold text-xs shadow-lg transition-all"
+              >
+                <span>{activeItem.ctaLabel || "Read More"}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
         </div>
 
-        {/* RIGHT SIDE: RIGHT-ALIGNED, NO PADDING, 2.5 CARDS (HALF CARD NO TOP/BOTTOM RIGHT RADIUS) */}
-        <div className="lg:col-span-7 flex flex-col items-end justify-center space-y-4 p-0 m-0">
-          <div className="w-full overflow-hidden flex justify-end p-0 m-0">
-            <div className="flex items-center justify-end gap-3.5 p-0 m-0">
+        {/* RIGHT SIDE (BOTTOM-0 & RIGHT-0 ON MOBILE): LARGER CARDS FLUSH TO BOTTOM & RIGHT, NO ARROWS ON MOBILE */}
+        <div className="order-last lg:order-none lg:col-span-7 w-full mt-auto lg:mt-0 flex flex-col items-end justify-end lg:justify-center lg:space-y-4 p-1 m-0 pr-0">
+          <div className="w-full overflow-hidden flex justify-end items-end p-0 m-0 pr-0">
+            <div className="flex items-end lg:items-center justify-end gap-2.5 sm:gap-3.5 p-0 m-0 pr-0">
               {previewCards.map(({ item, itemIndex, isHalf }) => (
                 <button
                   key={`${item.id}-${itemIndex}`}
@@ -179,8 +184,8 @@ export function HomeInfrastructureCarousel({
                   aria-label={`Show ${item.title}`}
                   className={`group relative shrink-0 p-0 overflow-hidden border border-white/40 hover:border-white shadow-2xl transition-all duration-300 cursor-pointer ${
                     isHalf
-                      ? "w-24 sm:w-28 h-52 sm:h-64 rounded-tl-2xl rounded-bl-2xl rounded-tr-none rounded-br-none opacity-90 hover:opacity-100"
-                      : "w-44 sm:w-56 h-52 sm:h-64 rounded-2xl opacity-100"
+                      ? "w-14 sm:w-20 lg:w-28 h-32 sm:h-40 lg:h-64 rounded-tl-xl lg:rounded-tl-2xl rounded-bl-none lg:rounded-bl-2xl rounded-tr-none rounded-br-none opacity-90 hover:opacity-100"
+                      : "w-28 sm:w-36 lg:w-56 h-32 sm:h-40 lg:h-64 rounded-t-xl lg:rounded-2xl rounded-b-none lg:rounded-b-2xl opacity-100"
                   }`}
                 >
                   <img
@@ -193,8 +198,8 @@ export function HomeInfrastructureCarousel({
             </div>
           </div>
 
-          {/* BELOW CARDS: LEFT & RIGHT ARROWS IN WHITE CIRCLES */}
-          <div className="flex items-center justify-end gap-3 mt-2 pr-4 sm:pr-6 lg:pr-8">
+          {/* DESKTOP ONLY: LEFT & RIGHT ARROWS IN WHITE CIRCLES */}
+          <div className="hidden lg:flex items-center justify-end gap-3 mt-2 pr-4 sm:pr-6 lg:pr-8">
             <button
               type="button"
               onClick={goPrev}

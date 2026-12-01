@@ -208,11 +208,11 @@ export function HeroSection() {
         >
           {/* 3. INTRO + KNOW MORE / CONTACT SECTION */}
           <div className="hidden sm:flex relative z-20 lg:order-1 lg:col-span-4 w-full flex-col items-start md:items-center lg:items-start lg:self-center space-y-3 text-left md:text-center lg:text-left lg:pb-12 rounded-2xl md:p-4 lg:p-0 bg-white/75 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none">
-            <div className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-bold uppercase tracking-wider text-[#071A10]">
+            <div className="inline-flex items-center gap-1.5 text-[11px] md:text-xl font-bold   text-[#071A10]">
               <Sparkles className="w-3.5 h-3.5 text-[#16A34A]" />
-              <span className="text-[#071A10] font-extrabold">Zeelead</span>
+              <span className="zeelead-glare-text font-extrabold text-xl">Zeelead</span>
               <span className="text-[#071A10]">
-                Institute of Advanced Learning
+                 | Lead Beyond Limits
               </span>
             </div>
 
