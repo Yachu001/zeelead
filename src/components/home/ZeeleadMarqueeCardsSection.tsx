@@ -32,8 +32,6 @@ const MARQUEE_REPEATS = Array.from({ length: 12 });
 
 export function ZeeleadMarqueeCardsSection() {
   const [logoSrc, setLogoSrc] = useState("/images/logo-dark.png");
-  // false => Sec 1 top is big (2x) & Sec 3 bottom is big (2x)
-  // true  => Sec 1 bottom is big (2x) & Sec 3 top is big (2x)
   const [swapHeights, setSwapHeights] = useState(false);
 
   useEffect(() => {
@@ -44,7 +42,10 @@ export function ZeeleadMarqueeCardsSection() {
   }, []);
 
   return (
-    <section className="relative w-full bg-black text-white pt-10 pb-8 sm:py-12 lg:py-14 overflow-x-clip select-none">
+    <section
+      data-navbar-theme="dark"
+      className="relative w-full bg-[#152B23] text-[#F8F7E6] py-14 sm:py-20 lg:py-24 overflow-x-clip select-none"
+    >
       <style jsx>{`
         @keyframes marqueeLeft {
           0% {
@@ -65,12 +66,12 @@ export function ZeeleadMarqueeCardsSection() {
         .animate-marquee-left {
           display: flex;
           width: max-content;
-          animation: marqueeLeft 28s linear infinite;
+          animation: marqueeLeft 63s linear infinite;
         }
         .animate-marquee-right {
           display: flex;
           width: max-content;
-          animation: marqueeRight 28s linear infinite;
+          animation: marqueeRight 43s linear infinite;
         }
         .marquee-wrapper:hover .animate-marquee-left,
         .marquee-wrapper:hover .animate-marquee-right {
@@ -78,52 +79,13 @@ export function ZeeleadMarqueeCardsSection() {
         }
       `}</style>
 
-      {/* 1. TOP MARQUEE BAR — CREAM BG (#f8f7e6), TEXT (#152b23), SLOPED, SLIDES RIGHT */}
-      <div className="relative w-full py-5 sm:py-7 flex items-center justify-center overflow-hidden">
-        <div
-          style={{ transform: "rotate(-2deg)" }}
-          className="marquee-wrapper w-[180%] py-1.5 bg-[#f8f7e6] text-[#152b23] border-y border-[#152b23]/15 shadow-lg overflow-hidden"
-        >
-          <div className="animate-marquee-right items-center">
-            {[0, 1].map((trackIndex) => (
-              <div
-                key={`top-track-${trackIndex}`}
-                aria-hidden={trackIndex === 1}
-                className="flex items-center shrink-0"
-              >
-                {MARQUEE_REPEATS.map((_, idx) => (
-                  <div
-                    key={`top-item-${trackIndex}-${idx}`}
-                    className="flex items-center gap-6 sm:gap-8 px-4 sm:px-6"
-                  >
-                    {logoSrc ? (
-                      <img
-                        src={logoSrc}
-                        alt="Zeelead"
-                        onError={() => setLogoSrc("")}
-                        className="h-3.5 sm:h-4 w-auto object-contain"
-                      />
-                    ) : (
-                      <span className="font-heading text-base sm:text-xl font-extrabold tracking-tight lowercase text-[#152b23]">
-                        zeelead
-                      </span>
-                    )}
-                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#152b23]/50" />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* 2. MIDDLE SECTION — ALWAYS 3 SECTIONS SIDE BY SIDE ON ALL SCREENS (25% / 50% / 25%), RESPONSIVE HEIGHT */}
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-8 sm:pt-10 sm:pb-12">
-        <div className="grid grid-cols-4 gap-2 sm:gap-4 lg:gap-6 items-stretch h-[240px] sm:h-[360px] md:h-[440px] lg:h-[540px]">
-          {/* SECTION 1 (Left 1 col): Same two images — Top starts 2x size, Bottom gets big when swapped */}
-          <div className="flex flex-col gap-2 sm:gap-4 h-full min-h-0">
+      {/* 1. MIDDLE IMAGE SECTION */}
+      <div className="max-w-7xl mx-auto px-6 sm:px-12 lg:px-20 pb-10 sm:pb-14 lg:pb-16">
+        <div className="grid grid-cols-4 gap-3 sm:gap-5 lg:gap-8 items-stretch h-[230px] sm:h-[340px] md:h-[420px] lg:h-[500px]">
+          {/* SECTION 1 (Left 1 col) */}
+          <div className="flex flex-col gap-3 sm:gap-5 lg:gap-6 h-full min-h-0">
             <div
-              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 transition-all duration-1000 ease-in-out ${
+              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35 transition-all duration-1000 ease-in-out ${
                 !swapHeights ? "flex-[2]" : "flex-[1]"
               }`}
             >
@@ -135,7 +97,7 @@ export function ZeeleadMarqueeCardsSection() {
             </div>
 
             <div
-              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 transition-all duration-1000 ease-in-out ${
+              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35 transition-all duration-1000 ease-in-out ${
                 swapHeights ? "flex-[2]" : "flex-[1]"
               }`}
             >
@@ -147,12 +109,12 @@ export function ZeeleadMarqueeCardsSection() {
             </div>
           </div>
 
-          {/* SECTION 2 (Center 2 cols): Three horizontal images vertically stacked */}
-          <div className="col-span-2 flex flex-col gap-2 sm:gap-4 h-full min-h-0">
+          {/* SECTION 2 (Center 2 cols) */}
+          <div className="col-span-2 flex flex-col gap-3 sm:gap-5 lg:gap-6 h-full min-h-0">
             {CENTER_STACKED_IMAGES.map((img, i) => (
               <div
                 key={`center-stack-${i}`}
-                className="relative flex-1 min-h-0 w-full rounded-xl sm:rounded-2xl overflow-hidden border border-white/15"
+                className="relative flex-1 min-h-0 w-full rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35"
               >
                 <img
                   src={img.src}
@@ -163,10 +125,10 @@ export function ZeeleadMarqueeCardsSection() {
             ))}
           </div>
 
-          {/* SECTION 3 (Right 1 col): Same two images — Bottom starts 2x size, gets small when Sec 1 bottom gets big */}
-          <div className="flex flex-col gap-2 sm:gap-4 h-full min-h-0">
+          {/* SECTION 3 (Right 1 col) */}
+          <div className="flex flex-col gap-3 sm:gap-5 lg:gap-6 h-full min-h-0">
             <div
-              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 transition-all duration-1000 ease-in-out ${
+              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35 transition-all duration-1000 ease-in-out ${
                 swapHeights ? "flex-[2]" : "flex-[1]"
               }`}
             >
@@ -178,7 +140,7 @@ export function ZeeleadMarqueeCardsSection() {
             </div>
 
             <div
-              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-white/15 transition-all duration-1000 ease-in-out ${
+              className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35 transition-all duration-1000 ease-in-out ${
                 !swapHeights ? "flex-[2]" : "flex-[1]"
               }`}
             >
@@ -192,28 +154,42 @@ export function ZeeleadMarqueeCardsSection() {
         </div>
       </div>
 
-      {/* 3. BOTTOM MARQUEE BAR — DIRECTLY AFTER IMAGES SECTION, NO BG, PURE WHITE TEXT ("Lead Beyond Limits") */}
-      <div className="marquee-wrapper relative w-full py-3 sm:py-4 bg-transparent overflow-hidden">
-        <div className="animate-marquee-left items-center">
-          {[0, 1].map((trackIndex) => (
-            <div
-              key={`bottom-track-${trackIndex}`}
-              aria-hidden={trackIndex === 1}
-              className="flex items-center shrink-0"
-            >
-              {MARQUEE_REPEATS.map((_, idx) => (
-                <div
-                  key={`bottom-item-${trackIndex}-${idx}`}
-                  className="flex items-center gap-6 sm:gap-8 px-4 sm:px-6"
-                >
-                  <span className="font-heading text-xs sm:text-sm md:text-base font-bold uppercase tracking-[0.2em] text-white whitespace-nowrap">
-                    Lead Beyond Limits
-                  </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/60" />
-                </div>
-              ))}
-            </div>
-          ))}
+      {/* 2. BOTTOM SLOPED MARQUEE BAR — RUM SWIZZLE BG (#F8F7E6), TIMBER GREEN (#152B23) */}
+      <div className="relative w-full py-4 sm:py-6 flex items-center justify-center overflow-hidden">
+        <div
+          style={{ transform: "rotate(-2deg)" }}
+          className="marquee-wrapper w-[180%] py-1.5 bg-[#F8F7E6] text-[#152B23] border-y border-[#C8A065]/40 shadow-lg overflow-hidden"
+        >
+          <div className="animate-marquee-right items-center">
+            {[0, 1].map((trackIndex) => (
+              <div
+                key={`bottom-track-${trackIndex}`}
+                aria-hidden={trackIndex === 1}
+                className="flex items-center shrink-0"
+              >
+                {MARQUEE_REPEATS.map((_, idx) => (
+                  <div
+                    key={`bottom-item-${trackIndex}-${idx}`}
+                    className="flex items-center gap-6 sm:gap-8 px-4 sm:px-6"
+                  >
+                    {logoSrc ? (
+                      <img
+                        src={logoSrc}
+                        alt="Zeelead"
+                        onError={() => setLogoSrc("")}
+                        className="h-3.5 sm:h-4 w-auto object-contain"
+                      />
+                    ) : (
+                      <span className="font-heading text-base sm:text-xl font-extrabold tracking-tight lowercase text-[#152B23]">
+                        zeelead
+                      </span>
+                    )}
+                    <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#A54C2E]/70" />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

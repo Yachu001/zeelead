@@ -70,20 +70,21 @@ export function FaqSection({
   return (
     <section
       id="faq"
-      className="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-[8%] lg:px-[12%] bg-[#071A10] text-[#F8F7E6]"
+      data-navbar-theme="dark"
+      className="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-[8%] lg:px-[12%] bg-[#152B23] text-[#F8F7E6]"
     >
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
         {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#C8A065]/30 pb-6">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#84CDA7]">
-              <HelpCircle className="w-3.5 h-3.5 text-[#82f525]" />
+              <HelpCircle className="w-3.5 h-3.5 text-[#EDD2A2]" />
               <span>Answers &amp; Guidance</span>
             </div>
 
-            <h2 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-white">
+            <h2 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#F8F7E6]">
               {headingPrefix}{" "}
-              <span className="inline-block bg-[#82f525] text-[#071A10] px-3.5 py-0.5 rounded-xl -rotate-1">
+              <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3.5 py-0.5 rounded-xl -rotate-1">
                 {headingHighlight}
               </span>
             </h2>
@@ -91,7 +92,7 @@ export function FaqSection({
 
           <Link
             href="/contact"
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto px-5 py-2.5 rounded-full bg-white/[0.06] hover:bg-[#82f525] border border-white/15 hover:border-[#82f525] text-white hover:text-[#071A10] font-heading font-bold text-xs sm:text-sm transition-colors"
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#F8F7E6]/10 hover:bg-[#EDD2A2] border border-[#C8A065]/40 hover:border-[#EDD2A2] text-[#F8F7E6] hover:text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors"
           >
             <span>Still Have Questions?</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -101,20 +102,20 @@ export function FaqSection({
         {/* MAIN SPLIT: Left Title + Answer Text Area | Right Questions List */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
           {/* LEFT SIDE (6 cols): Title + Answer Display Text Area */}
-          <div className="lg:col-span-6 rounded-3xl bg-[#0B1C14] border border-white/12 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xl">
+          <div className="lg:col-span-6 rounded-3xl bg-[#0F1F19] border border-[#C8A065]/30 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xl">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#82f525]/15 text-[#82f525] border border-[#82f525]/30">
-                  <MessageSquareText className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#84CDA7]/15 text-[#84CDA7] border border-[#84CDA7]/35">
+                  <MessageSquareText className="w-3.5 h-3.5 text-[#EDD2A2]" />
                   <span>{selectedFaq.tag || "Answer"}</span>
                 </span>
 
-                <span className="font-heading text-xs font-bold text-[#84CDA7]">
+                <span className="font-heading text-xs font-bold text-[#EDD2A2]">
                   0{selectedIndex + 1} / 0{faqs.length}
                 </span>
               </div>
 
-              <h3 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-extrabold text-white leading-snug">
+              <h3 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#F8F7E6] leading-snug">
                 {selectedFaq.question}
               </h3>
 
@@ -123,20 +124,20 @@ export function FaqSection({
                 role="region"
                 aria-live="polite"
                 aria-label="Selected question answer"
-                className="w-full min-h-[190px] sm:min-h-[220px] rounded-2xl bg-[#152B23] border border-white/12 p-5 sm:p-6 text-sm sm:text-base text-[#F8F7E6]/90 leading-relaxed"
+                className="w-full min-h-[190px] sm:min-h-[220px] rounded-2xl bg-[#152B23] border border-[#C8A065]/30 p-5 sm:p-6 text-sm sm:text-base text-[#F8F7E6]/90 leading-relaxed"
               >
                 {selectedFaq.answer}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
-              <span className="text-xs text-[#F8F7E6]/65">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#C8A065]/25">
+              <span className="text-xs text-[#EDD2A2]/80">
                 Select any question on the right to view its answer.
               </span>
 
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#82f525] hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#84CDA7] hover:text-[#EDD2A2] transition-colors"
               >
                 <span>Book Counselling</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
@@ -156,14 +157,14 @@ export function FaqSection({
                   aria-pressed={isSelected}
                   className={`w-full text-left rounded-2xl px-5 py-4 border transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer ${
                     isSelected
-                      ? "bg-[#152B23] border-[#82f525] text-white shadow-lg"
-                      : "bg-[#0B1C14]/80 hover:bg-[#10271C] border-white/10 hover:border-white/25 text-[#F8F7E6]/85"
+                      ? "bg-[#F8F7E6] border-[#84CDA7] text-[#152B23] shadow-lg"
+                      : "bg-[#0F1F19]/85 hover:bg-[#1A332A] border-[#C8A065]/25 hover:border-[#84CDA7]/45 text-[#F8F7E6]/90"
                   }`}
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
                     <span
                       className={`font-heading text-xs font-extrabold pt-0.5 shrink-0 ${
-                        isSelected ? "text-[#82f525]" : "text-[#84CDA7]"
+                        isSelected ? "text-[#A54C2E]" : "text-[#84CDA7]"
                       }`}
                     >
                       0{idx + 1}
@@ -171,7 +172,7 @@ export function FaqSection({
 
                     <span
                       className={`font-heading text-sm sm:text-base font-bold leading-snug ${
-                        isSelected ? "text-white" : "text-[#F8F7E6]/90"
+                        isSelected ? "text-[#152B23]" : "text-[#F8F7E6]/95"
                       }`}
                     >
                       {item.question}
@@ -181,8 +182,8 @@ export function FaqSection({
                   <span
                     className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition-colors ${
                       isSelected
-                        ? "bg-[#82f525] text-[#071A10]"
-                        : "bg-white/[0.06] text-white/75"
+                        ? "bg-[#84CDA7] text-[#152B23]"
+                        : "bg-[#F8F7E6]/10 text-[#EDD2A2]"
                     }`}
                   >
                     <ChevronRight

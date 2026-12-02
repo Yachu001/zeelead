@@ -26,7 +26,7 @@ interface OurProgramsSectionProps {
   description?: string;
 }
 
-function WhiteBottomStar({
+function BrandBottomStar({
   className = "w-3 h-3 sm:w-3.5 sm:h-3.5",
 }: {
   className?: string;
@@ -38,7 +38,7 @@ function WhiteBottomStar({
       className={`white-star-pulse shrink-0 ${className}`}
     >
       <path
-        fill="#FFFFFF"
+        fill="#EDD2A2"
         d="M16 1 C17.6 10.4 21.6 14.4 31 16 C21.6 17.6 17.6 21.6 16 31 C14.4 21.6 10.4 17.6 1 16 C10.4 14.4 14.4 10.4 16 1 Z"
       />
     </svg>
@@ -68,19 +68,20 @@ export function OurProgramsSection({
   return (
     <section
       id="courses"
-      className="w-full py-6 lg:py-3 px-6 sm:px-[8%] lg:px-[5%] "
+      data-navbar-theme="dark"
+      className="w-full py-10 lg:py-14 px-6 sm:px-[8%] lg:px-[5%] bg-[#0F1F19] text-[#F8F7E6]"
     >
-      <div className="max-w-7xl mx-auto rounded-[28px]  sm:rounded-[32px] text-[#F8F7E6]  bg-white/10 p-5 sm:p-7 lg:p-8 shadow-2xl">
+      <div className="max-w-7xl mx-auto rounded-[28px] sm:rounded-[32px] bg-[#152B23] border border-[#C8A065]/25 text-[#F8F7E6] p-5 sm:p-7 lg:p-8 shadow-2xl">
         {/* Top Eyebrow & Heading */}
-        <div className="max-w-3xl mb-5 lg:mb-5 space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-white">
-            <Sparkles className="w-3.5 h-3.5 text-[#82f525]" />
+        <div className="max-w-3xl mb-5 lg:mb-6 space-y-2.5">
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#EDD2A2]">
+            <Sparkles className="w-3.5 h-3.5 text-[#84CDA7]" />
             <span>Zeelead Campus Curriculum</span>
           </div>
 
-          <h2 className="font-heading text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.1] text-white">
+          <h2 className="font-heading text-2xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.1] text-[#F8F7E6]">
             {headingPrefix}{" "}
-            <span className="inline-block bg-[#82f525]  px-3 py-0.5 rounded-lg -rotate-1">
+            <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3 py-0.5 rounded-lg -rotate-1">
               {headingHighlight}
             </span>
           </h2>
@@ -88,7 +89,7 @@ export function OurProgramsSection({
 
         {/* MOBILE VIEW (< lg): Top 3 pills side by side + plain image card with two small cards vertically stacked on it */}
         <div className="flex flex-col gap-4 lg:hidden">
-          <p className="text-xs sm:text-sm text-[#F8F7E6] leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#F8F7E6]/85 leading-relaxed">
             {description}
           </p>
 
@@ -102,17 +103,17 @@ export function OurProgramsSection({
                   onClick={() => setActiveIndex(idx)}
                   className={`rounded-full px-3 py-2 border text-xs font-heading font-bold text-center truncate transition-all duration-200 cursor-pointer ${
                     isSelected
-                      ? "bg-[#82f525] border-[#82f525] text-[#071A10] shadow-md"
-                      : "bg-white/[0.05] hover:bg-white/[0.09] border-white/15 text-[#F8F7E6]/85"
+                      ? "bg-[#84CDA7] border-[#84CDA7] text-[#152B23] shadow-md"
+                      : "bg-[#F8F7E6]/[0.05] hover:bg-[#F8F7E6]/[0.1] border-[#C8A065]/30 text-[#F8F7E6]/85"
                   }`}
                 >
-                   {getCourseLabel(idx)}
+                  {getCourseLabel(idx)}
                 </button>
               );
             })}
           </div>
 
-          <div className="relative min-h-[340px] sm:min-h-[380px] rounded-3xl overflow-hidden border border-white/15 bg-[#152B23] p-4 flex flex-col justify-center gap-3">
+          <div className="relative min-h-[340px] sm:min-h-[380px] rounded-3xl overflow-hidden border border-[#C8A065]/30 bg-[#0F1F19] p-4 flex flex-col justify-center gap-3">
             <img
               src={activeImage}
               alt={activeCourse.title}
@@ -121,41 +122,41 @@ export function OurProgramsSection({
 
             <Link
               href="/about"
-              className="relative z-10 rounded-2xl bg-[#1F2421]/95 hover:bg-[#272D29] border border-white/15 p-3.5 flex items-center justify-between gap-3 shadow-lg transition-colors group"
+              className="relative z-10 rounded-2xl bg-[#152B23]/95 hover:bg-[#1D3A2F] border border-[#C8A065]/35 p-3.5 flex items-center justify-between gap-3 shadow-lg transition-colors group"
             >
               <div className="min-w-0">
-                <p className="text-[11px] text-[#F8F7E6]/75 leading-snug line-clamp-2">
+                <p className="text-[11px] text-[#F8F7E6]/80 leading-snug line-clamp-2">
                   Ever wondered how practical lab training shapes day-one confidence?
                 </p>
-                <span className="mt-1 inline-block font-heading text-xs sm:text-sm font-bold text-white">
+                <span className="mt-1 inline-block font-heading text-xs sm:text-sm font-bold text-[#EDD2A2]">
                   See how we work
                 </span>
               </div>
-              <span className="w-8 h-8 rounded-full border border-white/25 group-hover:border-[#82f525] group-hover:text-[#82f525] flex items-center justify-center text-white transition-colors shrink-0">
+              <span className="w-8 h-8 rounded-full border border-[#EDD2A2]/35 group-hover:border-[#84CDA7] group-hover:text-[#84CDA7] flex items-center justify-center text-[#F8F7E6] transition-colors shrink-0">
                 <ArrowRight className="w-4 h-4" />
               </span>
             </Link>
 
             <Link
               href="/team"
-              className="relative z-10 rounded-2xl bg-[#82f525]/95 hover:bg-[#93ff3d] text-[#071A10] p-3.5 flex items-center justify-between gap-3 shadow-lg transition-colors group"
+              className="relative z-10 rounded-2xl bg-[#84CDA7]/95 hover:bg-[#EDD2A2] text-[#152B23] p-3.5 flex items-center justify-between gap-3 shadow-lg transition-colors group"
             >
               <div className="min-w-0">
-                <p className="text-[11px] font-medium text-[#071A10]/85 leading-snug line-clamp-2">
+                <p className="text-[11px] font-medium text-[#152B23]/85 leading-snug line-clamp-2">
                   Looking for mentors who guide your skills from classroom to career?
                 </p>
-                <span className="mt-1 inline-block font-heading text-xs sm:text-sm font-extrabold text-[#071A10]">
+                <span className="mt-1 inline-block font-heading text-xs sm:text-sm font-extrabold text-[#152B23]">
                   Meet our Expert
                 </span>
               </div>
-              <span className="w-8 h-8 rounded-full bg-[#071A10] text-[#82f525] flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+              <span className="w-8 h-8 rounded-full bg-[#152B23] text-[#84CDA7] flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
                 <ArrowUpRight className="w-4 h-4" />
               </span>
             </Link>
           </div>
         </div>
 
-        {/* DESKTOP VIEW (lg+): Exact 40% Content | 5% Gap | 30% Image | 5% Gap | 20% Two Cards */}
+        {/* DESKTOP VIEW (lg+): Content | Image | Two Stacked Cards */}
         <div
           style={{
             gridTemplateColumns: "minmax(0, 45%) minmax(0, 33%) minmax(0, 22%)",
@@ -163,9 +164,9 @@ export function OurProgramsSection({
           }}
           className="hidden lg:grid w-full items-stretch"
         >
-          {/* 40% Content Section */}
-          <div className="min-w-0 flex flex-col justify-between  ">
-            <p className="text-md xl:text-lg text-[#F8F7E6] leading-relaxed">
+          {/* 45% Content Section */}
+          <div className="min-w-0 flex flex-col justify-between gap-3">
+            <p className="text-base xl:text-lg text-[#F8F7E6]/85 leading-relaxed">
               {description}
             </p>
 
@@ -179,13 +180,13 @@ export function OurProgramsSection({
                   onMouseEnter={() => setActiveIndex(idx)}
                   className={`w-full text-left rounded-full px-5 py-3.5 border transition-all duration-200 flex items-center justify-between gap-3 cursor-pointer ${
                     isSelected
-                      ? "bg-[#152B23] border-[#82f525] text-white shadow-lg"
-                      : "bg-white/[0.04] hover:bg-white/[0.08] border-white/10 text-[#F8F7E6]/80"
+                      ? "bg-[#0F1F19] border-[#84CDA7] text-[#F8F7E6] shadow-lg"
+                      : "bg-[#F8F7E6]/[0.04] hover:bg-[#F8F7E6]/[0.08] border-[#C8A065]/25 text-[#F8F7E6]/80"
                   }`}
                 >
                   <span
                     className={`font-heading text-sm xl:text-base font-bold truncate ${
-                      isSelected ? "text-[#82f525]" : "text-white"
+                      isSelected ? "text-[#84CDA7]" : "text-[#F8F7E6]"
                     }`}
                   >
                     {getCourseLabel(idx)}
@@ -194,8 +195,8 @@ export function OurProgramsSection({
                   <span
                     className={`w-7 h-7 rounded-full shrink-0 flex items-center justify-center transition-colors ${
                       isSelected
-                        ? "bg-[#82f525] text-[#071A10]"
-                        : "bg-white/10 text-white"
+                        ? "bg-[#84CDA7] text-[#152B23]"
+                        : "bg-[#F8F7E6]/10 text-[#EDD2A2]"
                     }`}
                   >
                     {isSelected ? (
@@ -209,8 +210,8 @@ export function OurProgramsSection({
             })}
           </div>
 
-          {/* 30% Plain Image Section */}
-          <div className="min-w-0 relative min-h-[390px] h-[460px] max-h-[460px] rounded-3xl overflow-hidden border border-white/15 bg-[#152B23] group">
+          {/* 33% Plain Image Section */}
+          <div className="min-w-0 relative min-h-[390px] h-[460px] max-h-[460px] rounded-3xl overflow-hidden border border-[#C8A065]/30 bg-[#0F1F19] group">
             <img
               src={activeImage}
               alt={activeCourse.title}
@@ -218,22 +219,22 @@ export function OurProgramsSection({
             />
           </div>
 
-          {/* 20% Two Stacked Cards Section — Equal height matching center image section */}
+          {/* 22% Two Stacked Cards Section — Equal height matching center image section */}
           <div className="min-w-0 flex flex-col gap-3.5 h-[460px] max-h-[460px]">
             <Link
               href="/about"
-              className="flex-1 min-h-0 rounded-3xl bg-[#1F2421] hover:bg-[#272D29] border border-white/10 p-4 flex flex-col justify-between transition-colors group"
+              className="flex-1 min-h-0 rounded-3xl bg-[#0F1F19] hover:bg-[#1D3A2F] border border-[#C8A065]/30 p-4 flex flex-col justify-between transition-colors group"
             >
-              <p className="text-sm text-[#F8F7E6]/75 leading-relaxed line-clamp-3">
+              <p className="text-sm text-[#F8F7E6]/80 leading-relaxed line-clamp-3">
                 Ever wondered how practical lab training shapes day-one confidence?
               </p>
 
               <div className="mt-3 flex items-end justify-between gap-2">
-                <span className="font-heading text-sm xl:text-base font-bold text-white leading-tight">
+                <span className="font-heading text-sm xl:text-base font-bold text-[#EDD2A2] leading-tight">
                   See how
                   <span className="block">we work</span>
                 </span>
-                <span className="w-8 h-8 rounded-full border border-white/25 group-hover:border-[#82f525] group-hover:text-[#82f525] flex items-center justify-center text-white transition-colors shrink-0">
+                <span className="w-8 h-8 rounded-full border border-[#EDD2A2]/35 group-hover:border-[#84CDA7] group-hover:text-[#84CDA7] flex items-center justify-center text-[#F8F7E6] transition-colors shrink-0">
                   <ArrowRight className="w-4 h-4" />
                 </span>
               </div>
@@ -241,18 +242,18 @@ export function OurProgramsSection({
 
             <Link
               href="/team"
-              className="flex-1 min-h-0 rounded-3xl bg-[#82f525] hover:bg-[#93ff3d] text-[#071A10] p-4 flex flex-col justify-between transition-colors group"
+              className="flex-1 min-h-0 rounded-3xl bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] p-4 flex flex-col justify-between transition-colors group"
             >
-              <p className="text-sm font-medium text-[#071A10]/85 leading-relaxed line-clamp-3">
+              <p className="text-sm font-medium text-[#152B23]/85 leading-relaxed line-clamp-3">
                 Looking for mentors who guide your skills from classroom to career?
               </p>
 
               <div className="mt-3 flex items-end justify-between gap-2">
-                <span className="font-heading text-sm xl:text-base font-extrabold text-[#071A10] leading-tight">
+                <span className="font-heading text-sm xl:text-base font-extrabold text-[#152B23] leading-tight">
                   Meet our
                   <span className="block">Expert</span>
                 </span>
-                <span className="w-8 h-8 rounded-full bg-[#071A10] text-[#82f525] flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
+                <span className="w-8 h-8 rounded-full bg-[#152B23] text-[#84CDA7] flex items-center justify-center group-hover:scale-105 transition-transform shrink-0">
                   <ArrowUpRight className="w-4 h-4" />
                 </span>
               </div>
@@ -260,12 +261,13 @@ export function OurProgramsSection({
           </div>
         </div>
       </div>
-      {/* Nearly Full-Width Bottom Line with Centered White Star */}
-        <div className="w-full mt-3.5 sm:mt-20 flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/45" />
-          <WhiteBottomStar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-          <div className="h-px flex-1 bg-white/45" />
-        </div>
+
+      {/* Nearly Full-Width Bottom Line with Centered Brand Star */}
+      <div className="w-full mt-8 sm:mt-14 flex items-center gap-3">
+        <div className="h-px flex-1 bg-[#C8A065]/40" />
+        <BrandBottomStar className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+        <div className="h-px flex-1 bg-[#C8A065]/40" />
+      </div>
     </section>
   );
 }

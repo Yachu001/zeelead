@@ -76,7 +76,7 @@ export function MeetOurMentorsSection({
   return (
     <section
       id="meet-our-mentors"
-      className="w-full bg-white text-[#071A10] overflow-x-clip"
+      className="w-full bg-[#F8F7E6] text-[#152B23] overflow-x-clip"
     >
       <style jsx>{`
         @keyframes mentorsMarquee {
@@ -97,19 +97,19 @@ export function MeetOurMentorsSection({
         }
       `}</style>
 
-      {/* TOP DARK MARQUEE BAR (-3° SLOPE) WITH CREAM LOGO (/images/logo.png) */}
+      {/* TOP TIMBER GREEN MARQUEE BAR (-2° SLOPE) WITH LOGO (/images/logo.png) */}
       <div className="relative w-full py-5 sm:py-6 flex items-center justify-center overflow-hidden select-none">
         <div
           style={{ transform: "rotate(-2deg)" }}
-          className="mentors-marquee-wrap relative w-[112%] py-1.5 bg-[#071A10] text-[#F8F7E6] border-y border-[#071A10]/15 shadow-md overflow-hidden"
+          className="mentors-marquee-wrap relative w-[112%] py-1.5 bg-[#152B23] text-[#F8F7E6] border-y border-[#C8A065]/35 shadow-md overflow-hidden"
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-[#071A10] to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-[#152B23] to-transparent z-10"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-[#071A10] to-transparent z-10"
+            className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-[#152B23] to-transparent z-10"
           />
 
           <div className="animate-mentors-marquee items-center">
@@ -136,7 +136,7 @@ export function MeetOurMentorsSection({
                         zeelead
                       </span>
                     )}
-                    <span className="w-2 h-2 rounded-full bg-[#82f525]" />
+                    <span className="w-2 h-2 rounded-full bg-[#84CDA7]" />
                   </div>
                 ))}
               </div>
@@ -150,14 +150,14 @@ export function MeetOurMentorsSection({
         <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
           {/* Centered Section Title */}
           <div className="text-center space-y-2.5 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#0D5C2F]">
-              <Sparkles className="w-3.5 h-3.5 text-[#16A34A]" />
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#A54C2E]">
+              <Sparkles className="w-3.5 h-3.5 text-[#152B23]" />
               <span>Guidance From Practitioners</span>
             </div>
 
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#071A10]">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#152B23]">
               Meet Our{" "}
-              <span className="inline-block bg-[#82f525] text-[#071A10] px-3.5 py-0.5 rounded-xl -rotate-1">
+              <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3.5 py-0.5 rounded-xl -rotate-1">
                 Mentors
               </span>
             </h2>
@@ -165,9 +165,9 @@ export function MeetOurMentorsSection({
 
           {/* Main Showcase Layout */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Featured Mentor Portrait (Left - 5 cols, height reduced by 20%) */}
+            {/* Featured Mentor Portrait (Left - 5 cols) */}
             <div className="md:col-span-5 flex">
-              <div className="relative h-[304px] sm:h-[352px] md:h-[336px] min-h-[456px] w-full rounded-3xl overflow-hidden bg-[#F5F3E8] border-2 border-[#0D5C2F] shadow-md">
+              <div className="relative h-[304px] sm:h-[352px] md:h-[336px] min-h-[456px] w-full rounded-3xl overflow-hidden bg-[#EDD2A2]/35 border-2 border-[#152B23] shadow-md">
                 <img
                   src={selectedMentor.imageUrl}
                   alt={selectedMentor.name}
@@ -179,34 +179,34 @@ export function MeetOurMentorsSection({
             {/* Right Column: Selected Mentor Details + Clickable Mentor Selector Row (7 cols) */}
             <div className="md:col-span-7 flex flex-col justify-between gap-6">
               {/* Top Mentor Bio & Quote Card */}
-              <div className="rounded-3xl bg-[#F5F3E8] border border-[#071A10]/12 p-6 sm:p-8 flex flex-col justify-between space-y-4">
-                <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#071A10] text-[#82f525] text-[11px] font-bold uppercase tracking-wider">
-                  <GraduationCap className="w-3.5 h-3.5" />
+              <div className="rounded-3xl bg-[#152B23] border border-[#C8A065]/35 p-6 sm:p-8 flex flex-col justify-between space-y-4">
+                <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#84CDA7]/20 border border-[#84CDA7]/35 text-[#84CDA7] text-[11px] font-bold uppercase tracking-wider">
+                  <GraduationCap className="w-3.5 h-3.5 text-[#EDD2A2]" />
                   <span>{selectedMentor.track}</span>
                 </div>
 
-                <blockquote className="text-sm sm:text-base lg:text-lg text-[#071A10]/90 font-medium leading-relaxed">
+                <blockquote className="text-sm sm:text-base lg:text-lg text-[#F8F7E6] font-medium leading-relaxed">
                   &ldquo;{selectedMentor.quote}&rdquo;
                 </blockquote>
 
-                <div className="w-10 h-1 rounded-full bg-[#0D5C2F]" />
+                <div className="w-10 h-1 rounded-full bg-[#EDD2A2]" />
 
                 <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
                   <div>
-                    <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#071A10]">
+                    <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#F8F7E6]">
                       {selectedMentor.name}
                     </h3>
-                    <p className="text-xs sm:text-sm font-semibold text-[#0D5C2F]">
+                    <p className="text-xs sm:text-sm font-semibold text-[#84CDA7]">
                       {selectedMentor.role}
                     </p>
                   </div>
 
                   <Link
                     href="/contact"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#071A10] hover:bg-[#0D5C2F] text-white text-xs font-heading font-bold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] text-xs font-heading font-bold transition-colors"
                   >
                     <span>Connect With Team</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#82f525]" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#152B23]" />
                   </Link>
                 </div>
               </div>
@@ -221,13 +221,13 @@ export function MeetOurMentorsSection({
                       type="button"
                       onClick={() => setSelectedId(mentor.id)}
                       aria-pressed={isSelected}
-                      className={`group text-left rounded-2xl overflow-hidden border-2 transition-all cursor-pointer bg-[#F5F3E8] ${
+                      className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer bg-[#EDD2A2]/55 ${
                         isSelected
-                          ? "border-[#0D5C2F] ring-2 ring-[#82f525]"
-                          : "border-[#071A10]/12 hover:border-[#0D5C2F]/50 opacity-85 hover:opacity-100"
+                          ? "border-[#152B23] ring-2 ring-[#84CDA7]"
+                          : "border-[#C8A065]/40 hover:border-[#A54C2E] opacity-85 hover:opacity-100"
                       }`}
                     >
-                      <div className="h-24 sm:h-28 w-full overflow-hidden bg-[#E7E4D3]">
+                      <div className="h-24 sm:h-28 w-full overflow-hidden bg-[#F8F7E6]">
                         <img
                           src={mentor.imageUrl}
                           alt={mentor.name}
@@ -237,12 +237,12 @@ export function MeetOurMentorsSection({
                       <div className="p-2.5">
                         <p
                           className={`font-heading text-xs font-extrabold truncate ${
-                            isSelected ? "text-[#0D5C2F]" : "text-[#071A10]"
+                            isSelected ? "text-[#A54C2E]" : "text-[#152B23]"
                           }`}
                         >
                           {mentor.name}
                         </p>
-                        <p className="text-[10px] text-[#071A10]/70 truncate">
+                        <p className="text-[10px] text-[#152B23]/75 truncate">
                           {mentor.track}
                         </p>
                       </div>

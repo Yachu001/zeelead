@@ -104,7 +104,8 @@ export function HomeInfrastructureCarousel({
   return (
     <section
       id="infrastructure"
-      className="relative w-full min-h-[38rem] lg:min-h-[44rem] overflow-hidden text-white flex items-stretch lg:items-center pt-24 pb-0 lg:pt-32 lg:pb-24"
+      data-navbar-theme="dark"
+      className="relative w-full min-h-[38rem] lg:min-h-[44rem] overflow-hidden bg-[#152B23] text-[#F8F7E6] flex items-stretch lg:items-center pt-24 pb-0 lg:pt-32 lg:pb-24"
     >
       {/* FULL-WIDTH ACTIVE BACKGROUND IMAGE WITH TOP CORNER RADIUS — NO OVERLAY */}
       <AnimatePresence mode="sync">
@@ -130,8 +131,8 @@ export function HomeInfrastructureCarousel({
         <div className="lg:col-span-5 flex items-center justify-start pr-4 lg:pr-0 w-full pb-4 lg:pb-0">
           <div className="w-full max-w-md lg:scale-[0.9] origin-left flex flex-col justify-center items-start text-left space-y-3">
             {/* FIXED HEADER: ICON + CAMPUS INFRASTRUCTURE + 0X / 04 */}
-            <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#82f525] [text-shadow:0_2px_10px_rgba(0,0,0,0.9)]">
-              <Building2 className="w-3.5 h-3.5 text-[#82f525] shrink-0" />
+            <div className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#EDD2A2] [text-shadow:0_2px_10px_rgba(21,43,35,0.95)]">
+              <Building2 className="w-3.5 h-3.5 text-[#84CDA7] shrink-0" />
               <span>
                 Campus Infrastructure • 0{activeIndex + 1} / 0{total}
               </span>
@@ -147,11 +148,11 @@ export function HomeInfrastructureCarousel({
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full space-y-2.5"
               >
-                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.1] text-white [text-shadow:0_3px_14px_rgba(0,0,0,0.9)]">
+                <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-[1.1] text-[#F8F7E6] [text-shadow:0_3px_14px_rgba(21,43,35,0.95)]">
                   {activeItem.title}
                 </h2>
 
-                <p className="text-xs sm:text-sm text-white leading-relaxed [text-shadow:0_2px_12px_rgba(0,0,0,0.9)]">
+                <p className="text-xs sm:text-sm text-[#F8F7E6] leading-relaxed [text-shadow:0_2px_12px_rgba(21,43,35,0.95)]">
                   {activeItem.description}
                 </p>
               </motion.div>
@@ -161,7 +162,7 @@ export function HomeInfrastructureCarousel({
             <div className="pt-0.5">
               <Link
                 href={activeItem.href}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#82f525] hover:bg-white text-[#071A10] font-heading font-bold text-xs shadow-lg transition-all"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] font-heading font-bold text-xs shadow-lg transition-all"
               >
                 <span>{activeItem.ctaLabel || "Read More"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -182,7 +183,7 @@ export function HomeInfrastructureCarousel({
                   onMouseLeave={() => setIsCardHovered(false)}
                   onClick={() => setActiveIndex(itemIndex)}
                   aria-label={`Show ${item.title}`}
-                  className={`group relative shrink-0 p-0 overflow-hidden border border-white/40 hover:border-white shadow-2xl transition-all duration-300 cursor-pointer ${
+                  className={`group relative shrink-0 p-0 overflow-hidden border border-[#EDD2A2]/50 hover:border-[#84CDA7] shadow-2xl transition-all duration-300 cursor-pointer ${
                     isHalf
                       ? "w-14 sm:w-20 lg:w-28 h-32 sm:h-40 lg:h-64 rounded-tl-xl lg:rounded-tl-2xl rounded-bl-none lg:rounded-bl-2xl rounded-tr-none rounded-br-none opacity-90 hover:opacity-100"
                       : "w-28 sm:w-36 lg:w-56 h-32 sm:h-40 lg:h-64 rounded-t-xl lg:rounded-2xl rounded-b-none lg:rounded-b-2xl opacity-100"
@@ -198,13 +199,13 @@ export function HomeInfrastructureCarousel({
             </div>
           </div>
 
-          {/* DESKTOP ONLY: LEFT & RIGHT ARROWS IN WHITE CIRCLES */}
+          {/* DESKTOP ONLY: LEFT & RIGHT ARROWS IN BRAND CIRCLES */}
           <div className="hidden lg:flex items-center justify-end gap-3 mt-2 pr-4 sm:pr-6 lg:pr-8">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="w-10 h-10 rounded-full bg-white hover:bg-[#82f525] text-black flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-full bg-[#F8F7E6] hover:bg-[#84CDA7] text-[#152B23] flex items-center justify-center shadow-lg transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -213,7 +214,7 @@ export function HomeInfrastructureCarousel({
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="w-10 h-10 rounded-full bg-white hover:bg-[#82f525] text-black flex items-center justify-center shadow-lg transition-colors cursor-pointer"
+              className="w-10 h-10 rounded-full bg-[#F8F7E6] hover:bg-[#84CDA7] text-[#152B23] flex items-center justify-center shadow-lg transition-colors cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

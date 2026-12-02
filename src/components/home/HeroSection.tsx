@@ -36,7 +36,7 @@ const COURSE_ITEMS = [
   },
 ];
 
-function LimeStarburst({ className = "w-14 h-14" }: { className?: string }) {
+function BrandStarburst({ className = "w-14 h-14" }: { className?: string }) {
   const rays = Array.from({ length: 18 }, (_, i) => i * 20);
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className={className}>
@@ -47,13 +47,13 @@ function LimeStarburst({ className = "w-14 h-14" }: { className?: string }) {
           y1="22"
           x2="50"
           y2="6"
-          stroke="#82f525"
+          stroke="#84CDA7"
           strokeWidth="4.5"
           strokeLinecap="round"
           transform={`rotate(${angle} 50 50)`}
         />
       ))}
-      <circle cx="50" cy="50" r="10" fill="#82f525" fillOpacity="0.35" />
+      <circle cx="50" cy="50" r="10" fill="#EDD2A2" fillOpacity="0.45" />
     </svg>
   );
 }
@@ -97,7 +97,7 @@ export function HeroSection() {
   const ActiveIcon = currentCourse.icon;
 
   return (
-    <section className="relative min-h-[100dvh] lg:h-screen lg:max-h-[100dvh] bg-white text-[#071A10] overflow-hidden pt-28 pb-6 sm:pb-0 rounded-b-[32px] sm:rounded-b-[48px] shadow-sm flex flex-col justify-between">
+    <section className="relative min-h-[100dvh] lg:h-screen lg:max-h-[100dvh] bg-[#F8F7E6] text-[#152B23] overflow-hidden pt-28 pb-6 sm:pb-0 rounded-b-[32px] sm:rounded-b-[48px] shadow-sm flex flex-col justify-between">
       {/* Shimmer / Glare Keyframes for Animated Brand Text */}
       <style jsx>{`
         @keyframes zeeleadGlare {
@@ -111,11 +111,11 @@ export function HeroSection() {
         .zeelead-glare-text {
           background-image: linear-gradient(
             110deg,
-            #0d5c2f 0%,
-            #16a34a 35%,
-            #82f525 50%,
-            #c8a065 65%,
-            #0d5c2f 100%
+            #152b23 0%,
+            #84cda7 35%,
+            #c8a065 55%,
+            #a54c2e 75%,
+            #152b23 100%
           );
           background-size: 200% auto;
           -webkit-background-clip: text;
@@ -125,31 +125,48 @@ export function HeroSection() {
         }
       `}</style>
 
-      {/* 1. TOP CENTER HEADLINE WITH LIME ACCENTS */}
+      {/* 1. TOP CENTER HEADLINE (Line 1 from Left, Line 2 from Right — Slower One-Time Load) */}
       <div className="relative z-30 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full shrink-0">
         <div className="relative max-w-4xl mx-auto text-center">
-          <LimeStarburst className="hidden sm:block w-12 h-12 lg:w-14 lg:h-14 absolute -left-8 lg:-left-14 -top-2 select-none pointer-events-none" />
+          <BrandStarburst className="hidden sm:block w-12 h-12 lg:w-14 lg:h-14 absolute -left-8 lg:-left-14 -top-2 select-none pointer-events-none" />
 
           <h1
             style={{ fontSize: "clamp(1.35rem, 4.2dvh, 3.375rem)" }}
-            className="font-heading sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-[#071A10]"
+            className="font-heading sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.08] text-[#152B23]"
           >
-            Your Growth Starts With You,
-            <span className="block mt-0.5 sm:mt-1">
+            <motion.span
+              initial={{ opacity: 0, x: -70 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
+              className="block"
+            >
+              Your Growth Starts With You,
+            </motion.span>
+
+            <motion.span
+              initial={{ opacity: 0, x: 70 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{
+                duration: 1.25,
+                delay: 0.25,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="block mt-0.5 sm:mt-1"
+            >
               Your Journey Starts With{" "}
               <span className="zeelead-glare-text inline-block">Zeelead</span>
               <span className="inline-flex flex-col justify-center gap-1 ml-1.5 sm:ml-2 align-middle">
-                <span className="w-4 sm:w-5 h-1 rounded-full bg-[#82f525] rotate-12" />
-                <span className="w-5 sm:w-6 h-1 rounded-full bg-[#82f525] -rotate-6" />
+                <span className="w-4 sm:w-5 h-1 rounded-full bg-[#84CDA7] rotate-12" />
+                <span className="w-5 sm:w-6 h-1 rounded-full bg-[#C8A065] -rotate-6" />
               </span>
-            </span>
+            </motion.span>
           </h1>
         </div>
       </div>
 
       {/* MAIN BODY */}
       <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full lg:flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-4 items-center lg:items-end lg:min-h-0 pt-3 sm:pt-4 lg:pt-0">
-        {/* 2. CHARACTER IMAGE + CIRCLE SHADE */}
+        {/* 2. CHARACTER IMAGE (Comes from Top to Position, Slower) + CIRCLE SHADE */}
         <div className="order-1 lg:order-2 lg:col-span-4 relative w-full flex items-end justify-center lg:h-full lg:self-end">
           <div
             ref={frameRef}
@@ -161,7 +178,7 @@ export function HeroSection() {
               style={{
                 top: "25%",
                 backgroundImage:
-                  "radial-gradient(circle at 50% 42%, rgba(209, 213, 219, 0.72), rgba(229, 231, 235, 0.52) 68%, rgba(243, 244, 246, 0.25) 100%)",
+                  "radial-gradient(circle at 50% 42%, rgba(237, 210, 162, 0.55), rgba(132, 205, 167, 0.28) 68%, rgba(248, 247, 230, 0.1) 100%)",
                 clipPath:
                   charBottomOffset !== null
                     ? `inset(0px 0px ${charBottomOffset}px 0px)`
@@ -170,11 +187,18 @@ export function HeroSection() {
               className="hidden sm:block xl:[clip-path:none!important] absolute left-1/2 -translate-x-1/2 h-[115%] lg:h-[108%] aspect-square max-w-none rounded-full z-[5] pointer-events-none"
             />
 
-            {/* Character Image */}
-            <img
+            {/* Character Image coming from Top to Position */}
+            <motion.img
               ref={imgRef}
               src="/images/hero-person1.png"
               alt="Zeelead learner"
+              initial={{ opacity: 0, y: -150 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: 1.4,
+                delay: 0.35,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="relative z-10 w-[96%] sm:w-auto h-[98%] sm:h-full max-w-none object-contain object-bottom block select-none pointer-events-none"
             />
           </div>
@@ -182,10 +206,10 @@ export function HeroSection() {
 
         {/* MOBILE BUTTON DOCK (Order 2 on < sm: directly below the image) */}
         <div className="order-2 sm:hidden relative z-30 flex justify-center w-full pt-1">
-          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/75 backdrop-blur-md border border-[#071A10]/15 shadow-md">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#F8F7E6]/85 backdrop-blur-md border border-[#152B23]/15 shadow-md">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-1.5 bg-[#82f525] hover:bg-[#96ff47] text-[#071A10] font-heading font-bold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] font-heading font-bold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
             >
               <CalendarCheck className="w-3.5 h-3.5" />
               <span>Book Counselling</span>
@@ -193,7 +217,7 @@ export function HeroSection() {
 
             <Link
               href="/courses"
-              className="inline-flex items-center gap-1.5 bg-white/60 hover:bg-black/5 text-[#071A10] font-heading font-semibold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 bg-[#152B23]/5 hover:bg-[#152B23]/10 text-[#152B23] font-heading font-semibold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
             >
               <span>Explore Courses</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -206,17 +230,17 @@ export function HeroSection() {
           style={{ maxHeight: "clamp(18rem, 42dvh, 32rem)" }}
           className="flex relative z-20 order-3 lg:contents w-full flex-col sm:grid sm:grid-cols-2 gap-4 sm:gap-5 items-stretch sm:items-center overflow-y-auto sm:overflow-visible"
         >
-          {/* 3. INTRO + KNOW MORE / CONTACT SECTION */}
-          <div className="hidden sm:flex relative z-20 lg:order-1 lg:col-span-4 w-full flex-col items-start md:items-center lg:items-start lg:self-center space-y-3 text-left md:text-center lg:text-left lg:pb-12 rounded-2xl md:p-4 lg:p-0 bg-white/75 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none">
-            <div className="inline-flex items-center gap-1.5 text-[11px] md:text-xl font-bold   text-[#071A10]">
-              <Sparkles className="w-3.5 h-3.5 text-[#16A34A]" />
-              <span className="zeelead-glare-text font-extrabold text-xl">Zeelead</span>
-              <span className="text-[#071A10]">
-                 | Lead Beyond Limits
+          {/* 3. ZEELEAD INTRO + DESCRIPTION + KNOW MORE / CONTACT BUTTONS (Visible from start) */}
+          <div className="hidden sm:flex relative z-20 lg:order-1 lg:col-span-4 w-full flex-col items-start md:items-center lg:items-start lg:self-center space-y-3 text-left md:text-center lg:text-left lg:pb-12 rounded-2xl md:p-4 lg:p-0 bg-[#F8F7E6]/80 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none">
+            <div className="inline-flex items-center gap-1.5 text-[11px] md:text-xl font-bold text-[#152B23]">
+              <Sparkles className="w-3.5 h-3.5 text-[#A54C2E]" />
+              <span className="zeelead-glare-text font-extrabold text-xl">
+                Zeelead
               </span>
+              <span className="text-[#152B23]">| Lead Beyond Limits</span>
             </div>
 
-            <p className="text-xs sm:text-sm lg:text-[15px] text-[#071A10] leading-relaxed w-full md:max-w-sm lg:max-w-xs">
+            <p className="text-xs sm:text-sm lg:text-[15px] text-[#152B23]/85 leading-relaxed w-full md:max-w-sm lg:max-w-xs">
               Zeelead is a practical learning institute focused on real-world
               skills, hands-on practice, and guided career growth—your growth
               starts with you, your journey starts with us.
@@ -225,15 +249,15 @@ export function HeroSection() {
             <div className="flex flex-col sm:flex-row md:justify-center lg:justify-start items-stretch sm:items-center gap-2.5 pt-1 w-full md:w-auto">
               <Link
                 href="/about"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#071A10] hover:bg-[#0D5C2F] text-white text-xs sm:text-sm font-heading font-semibold transition-colors whitespace-nowrap"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-[#152B23] hover:bg-[#A54C2E] text-[#F8F7E6] text-xs sm:text-sm font-heading font-semibold transition-colors whitespace-nowrap"
               >
                 <span>Know More</span>
-                <ArrowRight className="w-3.5 h-3.5 text-[#82f525]" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#84CDA7]" />
               </Link>
 
               <Link
                 href="/contact"
-                className="inline-flex w-full sm:w-auto items-center justify-center px-5 py-2.5 rounded-full border border-[#071A10]/20 bg-white/80 backdrop-blur-md hover:bg-[#0D5C2F]/5 text-xs sm:text-sm font-heading font-semibold text-[#071A10] transition-colors whitespace-nowrap"
+                className="inline-flex w-full sm:w-auto items-center justify-center px-5 py-2.5 rounded-full border border-[#C8A065]/45 bg-[#F8F7E6]/85 backdrop-blur-md hover:bg-[#EDD2A2]/35 text-xs sm:text-sm font-heading font-semibold text-[#152B23] transition-colors whitespace-nowrap"
               >
                 Contact
               </Link>
@@ -242,9 +266,9 @@ export function HeroSection() {
 
           {/* 4. ANIMATED COURSE CARDS ONE BY ONE */}
           <div className="relative z-20 lg:order-3 lg:col-span-4 w-full flex flex-col items-stretch sm:items-center lg:items-end lg:self-center text-left lg:text-right space-y-2.5 lg:space-y-3 lg:pb-12">
-            <div className="flex items-center justify-between sm:justify-center lg:justify-end gap-2 w-full sm:max-w-sm lg:max-w-xs text-[11px] md:text-xs font-bold uppercase tracking-wider text-[#071A10]/65">
+            <div className="flex items-center justify-between sm:justify-center lg:justify-end gap-2 w-full sm:max-w-sm lg:max-w-xs text-[11px] md:text-xs font-bold uppercase tracking-wider text-[#152B23]/70">
               <span>Featured Courses</span>
-              <span className="text-[#0D5C2F]">
+              <span className="text-[#A54C2E]">
                 0{activeCourseIndex + 1} / 0{COURSE_ITEMS.length}
               </span>
             </div>
@@ -256,27 +280,27 @@ export function HeroSection() {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -12, scale: 0.97 }}
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="relative overflow-hidden w-full sm:max-w-sm lg:max-w-xs rounded-2xl bg-gradient-to-br from-[#FFFDF7] via-[#F5F3E8]/90 to-[#0D5C2F]/[0.08] backdrop-blur-md border border-[#0D5C2F]/20 hover:border-[#0D5C2F]/40 p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-all text-left space-y-1.5 sm:space-y-2"
+                className="relative overflow-hidden w-full sm:max-w-sm lg:max-w-xs rounded-2xl bg-gradient-to-br from-[#F8F7E6] via-[#EDD2A2]/35 to-[#84CDA7]/20 backdrop-blur-md border border-[#C8A065]/45 hover:border-[#A54C2E]/60 p-3.5 sm:p-4 shadow-sm hover:shadow-md transition-all text-left space-y-1.5 sm:space-y-2"
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none -right-8 -top-8 w-28 h-28 rounded-full bg-[#82f525]/20 blur-2xl absolute"
+                  className="pointer-events-none -right-8 -top-8 w-28 h-28 rounded-full bg-[#84CDA7]/30 blur-2xl absolute"
                 />
 
                 <div className="relative z-10 flex items-center justify-between gap-2">
-                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#0D5C2F]">
+                  <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#A54C2E]">
                     {currentCourse.tag}
                   </span>
-                  <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#0D5C2F] border border-[#82f525]/40 flex items-center justify-center text-[#82f525] shadow-2xs">
+                  <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#152B23] border border-[#84CDA7]/45 flex items-center justify-center text-[#84CDA7] shadow-2xs">
                     <ActiveIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </span>
                 </div>
 
-                <p className="relative z-10 font-heading text-sm sm:text-base lg:text-lg font-extrabold text-[#071A10] leading-snug">
+                <p className="relative z-10 font-heading text-sm sm:text-base lg:text-lg font-extrabold text-[#152B23] leading-snug">
                   {currentCourse.title}
                 </p>
 
-                <p className="relative z-10 text-xs text-[#071A10]/75 leading-relaxed">
+                <p className="relative z-10 text-xs text-[#152B23]/80 leading-relaxed">
                   {currentCourse.detail}
                 </p>
               </motion.div>
@@ -294,8 +318,8 @@ export function HeroSection() {
                     aria-label={`Show ${item.title}`}
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
                       active
-                        ? "w-6 bg-[#0D5C2F]"
-                        : "w-2 bg-[#071A10]/20 hover:bg-[#071A10]/45"
+                        ? "w-6 bg-[#152B23]"
+                        : "w-2 bg-[#152B23]/25 hover:bg-[#152B23]/50"
                     }`}
                   />
                 );
@@ -307,10 +331,10 @@ export function HeroSection() {
 
       {/* BOTTOM GLASS BUTTON DOCK ON SM+ */}
       <div className="hidden sm:flex relative z-30 justify-center px-4 pb-6 sm:pb-8 pt-4 shrink-0">
-        <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-white/30 backdrop-blur-md border border-[#071A10]/15 shadow-md">
+        <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#F8F7E6]/65 backdrop-blur-md border border-[#C8A065]/40 shadow-md">
           <Link
             href="/contact"
-            className="inline-flex items-center gap-1.5 bg-[#82f525] hover:bg-[#96ff47] text-[#071A10] font-heading font-bold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] font-heading font-bold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <CalendarCheck className="w-3.5 h-3.5" />
             <span>Book Counselling</span>
@@ -318,7 +342,7 @@ export function HeroSection() {
 
           <Link
             href="/courses"
-            className="inline-flex items-center gap-1.5 bg-white/30 hover:bg-black/5 text-[#071A10] font-heading font-semibold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-[#F8F7E6]/60 hover:bg-[#EDD2A2]/35 text-[#152B23] font-heading font-semibold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <span>Explore Courses</span>
             <ArrowRight className="w-3.5 h-3.5" />
