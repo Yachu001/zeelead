@@ -29,6 +29,8 @@ import { MeetOurMentorsSection } from "@/components/home/MeetOurMentorsSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { AboutSection } from "@/components/home/AboutSection";
+import { InstitutionalHighlightSection } from "@/components/home/InstitutionalHighlightSection";
+import { MeetOurTeamSection } from "@/components/home/MeetOurTeamSection";
 
 const applySteps = [
   {
@@ -64,9 +66,17 @@ export default function HomePage() {
       {/* <AboutHoverClipSection /> */}
       {/* <HomeInfrastructureSection /> */}
       <OurProgramsSection />
-      <HomeInfrastructureCarousel />
-      <WhyChooseUsSection />
-      <MeetOurMentorsSection />
+      <div className="py-0 bg-[#F8F7E6] ">
+        <HomeInfrastructureCarousel />
+      </div>
+      <div className="">
+        <WhyChooseUsSection />
+      </div>
+      <div className="">
+        <MeetOurTeamSection />
+        {/* <MeetOurMentorsSection /> */}
+      </div>
+      {/* <InstitutionalHighlightSection /> */}
       <FaqSection />
       <ContactSection />
       

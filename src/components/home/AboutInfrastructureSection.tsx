@@ -40,7 +40,7 @@ export function AboutInfrastructureSection() {
     >
       <motion.section
         id="about-infrastructure"
-        data-navbar-theme="dark"
+        data-navbar-theme="light"
         style={{ height, scale, borderRadius }}
         className="sticky top-0 w-full bg-[#152B23] text-[#F8F7E6] px-4 sm:px-8 lg:px-14 border-y border-[#84CDA7]/20 flex items-center overflow-hidden shadow-xl will-change-transform"
       >

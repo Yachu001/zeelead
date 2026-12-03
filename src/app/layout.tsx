@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,6 +35,7 @@ export default function RootLayout({
       <body className="font-sans bg-cream text-forest antialiased flex flex-col min-h-screen">
         <Navbar />
         <main className="flex-1 -mt-16">{children}</main>
+        <FloatingWhatsApp />
         <Footer />
       </body>
     </html>

@@ -1,170 +1,239 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Wrench,
-  UserCheck,
-  FolderKanban,
-  Target,
-  Briefcase,
-  Layers,
-} from "lucide-react";
+import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { ArrowUpRight, Wrench, UserCheck, Compass } from "lucide-react";
+
+const LEFT_IMAGES = [
+  {
+    src: "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1200&q=85",
+    alt: "Practical Lab & Hardware Diagnostics",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=85",
+    alt: "Collaborative Learning & Mentor Guidance",
+  },
+  {
+    src: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1200&q=85",
+    alt: "Structured Project & Career Readiness",
+  },
+];
+
+const WHY_CHOOSE_POINTS = [
+  {
+    id: "practical-labs",
+    title: "Practical Lab-First Training",
+    description:
+      "Learn by doing in structured lab sessions and real workflows—turning concepts into confident, everyday execution.",
+    icon: Wrench,
+  },
+  {
+    id: "mentor-guidance",
+    title: "1-on-1 Mentor Guidance",
+    description:
+      "Receive direct feedback and practical support from mentors who help you clear doubts early and build steady habits.",
+    icon: UserCheck,
+  },
+  {
+    id: "career-readiness",
+    title: "Structured Career Readiness",
+    description:
+      "Build real project work, communication confidence, and clear direction tailored to modern workplace roles.",
+    icon: Compass,
+  },
+];
 
 export function WhyChooseUsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  // Overall entry -> peak -> exit progress (78% -> 100% -> 78%)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  // Top-of-section reaching 0vh progress (starts shrinking once section top hits viewport top)
+  const { scrollYProgress: topExitProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 130,
+    damping: 26,
+    mass: 0.85,
+  });
+
+  const smoothTopExit = useSpring(topExitProgress, {
+    stiffness: 150,
+    damping: 28,
+    mass: 0.8,
+  });
+
+  // 78% on enter -> 100% in view -> 78% on exit
+  const baseScale = useTransform(
+    smoothProgress,
+    [0, 0.35, 0.65, 1],
+    [0.78, 1, 1, 0.78]
+  );
+
+  // Additional smooth reduction once section top reaches 0vh
+  const topReachScale = useTransform(smoothTopExit, [0, 0.65], [1, 0.78]);
+
+  const combinedScale = useTransform(
+    [baseScale, topReachScale],
+    ([a, b]) => Math.min(a as number, b as number)
+  );
+
+  const cardRadius = useTransform(
+    [baseScale, topReachScale],
+    ([a, b]) => {
+      const s = Math.min(a as number, b as number);
+      return s < 0.96 ? "28px" : "20px";
+    }
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="why-choose-us"
-      className="w-full py-14 sm:py-18 lg:py-20 px-4 sm:px-[8%] lg:px-[12%] bg-[#F8F7E6] text-[#152B23]"
+      data-navbar-theme="light"
+      className="w-full min-h-[100dvh] flex items-center py-12 sm:py-14 lg:py-16 px-4 sm:px-[5%] lg:px-[6%] bg-[#F8F7E6] text-[#152B23] border-t border-[#C8A065]/30 overflow-x-clip"
     >
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#C8A065]/35 pb-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#A54C2E]">
-              <Layers className="w-3.5 h-3.5 text-[#152B23]" />
-              <span>The Zeelead Advantage</span>
-            </div>
-
-            <h2 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#152B23]">
+      <motion.div
+        style={{ scale: combinedScale, borderRadius: cardRadius }}
+        className="max-w-[1400px] w-full mx-auto origin-center will-change-transform"
+      >
+        {/* MOBILE VIEW (< lg) */}
+        <div className="flex flex-col gap-4 lg:hidden">
+          <div className="space-y-1.5">
+            <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#A54C2E]">
+              The Zeelead Advantage
+            </span>
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight leading-[1.1] text-[#152B23]">
               Why Choose{" "}
-              <span className="inline-block bg-[#84CDA7] rounded-tl-3xl rounded-br-3xl text-[#152B23] px-4 py-0.5 -rotate-1">
-                Us
+              <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3 py-0.5 rounded-tl-2xl rounded-br-2xl -rotate-1">
+                Zeelead?
               </span>
             </h2>
           </div>
 
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center rounded-full gap-1.5 self-start sm:self-auto px-5 py-2.5 bg-[#152B23] hover:bg-[#84CDA7] text-[#F8F7E6] hover:text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors"
-          >
-            <span>Book Counselling</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          {WHY_CHOOSE_POINTS.map((point, idx) => {
+            const Icon = point.icon;
+            const img = LEFT_IMAGES[idx];
+            return (
+              <div key={point.id} className="flex flex-col gap-2.5">
+                <div className="relative w-full h-36 sm:h-44 rounded-2xl overflow-hidden bg-[#FFFDF7] border border-[#C8A065]/35 shadow-sm">
+                  <img
+                    src={img.src}
+                    alt={img.alt}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+
+                <div className="flex items-start gap-3 rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/30 p-3.5 shadow-sm">
+                  <div className="w-8 h-8 rounded-full bg-[#152B23] text-[#84CDA7] flex items-center justify-center shrink-0 mt-0.5">
+                    <Icon className="w-4 h-4" />
+                  </div>
+
+                  <div className="space-y-0.5">
+                    <h3 className="font-heading text-sm sm:text-base font-extrabold text-[#152B23] leading-snug">
+                      {point.title}
+                    </h3>
+                    <p className="text-xs text-[#152B23]/80 leading-relaxed">
+                      {point.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          <div className="pt-1">
+            <Link
+              href="/contact"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#152B23] hover:bg-[#84CDA7] text-[#F8F7E6] hover:text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors"
+            >
+              <span>Book Counselling Today</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
-        {/* BENTO GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 lg:gap-5">
-          {/* Bento Card 1 (Wide Feature Card - 7 cols) */}
-          <div className="md:col-span-2 lg:col-span-7 rounded-3xl bg-[#152B23] text-[#F8F7E6] border border-[#C8A065]/30 p-6 sm:p-8 flex flex-col justify-between min-h-[260px] relative overflow-hidden group">
-            <div
-              aria-hidden="true"
-              className="pointer-events-none -right-12 -top-12 w-44 h-44 rounded-full bg-[#84CDA7]/20 blur-3xl absolute"
-            />
-
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#84CDA7]/20 text-[#84CDA7] border border-[#84CDA7]/35">
-                <Wrench className="w-3.5 h-3.5" />
-                <span>01 • Practical Labs</span>
-              </span>
-              <span className="text-xs font-semibold text-[#EDD2A2]">
-                Lab-First Model
-              </span>
-            </div>
-
-            <div className="space-y-2.5 mt-8 max-w-xl">
-              <h3 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#F8F7E6] leading-snug">
-                Built Like a Modern Workplace, Not a Lecture Hall
-              </h3>
-              <p className="text-xs sm:text-sm text-[#F8F7E6]/80 leading-relaxed">
-                Every concept is applied immediately in structured lab
-                sessions—whether diagnosing hardware on real benches, handling
-                accounting workflows, or running daily business operations.
-              </p>
-            </div>
+        {/* DESKTOP VIEW (lg+): Wider Clean Layout */}
+        <div className="hidden lg:grid lg:grid-cols-12 gap-10 xl:gap-12 items-center">
+          <div className="lg:col-span-6 flex flex-col gap-3.5">
+            {LEFT_IMAGES.map((img) => (
+              <div
+                key={img.alt}
+                className="relative w-full h-[148px] xl:h-[164px] rounded-2xl xl:rounded-3xl overflow-hidden bg-[#FFFDF7] border border-[#C8A065]/35 shadow-sm"
+              >
+                <img
+                  src={img.src}
+                  alt={img.alt}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            ))}
           </div>
 
-          {/* Bento Card 2 (Vista Blue & Straw Highlight Card - 5 cols) */}
-          <div className="lg:col-span-5 rounded-3xl bg-[#84CDA7] text-[#152B23] border border-[#152B23]/15 p-6 sm:p-8 flex flex-col justify-between min-h-[260px]">
-            <div className="flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#152B23] text-[#EDD2A2]">
-                <UserCheck className="w-3.5 h-3.5 text-[#84CDA7]" />
-                <span>02 • Mentorship</span>
+          <div className="lg:col-span-6 space-y-4 xl:space-y-5">
+            <div className="space-y-1.5">
+              <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#A54C2E]">
+                The Zeelead Advantage
               </span>
-              <span className="font-heading text-xs font-extrabold uppercase tracking-wider text-[#152B23]/75">
-                Small Cohorts
-              </span>
-            </div>
 
-            <div className="space-y-2.5 mt-8">
-              <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#152B23] leading-snug">
-                1-on-1 Mentor Reviews
-              </h3>
-              <p className="text-xs sm:text-sm font-medium text-[#152B23]/85 leading-relaxed">
-                Dedicated weekly feedback sessions with experienced
-                practitioners to resolve doubts early and sharpen practical
-                execution.
+              <h2 className="font-heading text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.1] text-[#152B23]">
+                Why Choose{" "}
+                <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3.5 py-0.5 rounded-tl-2xl rounded-br-2xl -rotate-1">
+                  Zeelead?
+                </span>
+              </h2>
+
+              <p className="text-xs xl:text-sm text-[#152B23]/80 leading-relaxed max-w-2xl">
+                Discover the practical approach and focused support that set us
+                apart and propel your learning journey forward.
               </p>
             </div>
-          </div>
 
-          {/* Bento Card 3 (4 cols) */}
-          <div className="lg:col-span-4 rounded-3xl bg-[#152B23] text-[#F8F7E6] border border-[#C8A065]/30 p-6 flex flex-col justify-between min-h-[220px]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="w-10 h-10 rounded-2xl bg-[#F8F7E6]/10 border border-[#EDD2A2]/30 flex items-center justify-center text-[#84CDA7]">
-                <FolderKanban className="w-5 h-5" />
-              </span>
-              <span className="font-heading text-xs font-bold text-[#EDD2A2]">
-                03
-              </span>
+            <div className="space-y-3">
+              {WHY_CHOOSE_POINTS.map((point) => {
+                const Icon = point.icon;
+                return (
+                  <div
+                    key={point.id}
+                    className="flex items-start gap-3.5 rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/30 p-3.5 xl:p-4 transition-colors hover:border-[#152B23]/30 shadow-sm"
+                  >
+                    <div className="w-9 h-9 rounded-full bg-[#152B23] text-[#84CDA7] flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4" />
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <h3 className="font-heading text-sm xl:text-base font-extrabold text-[#152B23] leading-snug">
+                        {point.title}
+                      </h3>
+                      <p className="text-xs text-[#152B23]/80 leading-relaxed">
+                        {point.description}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
-            <div className="space-y-1.5 mt-6">
-              <h3 className="font-heading text-lg font-extrabold text-[#F8F7E6] leading-snug">
-                Live Capstone Projects
-              </h3>
-              <p className="text-xs sm:text-sm text-[#F8F7E6]/80 leading-relaxed">
-                Build real, verifiable project deliverables that demonstrate
-                what you can actually do to future employers.
-              </p>
-            </div>
-          </div>
-
-          {/* Bento Card 4 (Straw / Rum Swizzle Contrast Card - 4 cols) */}
-          <div className="lg:col-span-4 rounded-3xl bg-[#EDD2A2]/45 text-[#152B23] border border-[#C8A065]/45 p-6 flex flex-col justify-between min-h-[220px]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="w-10 h-10 rounded-2xl bg-[#152B23] flex items-center justify-center text-[#84CDA7]">
-                <Target className="w-5 h-5" />
-              </span>
-              <span className="font-heading text-xs font-extrabold text-[#A54C2E]">
-                04
-              </span>
-            </div>
-
-            <div className="space-y-1.5 mt-6">
-              <h3 className="font-heading text-lg font-extrabold text-[#152B23] leading-snug">
-                Mock Interviews &amp; Soft Skills
-              </h3>
-              <p className="text-xs sm:text-sm text-[#152B23]/80 leading-relaxed">
-                Practical skill assessments, workplace communication drills, and
-                confidence-building mock panels.
-              </p>
-            </div>
-          </div>
-
-          {/* Bento Card 5 (4 cols) */}
-          <div className="md:col-span-2 lg:col-span-4 rounded-3xl bg-[#1D3A2F] text-[#F8F7E6] border border-[#84CDA7]/25 p-6 flex flex-col justify-between min-h-[220px]">
-            <div className="flex items-center justify-between gap-2">
-              <span className="w-10 h-10 rounded-2xl bg-[#84CDA7]/15 border border-[#84CDA7]/35 flex items-center justify-center text-[#84CDA7]">
-                <Briefcase className="w-5 h-5" />
-              </span>
-              <span className="font-heading text-xs font-bold text-[#EDD2A2]">
-                05
-              </span>
-            </div>
-
-            <div className="space-y-1.5 mt-6">
-              <h3 className="font-heading text-lg font-extrabold text-[#F8F7E6] leading-snug">
-                Dedicated Career Assistance
-              </h3>
-              <p className="text-xs sm:text-sm text-[#F8F7E6]/80 leading-relaxed">
-                Resume structuring, portfolio presentation, and direct hiring
-                guidance from classroom to career.
-              </p>
+            <div className="pt-0.5">
+              <Link
+                href="/contact"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#152B23] hover:bg-[#84CDA7] text-[#F8F7E6] hover:text-[#152B23] font-heading font-bold text-xs xl:text-sm transition-colors"
+              >
+                <span>Book Counselling Today</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

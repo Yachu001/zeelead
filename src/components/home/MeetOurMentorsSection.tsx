@@ -2,255 +2,275 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, GraduationCap, Sparkles } from "lucide-react";
+import { ArrowRight, Users, GraduationCap, Compass } from "lucide-react";
 
-export interface MentorItem {
+interface MentorMember {
   id: string;
   name: string;
   role: string;
   track: string;
-  quote: string;
-  imageUrl: string;
+  bio: string;
+  avatar: string;
+  angleDeg: number;
 }
 
-const DEFAULT_MENTORS: MentorItem[] = [
+const DUMMY_MENTORS: MentorMember[] = [
   {
     id: "arjun-nair",
     name: "Arjun Nair",
     role: "Lead Hardware & Diagnostics Mentor",
     track: "Mobile & Laptop Service",
-    quote:
-      "Real confidence comes from opening devices, tracing faults step by step, and solving practical issues on the bench.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85",
+    bio: "Guides learners through chip-level troubleshooting, schematic reading, and real bench diagnostics.",
+    avatar:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
+    angleDeg: -90,
   },
   {
     id: "meera-menon",
     name: "Meera Menon",
-    role: "Applied Finance & Accounting Mentor",
-    track: "Finance & Accounting",
-    quote:
-      "We focus on clean bookkeeping habits, accurate reconciliation, and understanding how numbers support real businesses.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=85",
+    role: "Senior Finance & Accounting Mentor",
+    track: "Corporate Finance",
+    bio: "Focuses on practical bookkeeping, financial reporting workflows, and real-world ledger accuracy.",
+    avatar:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
+    angleDeg: -45,
   },
   {
     id: "rohan-das",
     name: "Rohan Das",
     role: "Operations & Administration Mentor",
     track: "Management & Admin",
-    quote:
-      "Strong workplace habits—clear coordination, structured workflows, and calm problem solving—set learners apart early.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85",
+    bio: "Mentors students on workplace coordination, business documentation, and structured office execution.",
+    avatar:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80",
+    angleDeg: 0,
+  },
+  {
+    id: "fathima-sherin",
+    name: "Fathima Sherin",
+    role: "Academic Curriculum & Lab Lead",
+    track: "Practical Labs",
+    bio: "Designs hands-on lab checklists and weekly review milestones so every learner builds steady habits.",
+    avatar:
+      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=300&q=80",
+    angleDeg: 45,
+  },
+  {
+    id: "karthik-pillai",
+    name: "Karthik Pillai",
+    role: "Career Readiness & Interview Coach",
+    track: "Career Guidance",
+    bio: "Prepares trainees for practical skill assessments, clear communication, and early workplace confidence.",
+    avatar:
+      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=300&q=80",
+    angleDeg: 90,
   },
   {
     id: "ananya-krishnan",
     name: "Ananya Krishnan",
-    role: "Practical Lab & Career Guide",
-    track: "Hands-On Mentorship",
-    quote:
-      "Every learner starts at a different point; our job is to keep guidance clear, practical, and steady from day one.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=900&q=85",
+    role: "Systems & Workflow Specialist",
+    track: "Hybrid & Digital Tools",
+    bio: "Supports structured digital documentation, tracking tools, and hybrid learning workflows.",
+    avatar:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
+    angleDeg: 135,
+  },
+  {
+    id: "salman-faris",
+    name: "Salman Faris",
+    role: "Technical Lab Instructor",
+    track: "Hardware Bench",
+    bio: "Helps learners master safe tool handling, component testing, and step-by-step fault isolation.",
+    avatar:
+      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=300&q=80",
+    angleDeg: 180,
+  },
+  {
+    id: "divya-joseph",
+    name: "Divya Joseph",
+    role: "Student Success & Counselling Lead",
+    track: "Learner Support",
+    bio: "Provides individualized progress check-ins and helps students stay aligned with their goals.",
+    avatar:
+      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=300&q=80",
+    angleDeg: 225,
   },
 ];
 
-const MARQUEE_ITEMS = Array.from({ length: 10 });
+const INSTITUTION_STATS = [
+  {
+    value: "03",
+    label: "Flagship Tracks",
+    icon: Compass,
+    accent: "text-[#84CDA7]",
+  },
+  {
+    value: "1:1",
+    label: "Mentor Reviews",
+    icon: Users,
+    accent: "text-[#EDD2A2]",
+  },
+  {
+    value: "100%",
+    label: "Hands-On Focus",
+    icon: GraduationCap,
+    accent: "text-[#C8A065]",
+  },
+];
 
-interface MeetOurMentorsSectionProps {
-  mentors?: MentorItem[];
-}
+export function MeetOurMentorsSection() {
+  const [selectedMentor, setSelectedMentor] = useState<MentorMember>(
+    DUMMY_MENTORS[0]
+  );
 
-export function MeetOurMentorsSection({
-  mentors = DEFAULT_MENTORS,
-}: MeetOurMentorsSectionProps) {
-  const [selectedId, setSelectedId] = useState<string>(mentors[0]?.id ?? "");
-  const [logoSrc, setLogoSrc] = useState("/images/logo.png");
-
-  if (!mentors || mentors.length === 0) return null;
-
-  const selectedMentor =
-    mentors.find((m) => m.id === selectedId) ?? mentors[0];
+  const orbitRadiusPercent = 36.5;
 
   return (
     <section
       id="meet-our-mentors"
-      className="w-full bg-[#F8F7E6] text-[#152B23] overflow-x-clip"
+      data-navbar-theme="dark"
+      className="relative w-full py-20 lg:py-38 px-4 sm:px-8 lg:px-14 bg-[#152B23] text-[#F8F7E6] border-t border-[#C8A065]/30 overflow-hidden"
     >
-      <style jsx>{`
-        @keyframes mentorsMarquee {
-          0% {
-            transform: translateX(0%);
-          }
-          100% {
-            transform: translateX(-50%);
-          }
-        }
-        .animate-mentors-marquee {
-          display: flex;
-          width: max-content;
-          animation: mentorsMarquee 26s linear infinite;
-        }
-        .mentors-marquee-wrap:hover .animate-mentors-marquee {
-          animation-play-state: paused;
-        }
-      `}</style>
+      {/* Brand Ambient Glows (Vista Blue & Twine) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none -top-24 -left-24 w-96 h-96 rounded-full bg-[#84CDA7]/10 blur-3xl absolute"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none -bottom-24 right-1/4 w-96 h-96 rounded-full bg-[#C8A065]/10 blur-3xl absolute"
+      />
 
-      {/* TOP TIMBER GREEN MARQUEE BAR (-2° SLOPE) WITH LOGO (/images/logo.png) */}
-      <div className="relative w-full py-5 sm:py-6 flex items-center justify-center overflow-hidden select-none">
-        <div
-          style={{ transform: "rotate(-2deg)" }}
-          className="mentors-marquee-wrap relative w-[112%] py-1.5 bg-[#152B23] text-[#F8F7E6] border-y border-[#C8A065]/35 shadow-md overflow-hidden"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-24 bg-gradient-to-r from-[#152B23] to-transparent z-10"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-24 bg-gradient-to-l from-[#152B23] to-transparent z-10"
-          />
-
-          <div className="animate-mentors-marquee items-center">
-            {[0, 1].map((trackIdx) => (
-              <div
-                key={`mentor-marquee-${trackIdx}`}
-                aria-hidden={trackIdx === 1}
-                className="flex items-center shrink-0"
-              >
-                {MARQUEE_ITEMS.map((_, i) => (
-                  <div
-                    key={`mentor-marquee-item-${trackIdx}-${i}`}
-                    className="flex items-center gap-6 sm:gap-10 px-4 sm:px-6"
-                  >
-                    {logoSrc ? (
-                      <img
-                        src={logoSrc}
-                        alt="Zeelead"
-                        onError={() => setLogoSrc("")}
-                        className="h-5 sm:h-5 w-auto object-contain brightness-105"
-                      />
-                    ) : (
-                      <span className="font-heading text-lg sm:text-xl font-extrabold tracking-tight lowercase text-[#F8F7E6]">
-                        zeelead
-                      </span>
-                    )}
-                    <span className="w-2 h-2 rounded-full bg-[#84CDA7]" />
-                  </div>
-                ))}
-              </div>
-            ))}
+      <div className="relative z-10 max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+        {/* LEFT COLUMN (6 cols): Tag, Headline, Copy, 3 Stats, CTA */}
+        <div className="lg:col-span-6 space-y-6">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F201A] border border-[#C8A065]/40 text-[11px] font-bold uppercase tracking-widest text-[#EDD2A2]">
+            <span className="w-2 h-2 rounded-full bg-[#84CDA7]" />
+            <span>Meet Our Mentors</span>
           </div>
-        </div>
-      </div>
 
-      {/* LIGHT-THEMED MEET OUR MENTORS CONTENT */}
-      <div className="py-16 sm:py-20 lg:py-24 px-4 sm:px-[8%] lg:px-[12%]">
-        <div className="max-w-6xl mx-auto space-y-10 sm:space-y-12">
-          {/* Centered Section Title */}
-          <div className="text-center space-y-2.5 max-w-2xl mx-auto">
-            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-[#A54C2E]">
-              <Sparkles className="w-3.5 h-3.5 text-[#152B23]" />
-              <span>Guidance From Practitioners</span>
-            </div>
-
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#152B23]">
-              Meet Our{" "}
-              <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3.5 py-0.5 rounded-xl -rotate-1">
-                Mentors
+          <div className="space-y-3">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.08] text-[#F8F7E6]">
+              Connected Mentors.
+              <span className="block text-[#84CDA7] mt-1">
+                Shared Mission.
               </span>
             </h2>
+
+            <p className="text-sm sm:text-base text-[#F8F7E6]/80 leading-relaxed max-w-xl">
+              A dedicated group of instructors, practitioners, and career
+              guides at Zeelead—united by practical training, honest feedback,
+              and helping every learner build real-world capability.
+            </p>
           </div>
 
-          {/* Main Showcase Layout */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
-            {/* Featured Mentor Portrait (Left - 5 cols) */}
-            <div className="md:col-span-5 flex">
-              <div className="relative h-[304px] sm:h-[352px] md:h-[336px] min-h-[456px] w-full rounded-3xl overflow-hidden bg-[#EDD2A2]/35 border-2 border-[#152B23] shadow-md">
-                <img
-                  src={selectedMentor.imageUrl}
-                  alt={selectedMentor.name}
-                  className="w-full h-full object-cover object-top"
-                />
-              </div>
-            </div>
-
-            {/* Right Column: Selected Mentor Details + Clickable Mentor Selector Row (7 cols) */}
-            <div className="md:col-span-7 flex flex-col justify-between gap-6">
-              {/* Top Mentor Bio & Quote Card */}
-              <div className="rounded-3xl bg-[#152B23] border border-[#C8A065]/35 p-6 sm:p-8 flex flex-col justify-between space-y-4">
-                <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-[#84CDA7]/20 border border-[#84CDA7]/35 text-[#84CDA7] text-[11px] font-bold uppercase tracking-wider">
-                  <GraduationCap className="w-3.5 h-3.5 text-[#EDD2A2]" />
-                  <span>{selectedMentor.track}</span>
-                </div>
-
-                <blockquote className="text-sm sm:text-base lg:text-lg text-[#F8F7E6] font-medium leading-relaxed">
-                  &ldquo;{selectedMentor.quote}&rdquo;
-                </blockquote>
-
-                <div className="w-10 h-1 rounded-full bg-[#EDD2A2]" />
-
-                <div className="flex flex-wrap items-end justify-between gap-3 pt-1">
-                  <div>
-                    <h3 className="font-heading text-xl sm:text-2xl font-extrabold text-[#F8F7E6]">
-                      {selectedMentor.name}
-                    </h3>
-                    <p className="text-xs sm:text-sm font-semibold text-[#84CDA7]">
-                      {selectedMentor.role}
-                    </p>
-                  </div>
-
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] text-xs font-heading font-bold transition-colors"
-                  >
-                    <span>Connect With Team</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#152B23]" />
-                  </Link>
-                </div>
-              </div>
-
-              {/* Bottom Clickable Mentor Thumbnails Row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                {mentors.map((mentor) => {
-                  const isSelected = mentor.id === selectedMentor.id;
-                  return (
-                    <button
-                      key={mentor.id}
-                      type="button"
-                      onClick={() => setSelectedId(mentor.id)}
-                      aria-pressed={isSelected}
-                      className={`group text-left rounded-2xl overflow-hidden border transition-all cursor-pointer bg-[#EDD2A2]/55 ${
-                        isSelected
-                          ? "border-[#152B23] ring-2 ring-[#84CDA7]"
-                          : "border-[#C8A065]/40 hover:border-[#A54C2E] opacity-85 hover:opacity-100"
-                      }`}
+          {/* 3 Stat Cards */}
+          <div className="grid grid-cols-3 gap-3 sm:gap-4 max-w-xl pt-1">
+            {INSTITUTION_STATS.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl bg-[#0F201A]/90 border border-[#C8A065]/30 p-3.5 sm:p-4 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span
+                      className={`font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight ${stat.accent}`}
                     >
-                      <div className="h-24 sm:h-28 w-full overflow-hidden bg-[#F8F7E6]">
-                        <img
-                          src={mentor.imageUrl}
-                          alt={mentor.name}
-                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="p-2.5">
-                        <p
-                          className={`font-heading text-xs font-extrabold truncate ${
-                            isSelected ? "text-[#A54C2E]" : "text-[#152B23]"
-                          }`}
-                        >
-                          {mentor.name}
-                        </p>
-                        <p className="text-[10px] text-[#152B23]/75 truncate">
-                          {mentor.track}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
+                      {stat.value}
+                    </span>
+                    <Icon className="w-4 h-4 text-[#EDD2A2]/85 shrink-0" />
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-[#F8F7E6]/75 leading-snug">
+                    {stat.label}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* CTA Button */}
+          <div className="pt-1 flex flex-wrap items-center gap-4">
+            <Link
+              href="/team"
+              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#84CDA7] hover:bg-[#EDD2A2] border border-[#84CDA7] hover:border-[#EDD2A2] text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors"
+            >
+              <span>Meet the Team</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (6 cols): Circular Mentor Ring + Active Mentor Detail */}
+        <div className="lg:col-span-6 flex flex-col items-center justify-center space-y-5">
+          {/* Concentric Ring Container */}
+          <div className="relative w-[310px] h-[310px] sm:w-[390px] sm:h-[390px] xl:w-[420px] xl:h-[420px] rounded-full bg-[#1C382E]/90 border border-[#C8A065]/40 flex items-center justify-center shadow-2xl">
+            {/* Inner Ring Track */}
+            <div
+              aria-hidden="true"
+              className="w-[62%] h-[62%] rounded-full bg-[#152B23] border border-[#84CDA7]/35 flex flex-col items-center justify-center text-center px-4"
+            >
+              <p className="font-heading text-base sm:text-xl font-extrabold text-[#F8F7E6] leading-tight">
+                One team.
+              </p>
+              <p className="font-heading text-base sm:text-xl font-extrabold text-[#84CDA7] leading-tight mt-0.5">
+                One vision.
+              </p>
+              <span className="text-[10px] uppercase tracking-widest text-[#EDD2A2] mt-2">
+                Click a mentor
+              </span>
             </div>
+
+            {/* Perimeter Mentor Portraits */}
+            {DUMMY_MENTORS.map((mentor) => {
+              const rad = (mentor.angleDeg * Math.PI) / 180;
+              const leftPct = 50 + orbitRadiusPercent * Math.cos(rad);
+              const topPct = 50 + orbitRadiusPercent * Math.sin(rad);
+              const isSelected = selectedMentor.id === mentor.id;
+
+              return (
+                <button
+                  key={mentor.id}
+                  type="button"
+                  onClick={() => setSelectedMentor(mentor)}
+                  onMouseEnter={() => setSelectedMentor(mentor)}
+                  style={{
+                    left: `${leftPct}%`,
+                    top: `${topPct}%`,
+                  }}
+                  aria-label={`View ${mentor.name}, ${mentor.role}`}
+                  className={`-translate-x-1/2 -translate-y-1/2 absolute w-11 h-11 sm:w-13 sm:h-13 rounded-full overflow-hidden border-2 transition-all duration-200 cursor-pointer focus:outline-none ${
+                    isSelected
+                      ? "border-[#84CDA7] ring-2 ring-[#EDD2A2]/60 scale-115 shadow-[0_0_20px_rgba(132,205,167,0.45)] z-20"
+                      : "border-[#C8A065]/70 hover:border-[#EDD2A2] hover:scale-105 z-10"
+                  }`}
+                >
+                  <img
+                    src={mentor.avatar}
+                    alt={mentor.name}
+                    className="w-full h-full object-cover object-center"
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected Mentor Info Card */}
+          <div className="w-full max-w-md rounded-2xl bg-[#0F201A]/95 border border-[#C8A065]/35 p-4 text-left space-y-1">
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-heading text-sm sm:text-base font-extrabold text-[#F8F7E6]">
+                {selectedMentor.name}
+              </p>
+              <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#A54C2E]/25 text-[#EDD2A2] border border-[#A54C2E]/50">
+                {selectedMentor.track}
+              </span>
+            </div>
+            <p className="text-xs font-semibold text-[#84CDA7]">
+              {selectedMentor.role}
+            </p>
+            <p className="text-xs text-[#F8F7E6]/80 leading-relaxed pt-0.5">
+              {selectedMentor.bio}
+            </p>
           </div>
         </div>
       </div>

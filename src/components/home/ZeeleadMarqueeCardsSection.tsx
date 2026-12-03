@@ -81,17 +81,17 @@ export function ZeeleadMarqueeCardsSection() {
 
       {/* 1. MIDDLE IMAGE SECTION */}
       <div className="max-w-7xl mx-auto px-6 sm:px-12 lg:px-20 pb-10 sm:pb-14 lg:pb-16">
-        <div className="grid grid-cols-4 gap-3 sm:gap-5 lg:gap-8 items-stretch h-[230px] sm:h-[340px] md:h-[420px] lg:h-[500px]">
+        <div className="grid grid-cols-4 gap-3 sm:gap-3 lg:gap-3 items-stretch h-[230px] sm:h-[340px] md:h-[420px] lg:h-[500px]">
           {/* SECTION 1 (Left 1 col) */}
-          <div className="flex flex-col gap-3 sm:gap-5 lg:gap-6 h-full min-h-0">
+          <div className="flex flex-col gap-3 sm:gap-3 lg:gap-3 h-full min-h-0">
             <div
               className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35 transition-all duration-1000 ease-in-out ${
                 !swapHeights ? "flex-[2]" : "flex-[1]"
               }`}
             >
               <img
-                src={SHARED_TWO_IMAGES[0].src}
-                alt={SHARED_TWO_IMAGES[0].alt}
+                src={CENTER_STACKED_IMAGES[1].src}
+                alt={SHARED_TWO_IMAGES[1].alt}
                 className="w-full h-full object-cover"
               />
             </div>
@@ -110,7 +110,7 @@ export function ZeeleadMarqueeCardsSection() {
           </div>
 
           {/* SECTION 2 (Center 2 cols) */}
-          <div className="col-span-2 flex flex-col gap-3 sm:gap-5 lg:gap-6 h-full min-h-0">
+          <div className="col-span-2 flex flex-col gap-3 sm:gap-5 lg:gap-3 h-full min-h-0">
             {CENTER_STACKED_IMAGES.map((img, i) => (
               <div
                 key={`center-stack-${i}`}
@@ -126,7 +126,7 @@ export function ZeeleadMarqueeCardsSection() {
           </div>
 
           {/* SECTION 3 (Right 1 col) */}
-          <div className="flex flex-col gap-3 sm:gap-5 lg:gap-6 h-full min-h-0">
+          <div className="flex flex-col gap-3 sm:gap-3 lg:gap-3 h-full min-h-0">
             <div
               className={`relative w-full min-h-0 rounded-xl sm:rounded-2xl overflow-hidden border border-[#C8A065]/35 transition-all duration-1000 ease-in-out ${
                 swapHeights ? "flex-[2]" : "flex-[1]"
@@ -145,7 +145,7 @@ export function ZeeleadMarqueeCardsSection() {
               }`}
             >
               <img
-                src={SHARED_TWO_IMAGES[1].src}
+                src={CENTER_STACKED_IMAGES[0].src}
                 alt={SHARED_TWO_IMAGES[1].alt}
                 className="w-full h-full object-cover"
               />

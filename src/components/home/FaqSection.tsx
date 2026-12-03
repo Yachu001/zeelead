@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronRight, HelpCircle, MessageSquareText } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, Plus, Minus } from "lucide-react";
 
 export interface FaqItem {
   id: string;
@@ -60,142 +61,148 @@ export function FaqSection({
   headingPrefix = "Frequently Asked",
   headingHighlight = "Questions",
 }: FaqSectionProps) {
-  const [selectedId, setSelectedId] = useState<string>(faqs[0]?.id ?? "");
+  const [openId, setOpenId] = useState<string>("");
 
   if (!faqs || faqs.length === 0) return null;
 
-  const selectedFaq = faqs.find((item) => item.id === selectedId) ?? faqs[0];
-  const selectedIndex = faqs.findIndex((item) => item.id === selectedFaq.id);
+  const toggleItem = (id: string) => {
+    setOpenId((prev) => (prev === id ? "" : id));
+  };
 
   return (
     <section
       id="faq"
-      data-navbar-theme="dark"
-      className="w-full py-16 sm:py-20 lg:py-24 px-4 sm:px-[8%] lg:px-[12%] bg-[#152B23] text-[#F8F7E6]"
+      data-navbar-theme="light"
+      className="w-full py-20 sm:py-24 lg:py-28 px-4 sm:px-[8%] lg:px-[12%] bg-[#F8F7E6] text-[#152B23] border-t border-[#C8A065]/35"
     >
-      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#C8A065]/30 pb-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#84CDA7]">
-              <HelpCircle className="w-3.5 h-3.5 text-[#EDD2A2]" />
-              <span>Answers &amp; Guidance</span>
-            </div>
+      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        {/* LEFT COLUMN (5 cols): Editorial Header & Direct Counselling Prompt */}
+        <div className="lg:col-span-5 lg:sticky lg:top-28 space-y-6">
+          <div className="space-y-3">
+            <span className="inline-block text-xs font-bold uppercase tracking-[0.2em] text-[#A54C2E]">
+              Answers &amp; Guidance
+            </span>
 
-            <h2 className="font-heading text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.1] text-[#F8F7E6]">
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight leading-[1.12] text-[#152B23]">
               {headingPrefix}{" "}
-              <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3.5 py-0.5 rounded-xl -rotate-1">
+              <span className="inline-block bg-[#84CDA7] text-[#152B23] px-3 py-0.5 rounded-xl -rotate-1">
                 {headingHighlight}
               </span>
             </h2>
+
+            <p className="text-sm sm:text-base text-[#152B23]/75 leading-relaxed pt-1">
+              Clear answers about our practical programmes, lab sessions,
+              mentorship, and admissions process at the Manjeri campus.
+            </p>
           </div>
 
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto px-5 py-2.5 rounded-full bg-[#F8F7E6]/10 hover:bg-[#EDD2A2] border border-[#C8A065]/40 hover:border-[#EDD2A2] text-[#F8F7E6] hover:text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors"
-          >
-            <span>Still Have Questions?</span>
-            <ArrowUpRight className="w-4 h-4" />
-          </Link>
+          <div className="rounded-3xl bg-[#152B23] text-[#F8F7E6] p-6 sm:p-7 space-y-4 border border-[#C8A065]/30">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#EDD2A2]">
+                Personal Guidance
+              </p>
+              <h3 className="font-heading text-lg sm:text-xl font-extrabold text-[#F8F7E6]">
+                Need help choosing the right track?
+              </h3>
+              <p className="text-xs sm:text-sm text-[#F8F7E6]/80 leading-relaxed">
+                Speak directly with our academic counsellors to review batch
+                timings, course fit, and campus visits.
+              </p>
+            </div>
+
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors"
+            >
+              <span>Book Counselling</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
-        {/* MAIN SPLIT: Left Title + Answer Text Area | Right Questions List */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-stretch">
-          {/* LEFT SIDE (6 cols): Title + Answer Display Text Area */}
-          <div className="lg:col-span-6 rounded-3xl bg-[#0F1F19] border border-[#C8A065]/30 p-6 sm:p-8 flex flex-col justify-between gap-6 shadow-2xl">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-[#84CDA7]/15 text-[#84CDA7] border border-[#84CDA7]/35">
-                  <MessageSquareText className="w-3.5 h-3.5 text-[#EDD2A2]" />
-                  <span>{selectedFaq.tag || "Answer"}</span>
-                </span>
+        {/* RIGHT COLUMN (7 cols): Clean Classy Accordion List (All Initially Closed) */}
+        <div className="lg:col-span-7 divide-y divide-[#C8A065]/35 border-y border-[#C8A065]/35">
+          {faqs.map((item, idx) => {
+            const isOpen = openId === item.id;
+            const panelId = `faq-panel-${item.id}`;
+            const buttonId = `faq-trigger-${item.id}`;
 
-                <span className="font-heading text-xs font-bold text-[#EDD2A2]">
-                  0{selectedIndex + 1} / 0{faqs.length}
-                </span>
-              </div>
-
-              <h3 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-extrabold text-[#F8F7E6] leading-snug">
-                {selectedFaq.question}
-              </h3>
-
-              {/* Answer Text Area Box */}
+            return (
               <div
-                role="region"
-                aria-live="polite"
-                aria-label="Selected question answer"
-                className="w-full min-h-[190px] sm:min-h-[220px] rounded-2xl bg-[#152B23] border border-[#C8A065]/30 p-5 sm:p-6 text-sm sm:text-base text-[#F8F7E6]/90 leading-relaxed"
+                key={item.id}
+                className={`transition-colors duration-300 ${
+                  isOpen
+                    ? "bg-[#FFFDF7] rounded-2xl my-2 px-5 sm:px-6 border border-[#C8A065]/40 shadow-xs"
+                    : "px-2 sm:px-3"
+                }`}
               >
-                {selectedFaq.answer}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#C8A065]/25">
-              <span className="text-xs text-[#EDD2A2]/80">
-                Select any question on the right to view its answer.
-              </span>
-
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#84CDA7] hover:text-[#EDD2A2] transition-colors"
-              >
-                <span>Book Counselling</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* RIGHT SIDE (6 cols): Questions List */}
-          <div className="lg:col-span-6 flex flex-col gap-3">
-            {faqs.map((item, idx) => {
-              const isSelected = item.id === selectedFaq.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setSelectedId(item.id)}
-                  aria-pressed={isSelected}
-                  className={`w-full text-left rounded-2xl px-5 py-4 border transition-all duration-200 flex items-center justify-between gap-4 cursor-pointer ${
-                    isSelected
-                      ? "bg-[#F8F7E6] border-[#84CDA7] text-[#152B23] shadow-lg"
-                      : "bg-[#0F1F19]/85 hover:bg-[#1A332A] border-[#C8A065]/25 hover:border-[#84CDA7]/45 text-[#F8F7E6]/90"
-                  }`}
-                >
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    <span
-                      className={`font-heading text-xs font-extrabold pt-0.5 shrink-0 ${
-                        isSelected ? "text-[#A54C2E]" : "text-[#84CDA7]"
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-
-                    <span
-                      className={`font-heading text-sm sm:text-base font-bold leading-snug ${
-                        isSelected ? "text-[#152B23]" : "text-[#F8F7E6]/95"
-                      }`}
-                    >
-                      {item.question}
-                    </span>
-                  </div>
-
-                  <span
-                    className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center transition-colors ${
-                      isSelected
-                        ? "bg-[#84CDA7] text-[#152B23]"
-                        : "bg-[#F8F7E6]/10 text-[#EDD2A2]"
-                    }`}
+                <h3>
+                  <button
+                    id={buttonId}
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => toggleItem(item.id)}
+                    className="w-full py-5 sm:py-6 flex items-center justify-between gap-5 text-left cursor-pointer group"
                   >
-                    <ChevronRight
-                      className={`w-4 h-4 transition-transform ${
-                        isSelected ? "rotate-90" : ""
+                    <div className="flex items-baseline gap-4 min-w-0">
+                      <span
+                        className={`font-heading text-xs font-extrabold tracking-wider shrink-0 transition-colors ${
+                          isOpen ? "text-[#A54C2E]" : "text-[#C8A065]"
+                        }`}
+                      >
+                        0{idx + 1}
+                      </span>
+
+                      <span className="font-heading text-base sm:text-lg lg:text-[19px] font-extrabold text-[#152B23] leading-snug group-hover:text-[#A54C2E] transition-colors">
+                        {item.question}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center border transition-all duration-300 ${
+                        isOpen
+                          ? "bg-[#152B23] border-[#152B23] text-[#84CDA7]"
+                          : "bg-transparent border-[#C8A065]/60 text-[#152B23] group-hover:border-[#152B23]"
                       }`}
-                    />
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                    >
+                      {isOpen ? (
+                        <Minus className="w-4 h-4" />
+                      ) : (
+                        <Plus className="w-4 h-4" />
+                      )}
+                    </span>
+                  </button>
+                </h3>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      id={panelId}
+                      role="region"
+                      aria-labelledby={buttonId}
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pb-6 pl-8 sm:pl-9 pr-2 space-y-3">
+                        {item.tag && (
+                          <span className="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-[#EDD2A2]/55 text-[#152B23]">
+                            {item.tag}
+                          </span>
+                        )}
+                        <p className="text-sm sm:text-[15px] text-[#152B23]/80 leading-relaxed">
+                          {item.answer}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
