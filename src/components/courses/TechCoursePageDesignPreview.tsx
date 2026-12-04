@@ -1,27 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import {
-  Wrench,
-  Cpu,
-  Smartphone,
-  Laptop,
-  Microscope,
+  ArrowRight,
+  ArrowUpRight,
+  Briefcase,
+  Calendar,
   CheckCircle2,
   ChevronDown,
-  Phone,
-  MessageCircle,
-  Mail,
-  Sparkles,
   Clock,
+  Cpu,
   GraduationCap,
-  Calendar,
-  ArrowRight,
-  ShieldCheck,
-  Briefcase,
-  Layers,
   HelpCircle,
+  Laptop,
+  Layers,
+  Mail,
   MapPin,
+  MessageCircle,
+  Microscope,
+  Phone,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Wrench,
 } from "lucide-react";
 
 const SYLLABUS_MODULES = [
@@ -210,39 +212,42 @@ export function TechCoursePageDesignPreview() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#2563EB] selection:text-white">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-[#090D16] text-white border-b border-blue-500/20">
-        {/* Electric Blue Ambient Glows */}
+    <div
+      data-navbar-theme="light"
+      className="min-h-screen bg-[#F8FAFC] text-[#0F172A] font-sans antialiased selection:bg-[#2563EB] selection:text-white"
+    >
+      {/* 1. HERO SECTION (Light & Electric Blue) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#F8FAFC] via-[#EFF6FF] to-[#DBEAFE]/70 border-b border-blue-200/80">
+        {/* Electric Blue Ambient Orbs */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#2563EB]/25 blur-3xl"
+          className="pointer-events-none absolute -top-24 -right-20 h-96 w-96 rounded-full bg-[#3B82F6]/20 blur-3xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 right-0 h-80 w-80 rounded-full bg-[#38BDF8]/15 blur-3xl"
+          className="pointer-events-none absolute bottom-0 left-10 h-80 w-80 rounded-full bg-[#2563EB]/15 blur-3xl"
         />
 
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left Column: Course Name, Badge, Brief, Mode Switch, CTAs */}
+            {/* Left Column: Badge, Course Name, Brief, Offline/Online Switch, CTAs */}
             <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#3B82F6]/40 bg-[#2563EB]/15 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
-                <Sparkles className="h-3.5 w-3.5 text-[#60A5FA]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/90 bg-white/90 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#1D4ED8] shadow-xs">
+                <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" />
                 <span>100% practical-based</span>
               </div>
 
               <div className="space-y-3">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#60A5FA]">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
                   Zeelead Tech School • Hardware &amp; Diagnostics
                 </p>
-                <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[52px] leading-[1.08]">
+                <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:text-[52px] leading-[1.08]">
                   Mobile &amp; Laptop{" "}
-                  <span className="bg-gradient-to-r from-[#60A5FA] via-[#3B82F6] to-[#93C5FD] bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#0284C7] bg-clip-text text-transparent">
                     Service Technician
                   </span>
                 </h1>
-                <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300">
+                <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-slate-600">
                   Master real-world smartphone and laptop servicing—from
                   electronics basics and schematic reading to micro-soldering,
                   software recovery, and repair shop operations.
@@ -251,10 +256,10 @@ export function TechCoursePageDesignPreview() {
 
               {/* Offline / Online Switch */}
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
                   Learning Mode:
                 </span>
-                <div className="inline-flex rounded-full border border-blue-400/30 bg-[#111827] p-1">
+                <div className="inline-flex rounded-full border border-blue-200 bg-white/90 backdrop-blur-md p-1 shadow-2xs">
                   {(["Offline", "Online"] as const).map((tab) => {
                     const active = mode === tab;
                     return (
@@ -262,10 +267,10 @@ export function TechCoursePageDesignPreview() {
                         key={tab}
                         type="button"
                         onClick={() => setMode(tab)}
-                        className={`rounded-full px-4 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                        className={`rounded-full px-4 py-1.5 text-xs font-heading font-bold transition-all cursor-pointer ${
                           active
-                            ? "bg-[#2563EB] text-white shadow-md shadow-blue-600/30"
-                            : "text-slate-300 hover:text-white"
+                            ? "bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] text-white shadow-sm shadow-blue-600/25"
+                            : "text-slate-600 hover:text-[#2563EB]"
                         }`}
                       >
                         {tab}
@@ -273,7 +278,7 @@ export function TechCoursePageDesignPreview() {
                     );
                   })}
                 </div>
-                <span className="text-xs text-blue-300/90">
+                <span className="text-xs font-medium text-[#1E40AF]">
                   {mode === "Offline"
                     ? "Hands-on lab benches at Manjeri Campus"
                     : "Live guided sessions + practical bench tasks"}
@@ -284,92 +289,90 @@ export function TechCoursePageDesignPreview() {
               <div className="flex flex-wrap items-center gap-3.5 pt-1">
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] px-6 py-3.5 text-sm font-heading font-extrabold text-white shadow-lg shadow-blue-600/25 transition-all hover:scale-[1.02]"
                 >
                   <span>Enquire now</span>
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
                   href="#syllabus"
-                  className="inline-flex items-center gap-2 rounded-xl border border-blue-400/35 bg-[#111827] hover:bg-blue-950/60 px-6 py-3.5 text-sm font-semibold text-blue-100 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-blue-300 bg-white/90 backdrop-blur-md hover:bg-blue-50 px-6 py-3.5 text-sm font-heading font-bold text-[#1E3A8A] transition-colors"
                 >
                   <span>View syllabus</span>
                 </a>
               </div>
             </div>
 
-            {/* Right Column: Technical Bench Illustration Panel */}
+            {/* Right Column: Electric Blue Glossy Bench Card */}
             <div className="lg:col-span-5">
-              <div className="relative rounded-3xl border border-blue-400/30 bg-gradient-to-br from-[#111E36] via-[#0E172A] to-[#090D16] p-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-blue-500/20 pb-4">
+              <div className="relative rounded-3xl border border-white/90 bg-white/80 backdrop-blur-xl p-6 shadow-[0_20px_50px_rgba(37,99,235,0.14)]">
+                <div className="flex items-center justify-between border-b border-blue-100 pb-4">
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#3B82F6]" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-blue-300">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#2563EB]" />
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
                       Diagnostic Bench Preview ({mode})
                     </span>
                   </div>
-                  <span className="rounded-md bg-[#2563EB]/20 px-2.5 py-1 text-[11px] font-bold text-blue-200">
+                  <span className="rounded-full bg-blue-100 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-[#1D4ED8]">
                     LAB READY
                   </span>
                 </div>
 
-                {/* Stylized Tech Illustration Grid */}
                 <div className="mt-5 grid grid-cols-2 gap-3.5">
-                  <div className="rounded-2xl border border-blue-500/25 bg-[#090D16]/80 p-4 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/20 text-[#60A5FA]">
+                  <div className="rounded-2xl border border-blue-200/75 bg-gradient-to-b from-white to-blue-50/70 p-4 space-y-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/12 text-[#2563EB]">
                       <Smartphone className="h-5 w-5" />
                     </div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-[#0F172A]">
                       Mobile Servicing
                     </p>
-                    <p className="text-[11px] text-slate-400 leading-snug">
+                    <p className="text-[11px] text-slate-600 leading-snug">
                       Display, power rails, IC &amp; OS recovery
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-blue-500/25 bg-[#090D16]/80 p-4 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/20 text-[#60A5FA]">
+                  <div className="rounded-2xl border border-blue-200/75 bg-gradient-to-b from-white to-blue-50/70 p-4 space-y-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/12 text-[#2563EB]">
                       <Laptop className="h-5 w-5" />
                     </div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-[#0F172A]">
                       Laptop &amp; BIOS Lab
                     </p>
-                    <p className="text-[11px] text-slate-400 leading-snug">
+                    <p className="text-[11px] text-slate-600 leading-snug">
                       Motherboard faults, thermals &amp; UEFI
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-blue-500/25 bg-[#090D16]/80 p-4 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/20 text-[#60A5FA]">
+                  <div className="rounded-2xl border border-blue-200/75 bg-gradient-to-b from-white to-blue-50/70 p-4 space-y-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/12 text-[#2563EB]">
                       <Microscope className="h-5 w-5" />
                     </div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-[#0F172A]">
                       Micro-Soldering
                     </p>
-                    <p className="text-[11px] text-slate-400 leading-snug">
+                    <p className="text-[11px] text-slate-600 leading-snug">
                       Precision rework &amp; schematic tracing
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-blue-500/25 bg-[#090D16]/80 p-4 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/20 text-[#60A5FA]">
+                  <div className="rounded-2xl border border-blue-200/75 bg-gradient-to-b from-white to-blue-50/70 p-4 space-y-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB]/12 text-[#2563EB]">
                       <Cpu className="h-5 w-5" />
                     </div>
-                    <p className="text-xs font-bold text-white">
+                    <p className="text-xs font-bold text-[#0F172A]">
                       Shop &amp; Client Care
                     </p>
-                    <p className="text-[11px] text-slate-400 leading-snug">
+                    <p className="text-[11px] text-slate-600 leading-snug">
                       Diagnosis reports, parts &amp; workflows
                     </p>
                   </div>
                 </div>
 
-                {/* Schematic Pulse Bar */}
-                <div className="mt-5 flex items-center justify-between rounded-2xl border border-blue-500/20 bg-[#2563EB]/10 px-4 py-3 text-xs">
-                  <span className="font-semibold text-blue-200">
+                <div className="mt-5 flex items-center justify-between rounded-2xl border border-blue-200/80 bg-[#EFF6FF] px-4 py-3 text-xs">
+                  <span className="font-semibold text-[#1E3A8A]">
                     Selected Track: {mode} Mode
                   </span>
-                  <span className="font-mono text-[11px] text-[#60A5FA]">
+                  <span className="font-mono text-[11px] font-bold text-[#2563EB]">
                     6 MODULES • LAB FOCUSED
                   </span>
                 </div>
@@ -380,25 +383,23 @@ export function TechCoursePageDesignPreview() {
       </section>
 
       {/* 2. QUICK OVERVIEW STRIP (Duration, Eligibility, Next Batch Date, Real Photo) */}
-      <section className="mx-auto max-w-7xl px-4 -mt-8 relative z-20 sm:px-6 lg:px-8">
-        <div className="overflow-hidden rounded-3xl border border-blue-200/80 bg-white shadow-xl">
+      <section className="mx-auto max-w-7xl px-4 -mt-7 relative z-20 sm:px-6 lg:px-8">
+        <div className="overflow-hidden rounded-3xl border border-blue-200/80 bg-white shadow-lg">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Real Lab Photo */}
             <div className="relative min-h-[240px] lg:col-span-5">
               <img
                 src="https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1200&q=85"
                 alt="Technician inspecting hardware on a practical lab bench"
                 className="h-full w-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090D16]/75 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1E3A8A]/75 via-transparent to-transparent" />
               <span className="absolute bottom-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#2563EB] px-3 py-1 text-xs font-bold text-white shadow">
                 <MapPin className="h-3.5 w-3.5" />
                 <span>Manjeri Campus Lab</span>
               </span>
             </div>
 
-            {/* Duration, Eligibility, Next Batch Date */}
-            <div className="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
+            <div className="grid grid-cols-1 divide-y divide-blue-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:col-span-7">
               <div className="flex flex-col justify-center p-6 sm:p-7">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
                   <Clock className="h-4 w-4" />
@@ -408,7 +409,7 @@ export function TechCoursePageDesignPreview() {
                   6 Months
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Structured daily/scheduled practical lab &amp; theory blocks
+                  Structured practical lab &amp; theory blocks
                 </p>
               </div>
 
@@ -421,11 +422,11 @@ export function TechCoursePageDesignPreview() {
                   10th / Plus Two or Above
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Open to beginners &amp; career switchers—no prior tech degree needed
+                  Open to beginners &amp; career switchers
                 </p>
               </div>
 
-              <div className="flex flex-col justify-center p-6 sm:p-7 bg-blue-50/50">
+              <div className="flex flex-col justify-center p-6 sm:p-7 bg-[#EFF6FF]/80">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2563EB]">
                   <Calendar className="h-4 w-4" />
                   <span>Next Batch Date</span>
@@ -434,7 +435,7 @@ export function TechCoursePageDesignPreview() {
                   Upcoming Intake
                 </p>
                 <p className="mt-1 text-xs text-slate-600">
-                  Admissions open • Confirm exact batch date with counselling
+                  Admissions open • Confirm exact date with counselling
                 </p>
               </div>
             </div>
@@ -448,7 +449,7 @@ export function TechCoursePageDesignPreview() {
           <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             Admission Steps
           </span>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
             How to Get Enrolled
           </h2>
           <p className="mt-2 text-sm text-slate-600">
@@ -461,17 +462,17 @@ export function TechCoursePageDesignPreview() {
           {ENROLL_STEPS.map((item, idx) => (
             <div
               key={item.step}
-              className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-xs hover:border-[#2563EB]/50 transition-colors"
+              className="relative rounded-2xl border border-blue-200/75 bg-white p-6 shadow-2xs hover:border-[#2563EB] transition-colors"
             >
               <div className="flex items-center justify-between">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2563EB] text-xs font-extrabold text-white">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] text-xs font-extrabold text-white">
                   {item.step}
                 </span>
                 {idx < ENROLL_STEPS.length - 1 && (
-                  <ArrowRight className="hidden h-4 w-4 text-blue-400 lg:block" />
+                  <ArrowRight className="hidden h-4 w-4 text-[#3B82F6] lg:block" />
                 )}
               </div>
-              <h3 className="mt-4 text-lg font-bold text-[#0F172A]">
+              <h3 className="mt-4 font-heading text-lg font-bold text-[#0F172A]">
                 {item.title}
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-slate-600">
@@ -481,8 +482,7 @@ export function TechCoursePageDesignPreview() {
           ))}
         </div>
 
-        {/* Documents & Fee Process Note */}
-        <div className="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-blue-200/80 bg-blue-50/60 p-5 sm:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 rounded-2xl border border-blue-200/80 bg-[#EFF6FF] p-5 sm:grid-cols-2">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
               Documents Required
@@ -505,34 +505,36 @@ export function TechCoursePageDesignPreview() {
       </section>
 
       {/* 4. CAREER SCOPE */}
-      <section className="bg-[#090D16] py-16 text-white">
+      <section className="border-y border-blue-200/70 bg-gradient-to-r from-[#EFF6FF] via-white to-[#DBEAFE]/50 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl">
-              <span className="text-xs font-bold uppercase tracking-widest text-[#60A5FA]">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
                 Where This Leads
               </span>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                 Career Scope
               </h2>
-              <p className="mt-2 text-sm text-slate-300">
+              <p className="mt-2 text-sm text-slate-600">
                 Practical hardware and software servicing skills open doors across
                 service centers, retail operations, and independent repair work.
               </p>
             </div>
-            <Briefcase className="h-8 w-8 text-[#3B82F6] shrink-0" />
+            <Briefcase className="h-8 w-8 text-[#2563EB] shrink-0" />
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CAREER_ROLES.map((role, i) => (
               <div
                 key={role}
-                className="flex items-center gap-3.5 rounded-2xl border border-blue-500/25 bg-[#111827] p-4 hover:border-[#3B82F6] transition-colors"
+                className="flex items-center gap-3.5 rounded-2xl border border-blue-200/80 bg-white/90 backdrop-blur-xs p-4 hover:border-[#2563EB] transition-colors shadow-2xs"
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/20 font-mono text-xs font-bold text-[#60A5FA]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2563EB]/12 font-mono text-xs font-extrabold text-[#2563EB]">
                   0{i + 1}
                 </span>
-                <span className="text-sm font-bold text-white">{role}</span>
+                <span className="font-heading text-sm font-bold text-[#0F172A]">
+                  {role}
+                </span>
               </div>
             ))}
           </div>
@@ -540,12 +542,15 @@ export function TechCoursePageDesignPreview() {
       </section>
 
       {/* 5. SYLLABUS BRIEF */}
-      <section id="syllabus" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <section
+        id="syllabus"
+        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+      >
         <div className="max-w-2xl">
           <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             Curriculum Overview
           </span>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
             Syllabus Brief
           </h2>
           <p className="mt-2 text-sm text-slate-600">
@@ -562,8 +567,8 @@ export function TechCoursePageDesignPreview() {
                 key={mod.num}
                 className={`overflow-hidden rounded-2xl border bg-white transition-all ${
                   isOpen
-                    ? "border-[#2563EB] shadow-md shadow-blue-600/5"
-                    : "border-slate-200"
+                    ? "border-[#2563EB] shadow-md shadow-blue-600/8"
+                    : "border-blue-200/70"
                 }`}
               >
                 <button
@@ -572,14 +577,16 @@ export function TechCoursePageDesignPreview() {
                   className="flex w-full items-center justify-between gap-4 p-5 text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2563EB]/10 font-mono text-xs font-extrabold text-[#2563EB]">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#2563EB] to-[#1D4ED8] font-mono text-xs font-extrabold text-white">
                       {mod.num}
                     </span>
                     <div>
-                      <h3 className="text-base font-bold text-[#0F172A] sm:text-lg">
+                      <h3 className="font-heading text-base font-bold text-[#0F172A] sm:text-lg">
                         {mod.num}. {mod.title}
                       </h3>
-                      <p className="text-xs text-slate-500">{mod.duration}</p>
+                      <p className="text-xs font-semibold text-[#2563EB]">
+                        {mod.duration}
+                      </p>
                     </div>
                   </div>
                   <ChevronDown
@@ -590,7 +597,7 @@ export function TechCoursePageDesignPreview() {
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-slate-100 bg-blue-50/30 px-5 py-4 pl-16 sm:pl-18">
+                  <div className="border-t border-blue-100 bg-[#EFF6FF]/60 px-5 py-4 pl-16">
                     <ul className="space-y-2">
                       {mod.topics.map((topic) => (
                         <li
@@ -611,14 +618,14 @@ export function TechCoursePageDesignPreview() {
       </section>
 
       {/* 6. TOOLS AND TECHNOLOGIES */}
-      <section className="border-y border-slate-200 bg-white py-16">
+      <section className="border-y border-blue-200/70 bg-white py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div className="max-w-2xl">
               <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
                 Lab Equipment &amp; Stack
               </span>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+              <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                 Tools and Technologies
               </h2>
               <p className="mt-2 text-sm text-slate-600">
@@ -633,11 +640,11 @@ export function TechCoursePageDesignPreview() {
             {TOOLS_GROUPS.map((group) => (
               <div
                 key={group.category}
-                className="rounded-2xl border border-blue-200/70 bg-[#F8FAFC] p-6"
+                className="rounded-2xl border border-blue-200/80 bg-[#F8FAFC] p-6"
               >
-                <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+                <div className="flex items-center gap-2 border-b border-blue-100 pb-3">
                   <Layers className="h-4 w-4 text-[#2563EB]" />
-                  <h3 className="text-sm font-extrabold uppercase tracking-wider text-[#1E3A8A]">
+                  <h3 className="font-heading text-sm font-extrabold uppercase tracking-wider text-[#1D4ED8]">
                     {group.category}
                   </h3>
                 </div>
@@ -663,7 +670,7 @@ export function TechCoursePageDesignPreview() {
           <span className="text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             Technical &amp; Workplace Growth
           </span>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
             Skills You Improve
           </h2>
           <p className="mt-2 text-sm text-slate-600">
@@ -676,7 +683,7 @@ export function TechCoursePageDesignPreview() {
           {SKILLS_IMPROVED.map((skill) => (
             <span
               key={skill}
-              className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/25 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] shadow-2xs hover:border-[#2563EB] hover:bg-blue-50/50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/25 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-[#0F172A] shadow-2xs hover:border-[#2563EB] hover:bg-[#EFF6FF] transition-colors"
             >
               <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
               <span>{skill}</span>
@@ -687,12 +694,12 @@ export function TechCoursePageDesignPreview() {
 
       {/* 8. COURSE HIGHLIGHTS */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-blue-200/80 bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/50 p-6 sm:p-10">
+        <div className="rounded-3xl border border-blue-200/80 bg-gradient-to-br from-[#EFF6FF] via-white to-[#DBEAFE]/60 p-6 sm:p-10 shadow-xs">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             <ShieldCheck className="h-4 w-4" />
             <span>Why This Course Stands Out</span>
           </div>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
             Course Highlights
           </h2>
 
@@ -700,9 +707,9 @@ export function TechCoursePageDesignPreview() {
             {HIGHLIGHTS.map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs"
+                className="rounded-2xl border border-blue-200/70 bg-white/90 p-5 shadow-2xs"
               >
-                <h3 className="text-base font-bold text-[#0F172A]">
+                <h3 className="font-heading text-base font-bold text-[#0F172A]">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-600">
@@ -715,13 +722,13 @@ export function TechCoursePageDesignPreview() {
       </section>
 
       {/* 9. FAQ */}
-      <section className="border-t border-slate-200 bg-white py-16">
+      <section className="border-t border-blue-200/70 bg-white py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#2563EB]">
             <HelpCircle className="h-4 w-4" />
             <span>Common Questions</span>
           </div>
-          <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
             Frequently Asked Questions
           </h2>
 
@@ -731,14 +738,18 @@ export function TechCoursePageDesignPreview() {
               return (
                 <div
                   key={faq.q}
-                  className="overflow-hidden rounded-2xl border border-slate-200 bg-[#F8FAFC]"
+                  className={`overflow-hidden rounded-2xl border transition-all ${
+                    isOpen
+                      ? "border-[#2563EB] bg-white shadow-xs"
+                      : "border-blue-200/70 bg-[#F8FAFC]"
+                  }`}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                     className="flex w-full items-center justify-between gap-4 p-4 sm:p-5 text-left cursor-pointer"
                   >
-                    <span className="text-sm font-bold text-[#0F172A] sm:text-base">
+                    <span className="font-heading text-sm sm:text-base font-bold text-[#0F172A]">
                       {faq.q}
                     </span>
                     <ChevronDown
@@ -748,7 +759,7 @@ export function TechCoursePageDesignPreview() {
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-slate-200/80 bg-white px-4 py-3.5 sm:px-5 text-xs sm:text-sm leading-relaxed text-slate-600">
+                    <div className="border-t border-blue-100 bg-[#EFF6FF]/50 px-4 py-3.5 sm:px-5 text-xs sm:text-sm leading-relaxed text-slate-600">
                       {faq.a}
                     </div>
                   )}
@@ -760,44 +771,44 @@ export function TechCoursePageDesignPreview() {
       </section>
 
       {/* 10. CONTACT */}
-      <section id="contact" className="bg-[#090D16] py-16 text-white">
+      <section id="contact" className="bg-[#F8FAFC] pb-16 pt-4">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-r from-[#111E36] via-[#0F172A] to-[#111827] p-6 sm:p-10 shadow-2xl">
+          <div className="rounded-3xl border border-blue-300/80 bg-gradient-to-r from-[#DBEAFE]/80 via-[#EFF6FF] to-[#E0F2FE]/80 p-6 sm:p-10 shadow-lg">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="space-y-4 lg:col-span-7">
-                <span className="inline-block rounded-full bg-[#2563EB]/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#60A5FA]">
+                <span className="inline-block rounded-full bg-white/90 border border-blue-200 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
                   Admissions &amp; Counselling
                 </span>
-                <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
                   Talk to Our Admissions Team
                 </h2>
-                <p className="max-w-xl text-sm text-slate-300">
+                <p className="max-w-xl text-sm text-slate-600">
                   Have questions about batch timings, fee options, or whether
                   this course fits your goals? Connect with us directly.
                 </p>
 
                 <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3 text-xs">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-blue-500/20 bg-[#090D16]/70 p-3">
-                    <Phone className="h-4 w-4 text-[#60A5FA] shrink-0" />
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-blue-200/80 bg-white/90 p-3">
+                    <Phone className="h-4 w-4 text-[#2563EB] shrink-0" />
                     <div>
-                      <p className="text-slate-400">Phone</p>
-                      <p className="font-semibold text-white">+91 62359 99666</p>
+                      <p className="text-[#1D4ED8] font-semibold">Phone</p>
+                      <p className="font-semibold text-[#0F172A]">+91 62359 99666</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-xl border border-blue-500/20 bg-[#090D16]/70 p-3">
-                    <MessageCircle className="h-4 w-4 text-[#60A5FA] shrink-0" />
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-blue-200/80 bg-white/90 p-3">
+                    <MessageCircle className="h-4 w-4 text-[#2563EB] shrink-0" />
                     <div>
-                      <p className="text-slate-400">WhatsApp</p>
-                      <p className="font-semibold text-white">+91 62359 99666</p>
+                      <p className="text-[#1D4ED8] font-semibold">WhatsApp</p>
+                      <p className="font-semibold text-[#0F172A]">+91 62359 99666</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-xl border border-blue-500/20 bg-[#090D16]/70 p-3">
-                    <Mail className="h-4 w-4 text-[#60A5FA] shrink-0" />
+                  <div className="flex items-center gap-2.5 rounded-2xl border border-blue-200/80 bg-white/90 p-3">
+                    <Mail className="h-4 w-4 text-[#2563EB] shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-slate-400">Email</p>
-                      <p className="truncate font-semibold text-white">
+                      <p className="text-[#1D4ED8] font-semibold">Email</p>
+                      <p className="truncate font-semibold text-[#0F172A]">
                         admissions@zeelead.in
                       </p>
                     </div>
@@ -806,30 +817,31 @@ export function TechCoursePageDesignPreview() {
               </div>
 
               <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
-                <a
+                <Link
                   href="/contact"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-600/30 transition-colors"
+                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] hover:from-[#1D4ED8] hover:to-[#1E40AF] px-5 py-3.5 text-sm font-heading font-extrabold text-white shadow-md transition-colors"
                 >
                   <span>Counselling request</span>
                   <ArrowRight className="h-4 w-4" />
-                </a>
+                </Link>
 
                 <a
                   href="https://wa.me/916235999666?text=Hi%20Zeelead%2C%20I%20would%20like%20to%20know%20more%20about%20the%20Mobile%20%26%20Laptop%20Service%20Technician%20course."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-xl border border-blue-400/35 bg-[#090D16] hover:bg-blue-950/60 px-5 py-3.5 text-sm font-semibold text-blue-100 transition-colors"
+                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full border border-blue-300 bg-white/90 hover:bg-blue-50 px-5 py-3.5 text-sm font-heading font-bold text-[#1E3A8A] transition-colors"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#60A5FA]" />
+                  <MessageCircle className="h-4 w-4 text-[#2563EB]" />
                   <span>Chat on WhatsApp</span>
                 </a>
 
-                <a
+                <Link
                   href="/contact"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-5 py-3 text-xs font-bold uppercase tracking-wider text-slate-200 transition-colors"
+                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-1.5 rounded-full border border-blue-200 bg-white/75 hover:bg-white px-5 py-3 text-xs font-heading font-bold uppercase tracking-wider text-[#1D4ED8] transition-colors"
                 >
                   <span>Go to Contact Page</span>
-                </a>
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
           </div>

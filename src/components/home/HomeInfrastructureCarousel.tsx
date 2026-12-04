@@ -156,7 +156,7 @@ export function HomeInfrastructureCarousel({
       data-navbar-theme="light"
       className="w-full min-h-[90dvh] px-5 sm:px-[7%] lg:px-[6%] pb-10 sm:pb-14 lg:pb-16 text-[#F8F7E6]"
     >
-      <div className="relative max-w-7xl h-[90dvh] max-h-[90dvh] w-full mx-auto flex items-center overflow-hidden rounded-[28px] sm:rounded-[32px] bg-[#0D1E18] p-5 sm:p-7 lg:p-8 pr-0 sm:pr-0 lg:pr-0 shadow-2xl">
+      <div className="relative max-w-7xl h-[70dvh] md:h-[90vh] max-h-[90dvh] w-full mx-auto flex items-center overflow-hidden rounded-[28px] sm:rounded-[32px] bg-[#0D1E18] p-5 sm:p-7 lg:p-8 pr-0 sm:pr-0 lg:pr-0 shadow-2xl">
         {/* 1. FULL-SECTION BACKGROUND: NO OVERLAY, SMOOTH EASE SCALE-TO-FIT */}
         <AnimatePresence mode="sync">
           <motion.div

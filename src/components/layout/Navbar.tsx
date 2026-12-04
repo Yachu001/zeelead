@@ -15,7 +15,7 @@ const schoolDropdownItems = [
   {
     label: "School of Tech & Engineering",
     meta: "Practical Lab & Hybrid",
-    href: "/courses/full-stack-development",
+    href: "/courses/mobile-and-laptop-service-technician",
   },
   {
     label: "School of Finance & Commerce",
@@ -25,12 +25,7 @@ const schoolDropdownItems = [
   {
     label: "School of Management & Analytics",
     meta: "Operations & Career Track",
-    href: "/courses/data-analytics-ai",
-  },
-  {
-    label: "All Schools & Courses",
-    meta: "Compare all tracks",
-    href: "/courses",
+    href: "/courses/management-and-administration",
   },
 ];
 
