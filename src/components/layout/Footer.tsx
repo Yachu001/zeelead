@@ -123,15 +123,12 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
           <p>© {new Date().getFullYear()} Zeelead Institute of Advanced Learning. All rights reserved.</p>
           <div className="flex items-center gap-5">
-            <Link href="/terms" className="hover:text-cream transition-colors">
+            <span className="hover:text-cream transition-colors">
               Terms & Conditions
-            </Link>
-            <Link href="/privacy-policy" className="hover:text-cream transition-colors">
+            </span>
+            <span  className="hover:text-cream transition-colors">
               Privacy Policy
-            </Link>
-            <Link href="/refund-policy" className="hover:text-cream transition-colors">
-              Refund Policy
-            </Link>
+            </span>
           </div>
         </div>
       </div>

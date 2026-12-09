@@ -2,18 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
   Award,
   Briefcase,
   Building2,
-  Calculator,
   CheckCircle2,
   ChevronDown,
   Clock,
-  FileSpreadsheet,
   GraduationCap,
   HelpCircle,
   Layers,
@@ -22,7 +19,6 @@ import {
   MessageCircle,
   Phone,
   ShieldCheck,
-  Sparkles,
   TrendingUp,
   Users,
 } from "lucide-react";
@@ -30,6 +26,7 @@ import {
 const SYLLABUS_MODULES = [
   {
     num: "01",
+    shortLabel: "ERP & Books",
     title: "Practical Accounting & ERP Workflows",
     duration: "Weeks 1–5",
     topics: [
@@ -40,6 +37,7 @@ const SYLLABUS_MODULES = [
   },
   {
     num: "02",
+    shortLabel: "GST & Tax",
     title: "Direct & Indirect Taxation Compliance",
     duration: "Weeks 6–11",
     topics: [
@@ -50,6 +48,7 @@ const SYLLABUS_MODULES = [
   },
   {
     num: "03",
+    shortLabel: "MIS & Excel",
     title: "Financial Statements, MIS & Excel Modeling",
     duration: "Weeks 12–18",
     topics: [
@@ -60,6 +59,7 @@ const SYLLABUS_MODULES = [
   },
   {
     num: "04",
+    shortLabel: "Capstone",
     title: "Corporate Finance & Live Accounting Capstone",
     duration: "Weeks 19–24",
     topics: [
@@ -72,22 +72,22 @@ const SYLLABUS_MODULES = [
 
 const COURSE_HIGHLIGHTS = [
   {
-    tag: "01 • Hands-On Books",
+    num: "01",
     title: "Live Accounting & Tax Labs",
-    desc: "Work through realistic vouchers, reconciliations, and tax scenarios instead of only memorizing accounting rules.",
+    desc: "Work through realistic vouchers, reconciliations, and tax scenarios instead of memorizing theory.",
   },
   {
-    tag: "02 • Industry Tools",
+    num: "02",
     title: "ERP & Spreadsheet Fluency",
-    desc: "Build practical speed with Tally Prime, Zoho Books, Excel financial sheets, and reporting workflows.",
+    desc: "Build practical speed with Tally Prime, Zoho Books, Excel financial models, and reporting workflows.",
   },
   {
-    tag: "03 • Manjeri Campus",
+    num: "03",
     title: "Guided Classroom Practice",
-    desc: "Structured offline sessions with step-by-step trainer reviews on every ledger, sheet, and report.",
+    desc: "Structured offline sessions with direct trainer feedback on ledgers, sheets, and monthly closings.",
   },
   {
-    tag: "04 • Job-Focused",
+    num: "04",
     title: "Interview & Accounting Prep",
     desc: "Practice real finance interview questions, entry tests, and case walk-throughs before graduating.",
   },
@@ -118,7 +118,7 @@ const MENTORS = [
     name: "Head of Finance Department",
     role: "Commerce, ERP & Corporate Accounting Lead",
     focus: "Tally Prime • Zoho Books • Financial Statements",
-    bio: "Guides students through end-to-end company accounting, ledger accuracy, and month-end closing routines.",
+    bio: "Guides learners through end-to-end company accounting, ledger accuracy, and month-end closing routines.",
   },
   {
     initials: "TX",
@@ -132,7 +132,7 @@ const MENTORS = [
     name: "Financial Reporting & Excel Mentor",
     role: "MIS, Cash Flow & Analytics Faculty",
     focus: "Excel Models • Ratios • MIS Dashboards",
-    bio: "Helps learners turn raw accounting numbers into clear management summaries and decision sheets.",
+    bio: "Helps turn raw accounting numbers into clear management summaries and decision sheets.",
   },
 ];
 
@@ -140,12 +140,12 @@ const CERTIFICATIONS = [
   {
     title: "Zeelead Practical Finance & Accounting Certificate",
     issuer: "Zeelead Institute of Advanced Learning • Manjeri",
-    desc: "Awarded upon completing core accounting, taxation, and reporting modules plus practical lab evaluations.",
+    desc: "Awarded upon completing core accounting, taxation, and reporting modules plus lab evaluations.",
   },
   {
     title: "Verified Finance Capstone & Bookkeeping Portfolio",
     issuer: "Mentor-Reviewed Practical Credential",
-    desc: "Showcases your completed company books, tax reconciliation sheets, and financial summary reports.",
+    desc: "Includes completed company books, tax reconciliation sheets, and financial summary reports.",
   },
 ];
 
@@ -160,26 +160,26 @@ const WHAT_ELSE_WE_PROVIDE = [
 
 const CAMPUS_ENVIRONMENT = [
   {
-    title: "Bright Finance & Analytics Lab",
+    title: "Finance & Analytics Lab",
     tag: "Lab Infra",
-    desc: "Dedicated workstations set up for accounting software practice, spreadsheets, and case exercises.",
+    desc: "Dedicated workstations set up for accounting software practice, spreadsheets, and case work.",
   },
   {
-    title: "Interactive Seminar & Review Spaces",
+    title: "Seminar & Review Spaces",
     tag: "Campus Infra",
-    desc: "Clean, well-lit rooms for group case discussions, balance-sheet walk-throughs, and mentor reviews.",
+    desc: "Calm, well-lit rooms for group case discussions, balance-sheet reviews, and mentor sessions.",
   },
   {
-    title: "Workshops, Case Challenges & Talks",
+    title: "Workshops, Case Sprints & Talks",
     tag: "Campus Events",
-    desc: "Practical finance sprints, guest sessions, and peer presentations at our Manjeri campus.",
+    desc: "Practical finance workshops, guest sessions, and peer presentations at our Manjeri campus.",
   },
 ];
 
 const FAQS = [
   {
     q: "Who can join the Finance course at Zeelead?",
-    a: "Plus Two, B.Com, BBA, M.Com, or graduates from other backgrounds looking to build practical accounting and finance skills can apply.",
+    a: "Plus Two, B.Com, BBA, M.Com, or graduates from other streams looking to build practical accounting and finance skills can apply.",
   },
   {
     q: "Do I need prior software or accounting experience?",
@@ -200,432 +200,417 @@ const FAQS = [
 ];
 
 export function FinanceCoursePageDesignPreview() {
-  const [selectedMode, setSelectedMode] = useState<"Offline Campus" | "Hybrid Track">(
-    "Offline Campus"
-  );
+  const [selectedMode, setSelectedMode] = useState<
+    "Offline Campus" | "Hybrid Track"
+  >("Offline Campus");
+  const [activeRailIndex, setActiveRailIndex] = useState(0);
   const [openModule, setOpenModule] = useState<number | null>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  const featuredModule = SYLLABUS_MODULES[activeRailIndex] ?? SYLLABUS_MODULES[0];
 
   return (
     <div
       data-navbar-theme="light"
-      className="min-h-screen bg-[#FAF7FF] text-[#1E1B4B] font-sans antialiased selection:bg-[#7C3AED] selection:text-white"
+      className="min-h-screen bg-[#fbb531] text-black font-sans antialiased selection:bg-black selection:text-[#fbb531]"
     >
-      {/* 1. HERO SECTION (Light & Glossy Purple) */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#F7F2FF] via-[#EFE6FF] to-[#E5D8FF] border-b border-purple-200/80">
-        {/* Glossy Lavender & Violet Orbs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-20 h-96 w-96 rounded-full bg-[#A855F7]/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-8 h-80 w-80 rounded-full bg-[#6366F1]/15 blur-3xl"
-        />
-
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
-            {/* Left Column: Course Name + Subtitle + Enquire Now & View Syllabus */}
-            <div className="space-y-6 lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-purple-300/80 bg-white/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[#6D28D9] shadow-xs">
-                <Sparkles className="h-3.5 w-3.5 text-[#7C3AED]" />
-                <span>Zeelead Finance School • Practical Accounting &amp; Tax</span>
-              </div>
-
-              <div className="space-y-3.5">
-                <h1 className="font-heading text-3xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-5xl lg:text-[52px] leading-[1.08]">
-                  Applied Corporate{" "}
-                  <span className="bg-gradient-to-r from-[#7C3AED] via-[#6D28D9] to-[#4F46E5] bg-clip-text text-transparent">
-                    Finance &amp; Accounting
-                  </span>
-                </h1>
-                <p className="max-w-2xl text-sm sm:text-base leading-relaxed text-[#3B3561]">
-                  Build practical mastery in business bookkeeping, GST &amp; tax
-                  workflows, ERP accounting tools, and financial reporting—so
-                  you are ready for real finance teams from day one.
+      {/* 1. MINIMAL CLASSY HERO ON FULL #fbb531 */}
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+            {/* Left Vertical Module Index */}
+            <div className="hidden lg:flex lg:col-span-2 flex-col justify-between border-r border-black/20 pr-6 space-y-8">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+                  Modules
                 </p>
-              </div>
-
-              {/* Mode Switch */}
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
-                  Format:
-                </span>
-                <div className="inline-flex rounded-full border border-purple-200 bg-white/85 backdrop-blur-md p-1 shadow-2xs">
-                  {(["Offline Campus", "Hybrid Track"] as const).map((tab) => {
-                    const active = selectedMode === tab;
+                <div className="mt-4 flex flex-col gap-1.5">
+                  {SYLLABUS_MODULES.map((mod, idx) => {
+                    const active = idx === activeRailIndex;
                     return (
                       <button
-                        key={tab}
+                        key={mod.num}
                         type="button"
-                        onClick={() => setSelectedMode(tab)}
-                        className={`rounded-full px-4 py-1.5 text-xs font-heading font-bold transition-all cursor-pointer ${
+                        onClick={() => setActiveRailIndex(idx)}
+                        className={`flex items-center justify-between rounded-full px-3.5 py-2 text-left text-xs font-bold transition-colors cursor-pointer ${
                           active
-                            ? "bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] text-white shadow-sm"
-                            : "text-[#4C4479] hover:text-[#6D28D9]"
+                            ? "bg-black text-[#fbb531]"
+                            : "text-black/75 hover:bg-black/10 hover:text-black"
                         }`}
                       >
-                        {tab}
+                        <span>{mod.shortLabel}</span>
+                        <span className="font-mono text-[11px]">{mod.num}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Primary & Secondary Buttons */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+              <div className="border-t border-black/20 pt-4">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-black/65">
+                  Mode
+                </p>
+                <p className="mt-1 font-heading text-xs font-extrabold text-black">
+                  {selectedMode}
+                </p>
+              </div>
+            </div>
+
+            {/* Center Editorial Headline & CTAs */}
+            <div className="space-y-6 lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-black/25 bg-white/60 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.16em] text-black">
+                <TrendingUp className="h-3.5 w-3.5" />
+                <span>Zeelead Finance School</span>
+              </div>
+
+              <h1 className="font-heading text-4xl font-extrabold tracking-tight text-black sm:text-5xl xl:text-[58px] leading-[1.04]">
+                Applied Corporate Finance &amp; Accounting
+              </h1>
+
+              <p className="max-w-xl text-base leading-relaxed text-black/80">
+                Practical training in bookkeeping, GST &amp; tax compliance, ERP
+                accounting software, and financial MIS reporting—structured for
+                real finance roles.
+              </p>
+
+              {/* Mode Selector */}
+              <div className="flex flex-wrap items-center gap-2">
+                {(["Offline Campus", "Hybrid Track"] as const).map((tab) => {
+                  const active = selectedMode === tab;
+                  return (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setSelectedMode(tab)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-heading font-bold transition-colors cursor-pointer border border-black/30 ${
+                        active
+                          ? "bg-black text-white"
+                          : "bg-transparent text-black/80 hover:bg-black/10"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Primary Black Pill CTA + View Syllabus */}
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] px-6 py-3.5 text-sm font-heading font-extrabold text-white shadow-lg shadow-purple-600/25 transition-all hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2 rounded-full bg-black hover:bg-neutral-900 px-7 py-3.5 text-sm font-heading font-bold text-white transition-colors"
                 >
                   <span>Enquire Now</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 text-[#fbb531]" />
                 </Link>
+
                 <a
                   href="#what-is-course"
-                  className="inline-flex items-center gap-2 rounded-full border border-purple-300 bg-white/85 backdrop-blur-md hover:bg-purple-50 px-6 py-3.5 text-sm font-heading font-bold text-[#4C1D95] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-black/35 bg-white/75 hover:bg-white px-6 py-3.5 text-sm font-heading font-bold text-black transition-colors"
                 >
                   <span>View Syllabus</span>
                 </a>
               </div>
 
-              {/* Key Pills */}
-              <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-semibold text-[#4C4479]">
+              <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-black/75">
                 <span className="inline-flex items-center gap-1.5">
-                  <Clock className="h-3.5 w-3.5 text-[#7C3AED]" />6 Months
-                  Practical
+                  <Clock className="h-3.5 w-3.5" />6 Months
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <GraduationCap className="h-3.5 w-3.5 text-[#7C3AED]" />
+                  <GraduationCap className="h-3.5 w-3.5" />
                   Plus Two / Any Degree
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#7C3AED]" />
+                  <MapPin className="h-3.5 w-3.5" />
                   Manjeri Campus
                 </span>
               </div>
             </div>
 
-            {/* Right Column: Glossy Purple Glass Visual Card */}
-            <div className="lg:col-span-5">
-              <motion.div
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-                className="relative rounded-3xl border border-white/80 bg-white/75 backdrop-blur-xl p-5 sm:p-6 shadow-[0_20px_50px_rgba(109,40,217,0.14)]"
-              >
-                <div className="flex items-center justify-between border-b border-purple-100 pb-3.5">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
-                    Finance Lab • {selectedMode}
+            {/* Right Clean Visual & Active Module Card */}
+            <div className="lg:col-span-4">
+              <div className="rounded-3xl border border-black/20 bg-white p-5 space-y-4">
+                <div className="flex items-center justify-between border-b border-black/10 pb-3">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-black/65">
+                    Module {featuredModule.num} • {featuredModule.duration}
                   </span>
-                  <span className="rounded-full bg-purple-100 border border-purple-200 px-2.5 py-0.5 text-[11px] font-bold text-[#6D28D9]">
-                    PRACTICAL TRACK
+                  <span className="rounded-full bg-[#fbb531] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">
+                    {selectedMode}
                   </span>
                 </div>
 
-                <div className="relative mt-4 overflow-hidden rounded-2xl border border-purple-200/80 aspect-[16/10]">
+                <div className="overflow-hidden rounded-2xl aspect-[16/10]">
                   <img
                     src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1100&q=85"
-                    alt="Finance and accounting workspace with charts and calculations"
+                    alt="Finance and accounting workspace"
                     className="h-full w-full object-cover object-center"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#2E1065]/75 via-transparent to-transparent" />
-                  <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-xs text-white">
-                    <span className="font-heading font-bold">
-                      Accounting, Tax &amp; MIS Reporting
-                    </span>
-                    <span className="rounded-md bg-white/90 px-2 py-0.5 text-[10px] font-extrabold text-[#6D28D9]">
-                      4 MODULES
-                    </span>
-                  </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-2.5">
-                  <div className="rounded-2xl border border-purple-200/70 bg-gradient-to-b from-white to-purple-50/70 p-3 text-center">
-                    <Calculator className="mx-auto h-4 w-4 text-[#7C3AED]" />
-                    <p className="mt-1.5 text-[11px] font-bold text-[#1E1B4B]">
-                      ERP &amp; Books
-                    </p>
-                    <p className="text-[10px] text-[#5B528A]">Tally &amp; Zoho</p>
-                  </div>
-
-                  <div className="rounded-2xl border border-purple-200/70 bg-gradient-to-b from-white to-purple-50/70 p-3 text-center">
-                    <FileSpreadsheet className="mx-auto h-4 w-4 text-[#7C3AED]" />
-                    <p className="mt-1.5 text-[11px] font-bold text-[#1E1B4B]">
-                      GST &amp; Tax
-                    </p>
-                    <p className="text-[10px] text-[#5B528A]">Compliance</p>
-                  </div>
-
-                  <div className="rounded-2xl border border-purple-200/70 bg-gradient-to-b from-white to-purple-50/70 p-3 text-center">
-                    <TrendingUp className="mx-auto h-4 w-4 text-[#7C3AED]" />
-                    <p className="mt-1.5 text-[11px] font-bold text-[#1E1B4B]">
-                      Financial MIS
-                    </p>
-                    <p className="text-[10px] text-[#5B528A]">Reports &amp; Excel</p>
-                  </div>
+                <div className="space-y-2">
+                  <h2 className="font-heading text-base font-extrabold text-black">
+                    {featuredModule.title}
+                  </h2>
+                  <ul className="space-y-1.5">
+                    {featuredModule.topics.map((topic) => (
+                      <li
+                        key={topic}
+                        className="flex items-start gap-2 text-xs text-black/80 leading-relaxed"
+                      >
+                        <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-black" />
+                        <span>{topic}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. WHAT IS THE COURSE SECTION + SYLLABUS */}
+      {/* 2. WHAT IS THE COURSE & SYLLABUS */}
       <section
         id="what-is-course"
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+        className="border-b border-black/20"
       >
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-5">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-              What Is the Course
-            </span>
-            <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
-              Practical Corporate Finance &amp; Accounting
-            </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-[#3B3561]">
-              Every business—from retail stores and service firms to growing
-              corporations—depends on accurate bookkeeping, timely tax
-              compliance, and clear financial reports.
-            </p>
-            <p className="text-sm leading-relaxed text-[#4C4479]">
-              This course focuses on how real finance teams operate: recording
-              transactions cleanly, reconciling accounts and taxes, preparing
-              financial statements, and building Excel MIS summaries.
-            </p>
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
+            <div className="space-y-5 lg:col-span-5">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+                What Is the Course
+              </p>
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl leading-tight">
+                Practical Finance From First Entry to Final Report
+              </h2>
+              <p className="text-sm sm:text-base leading-relaxed text-black/80">
+                Every business—from retail stores and trading firms to growing
+                companies—relies on accurate bookkeeping, timely tax filings, and
+                clear financial statements.
+              </p>
+              <p className="text-sm leading-relaxed text-black/75">
+                This program focuses on practical execution: recording vouchers,
+                reconciling ledgers and GST/TDS, preparing financial reports, and
+                building Excel MIS sheets.
+              </p>
 
-            <div className="rounded-3xl border border-purple-200/80 bg-white/90 backdrop-blur-md p-5 space-y-3 shadow-xs">
-              <div className="flex items-center justify-between text-xs border-b border-purple-100 pb-2.5">
-                <span className="font-semibold text-[#5B528A]">Duration</span>
-                <span className="font-heading font-bold text-[#1E1B4B]">
-                  6 Months (4 Modules)
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs border-b border-purple-100 pb-2.5">
-                <span className="font-semibold text-[#5B528A]">Eligibility</span>
-                <span className="font-heading font-bold text-[#1E1B4B]">
-                  Plus Two / Any Degree
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#5B528A]">
-                  Selected Mode
-                </span>
-                <span className="font-heading font-bold text-[#7C3AED]">
-                  {selectedMode}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-3 lg:col-span-7">
-            <div className="flex items-center justify-between pb-1">
-              <h3 className="font-heading text-lg font-extrabold text-[#1E1B4B]">
-                Course Syllabus Breakdown
-              </h3>
-              <span className="text-xs font-bold text-[#7C3AED]">
-                Click a module
-              </span>
-            </div>
-
-            {SYLLABUS_MODULES.map((mod, idx) => {
-              const isOpen = openModule === idx;
-              return (
-                <div
-                  key={mod.num}
-                  className={`overflow-hidden rounded-2xl border transition-all ${
-                    isOpen
-                      ? "border-[#7C3AED] bg-white shadow-md shadow-purple-600/5"
-                      : "border-purple-200/75 bg-white/80"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenModule(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 p-4 sm:p-5 text-left cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3.5">
-                      <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#7C3AED] to-[#6D28D9] font-mono text-xs font-extrabold text-white">
-                        {mod.num}
-                      </span>
-                      <div>
-                        <h4 className="font-heading text-sm sm:text-base font-bold text-[#1E1B4B]">
-                          {mod.title}
-                        </h4>
-                        <p className="text-xs font-semibold text-[#7C3AED]">
-                          {mod.duration}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronDown
-                      className={`h-5 w-5 shrink-0 text-[#7C3AED] transition-transform duration-200 ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-
-                  {isOpen && (
-                    <div className="border-t border-purple-100 bg-purple-50/50 px-5 py-4 pl-16">
-                      <ul className="space-y-2">
-                        {mod.topics.map((topic) => (
-                          <li
-                            key={topic}
-                            className="flex items-start gap-2.5 text-xs sm:text-sm text-[#3B3561]"
-                          >
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
-                            <span>{topic}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+              <div className="rounded-2xl border border-black/20 bg-white/75 p-5 space-y-3 text-xs">
+                <div className="flex items-center justify-between border-b border-black/10 pb-2.5">
+                  <span className="text-black/65 font-medium">Duration</span>
+                  <span className="font-heading font-bold text-black">
+                    6 Months (4 Modules)
+                  </span>
                 </div>
-              );
-            })}
+                <div className="flex items-center justify-between border-b border-black/10 pb-2.5">
+                  <span className="text-black/65 font-medium">Eligibility</span>
+                  <span className="font-heading font-bold text-black">
+                    Plus Two / Any Degree
+                  </span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-black/65 font-medium">Format</span>
+                  <span className="font-heading font-bold text-black">
+                    {selectedMode}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3 lg:col-span-7">
+              {SYLLABUS_MODULES.map((mod, idx) => {
+                const isOpen = openModule === idx;
+                return (
+                  <div
+                    key={mod.num}
+                    className="rounded-2xl border border-black/20 bg-white overflow-hidden transition-colors"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenModule(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-4 p-5 text-left cursor-pointer"
+                    >
+                      <div className="flex items-center gap-4">
+                        <span className="font-mono text-xs font-extrabold text-black/60">
+                          {mod.num}
+                        </span>
+                        <div>
+                          <h3 className="font-heading text-base font-extrabold text-black">
+                            {mod.title}
+                          </h3>
+                          <p className="text-xs font-medium text-black/60 mt-0.5">
+                            {mod.duration}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 shrink-0 text-black transition-transform ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="border-t border-black/10 px-5 py-4 pl-12 bg-[#fbb531]/20">
+                        <ul className="space-y-2">
+                          {mod.topics.map((topic) => (
+                            <li
+                              key={topic}
+                              className="flex items-start gap-2.5 text-xs sm:text-sm text-black/85"
+                            >
+                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-black" />
+                              <span>{topic}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
       {/* 3. OUR COURSE HIGHLIGHTS */}
-      <section className="border-y border-purple-200/70 bg-gradient-to-r from-[#F4EEFF] via-white to-[#F3ECFF] py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-              Program Strengths
-            </span>
-            <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
+          <div className="max-w-xl space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
               Our Course Highlights
+            </p>
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+              Built Around Practical Work
             </h2>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {COURSE_HIGHLIGHTS.map((item) => (
               <div
                 key={item.title}
-                className="rounded-3xl border border-white bg-white/85 backdrop-blur-md p-6 shadow-sm hover:border-purple-300 transition-colors"
+                className="rounded-2xl border border-black/20 bg-white p-6 flex flex-col justify-between gap-6"
               >
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#7C3AED]">
-                  {item.tag}
+                <span className="font-mono text-xs font-extrabold text-black/60">
+                  {item.num}
                 </span>
-                <h3 className="mt-2 font-heading text-lg font-bold text-[#1E1B4B]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-xs sm:text-sm leading-relaxed text-[#4C4479]">
-                  {item.desc}
-                </p>
+                <div className="space-y-2">
+                  <h3 className="font-heading text-lg font-extrabold text-black">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm leading-relaxed text-black/75">
+                    {item.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. WHERE WE WORK & WHAT WE WILL BE */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-            Roles &amp; Sectors
-          </span>
-          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
-            Where You Will Work &amp; Roles You Step Into
-          </h2>
-          <p className="mt-2 text-sm text-[#4C4479]">
-            Practical accounting and finance skills apply across commercial,
-            corporate, retail, and advisory teams.
-          </p>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="rounded-3xl border border-purple-200/80 bg-white/90 p-6 sm:p-7 shadow-xs">
-            <div className="flex items-center gap-2.5 border-b border-purple-100 pb-4">
-              <Briefcase className="h-5 w-5 text-[#7C3AED]" />
-              <h3 className="font-heading text-lg font-bold text-[#1E1B4B]">
-                Positions You Can Target
-              </h3>
-            </div>
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {WHERE_WE_WORK.positions.map((role, i) => (
-                <div
-                  key={role}
-                  className="flex items-center gap-2.5 rounded-2xl border border-purple-100 bg-[#FAF7FF] px-3.5 py-3 text-xs sm:text-sm font-semibold text-[#1E1B4B]"
-                >
-                  <span className="font-mono text-xs font-bold text-[#7C3AED]">
-                    0{i + 1}
-                  </span>
-                  <span>{role}</span>
-                </div>
-              ))}
-            </div>
+      {/* 4. WHERE WE WORK & ROLES */}
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+              Where We Work &amp; Roles
+            </p>
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+              Roles &amp; Industries You Step Into
+            </h2>
           </div>
 
-          <div className="rounded-3xl border border-purple-200/80 bg-white/90 p-6 sm:p-7 shadow-xs">
-            <div className="flex items-center gap-2.5 border-b border-purple-100 pb-4">
-              <Building2 className="h-5 w-5 text-[#6D28D9]" />
-              <h3 className="font-heading text-lg font-bold text-[#1E1B4B]">
-                Industries You Can Work In
-              </h3>
+          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-2">
+            <div className="rounded-2xl border border-black/20 bg-white p-7">
+              <div className="flex items-center gap-2.5 border-b border-black/10 pb-4">
+                <Briefcase className="h-4 w-4 text-black" />
+                <h3 className="font-heading text-base font-extrabold text-black">
+                  Target Positions
+                </h3>
+              </div>
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {WHERE_WE_WORK.positions.map((role, i) => (
+                  <div
+                    key={role}
+                    className="flex items-center gap-2.5 rounded-xl border border-black/10 bg-[#fbb531]/15 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-black"
+                  >
+                    <span className="font-mono text-xs font-bold text-black/60">
+                      0{i + 1}
+                    </span>
+                    <span>{role}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {WHERE_WE_WORK.industries.map((industry) => (
-                <div
-                  key={industry}
-                  className="flex items-center gap-2.5 rounded-2xl border border-purple-100 bg-[#FAF7FF] px-3.5 py-3 text-xs sm:text-sm font-semibold text-[#1E1B4B]"
-                >
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-[#7C3AED]" />
-                  <span>{industry}</span>
-                </div>
-              ))}
+
+            <div className="rounded-2xl border border-black/20 bg-white p-7">
+              <div className="flex items-center gap-2.5 border-b border-black/10 pb-4">
+                <Building2 className="h-4 w-4 text-black" />
+                <h3 className="font-heading text-base font-extrabold text-black">
+                  Industries &amp; Workplaces
+                </h3>
+              </div>
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {WHERE_WE_WORK.industries.map((industry) => (
+                  <div
+                    key={industry}
+                    className="flex items-center gap-2.5 rounded-xl border border-black/10 bg-[#FFFDF8] px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-black"
+                  >
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-black" />
+                    <span>{industry}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* 5. MENTORS */}
-      <section className="border-y border-purple-200/70 bg-white/80 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div className="max-w-2xl">
-              <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-                Faculty Guidance
-              </span>
-              <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
+            <div className="space-y-2">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
                 Mentors
+              </p>
+              <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+                Faculty Guiding Your Practice
               </h2>
             </div>
+
             <Link
               href="/about"
-              className="inline-flex items-center gap-1 text-xs font-heading font-bold text-[#7C3AED] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-heading font-bold uppercase tracking-wider text-black hover:underline"
             >
               <span>About Zeelead</span>
               <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             {MENTORS.map((mentor) => (
               <div
                 key={mentor.name}
-                className="rounded-3xl border border-purple-200/80 bg-gradient-to-b from-white to-[#FAF7FF] p-6 shadow-xs flex flex-col justify-between"
+                className="rounded-2xl border border-black/20 bg-white p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center gap-3.5">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#6D28D9] font-heading text-sm font-extrabold text-white shadow-sm">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-black font-heading text-xs font-extrabold text-[#fbb531]">
                       {mentor.initials}
                     </div>
                     <div>
-                      <h3 className="font-heading text-base font-bold text-[#1E1B4B]">
+                      <h3 className="font-heading text-base font-extrabold text-black">
                         {mentor.name}
                       </h3>
-                      <p className="text-xs font-semibold text-[#7C3AED]">
-                        {mentor.role}
-                      </p>
+                      <p className="text-xs text-black/65">{mentor.role}</p>
                     </div>
                   </div>
-                  <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#4C4479]">
+                  <p className="mt-4 text-xs sm:text-sm leading-relaxed text-black/80">
                     {mentor.bio}
                   </p>
                 </div>
-                <div className="mt-4 border-t border-purple-100 pt-3 text-[11px] font-bold text-[#5B528A]">
+
+                <div className="mt-5 border-t border-black/10 pt-3 text-[11px] font-semibold text-black/70">
                   {mentor.focus}
                 </div>
               </div>
@@ -634,110 +619,57 @@ export function FinanceCoursePageDesignPreview() {
         </div>
       </section>
 
-      {/* 6. CERTIFICATIONS YOU GET + 7. WHAT OTHER WE PROVIDE */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-6">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-            <Award className="h-4 w-4" />
-            <span>Credentials</span>
-          </div>
-          <h2 className="font-heading text-2xl font-extrabold text-[#1E1B4B]">
-            Certifications You Get
-          </h2>
+      {/* 6. CERTIFICATIONS YOU GET & 7. WHAT ELSE WE PROVIDE */}
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24 grid grid-cols-1 gap-10 lg:grid-cols-12">
+          <div className="space-y-5 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+              <Award className="h-4 w-4" />
+              <span>Certifications You Get</span>
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-black">
+              Credentials &amp; Portfolio Proof
+            </h2>
 
-          <div className="space-y-4">
-            {CERTIFICATIONS.map((cert) => (
-              <div
-                key={cert.title}
-                className="rounded-3xl border border-purple-200/80 bg-white/90 p-5 shadow-xs"
-              >
-                <div className="flex items-start gap-3">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#7C3AED]" />
-                  <div>
-                    <h3 className="font-heading text-base font-bold text-[#1E1B4B]">
-                      {cert.title}
-                    </h3>
-                    <p className="text-xs font-semibold text-[#7C3AED] mt-0.5">
-                      {cert.issuer}
-                    </p>
-                    <p className="mt-2 text-xs sm:text-sm text-[#4C4479] leading-relaxed">
-                      {cert.desc}
-                    </p>
+            <div className="space-y-4">
+              {CERTIFICATIONS.map((cert) => (
+                <div
+                  key={cert.title}
+                  className="rounded-2xl border border-black/20 bg-white p-6"
+                >
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-black" />
+                    <div>
+                      <h3 className="font-heading text-base font-extrabold text-black">
+                        {cert.title}
+                      </h3>
+                      <p className="text-xs font-semibold text-black/65 mt-0.5">
+                        {cert.issuer}
+                      </p>
+                      <p className="mt-2 text-xs sm:text-sm text-black/80 leading-relaxed">
+                        {cert.desc}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-5 lg:col-span-6">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-            <Layers className="h-4 w-4" />
-            <span>Additional Support</span>
-          </div>
-          <h2 className="font-heading text-2xl font-extrabold text-[#1E1B4B]">
-            What Else We Provide
-          </h2>
-
-          <div className="rounded-3xl border border-purple-200/80 bg-gradient-to-br from-[#F3ECFF] via-white to-[#EDE4FF] p-6 space-y-3.5 shadow-xs">
-            {WHAT_ELSE_WE_PROVIDE.map((benefit) => (
-              <div key={benefit} className="flex items-start gap-3 text-sm">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#7C3AED]" />
-                <span className="font-medium text-[#1E1B4B]">{benefit}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. OUR ENVIRONMENT, INFRASTRUCTURE & EVENTS */}
-      <section className="border-t border-purple-200/70 bg-white/80 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <span className="text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-              Campus Experience
-            </span>
-            <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
-              Our Environment, Infrastructure &amp; Events
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="relative overflow-hidden rounded-3xl border border-purple-200/80 min-h-[260px] lg:col-span-5 shadow-sm">
-              <img
-                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=85"
-                alt="Learners collaborating in a bright campus session"
-                className="h-full w-full object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#2E1065]/80 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <p className="text-xs font-bold uppercase tracking-wider text-purple-200">
-                  Manjeri Campus
-                </p>
-                <p className="font-heading text-base font-bold">
-                  Labs, Case Workshops &amp; Student Events
-                </p>
-              </div>
+              ))}
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-7">
-              {CAMPUS_ENVIRONMENT.map((env) => (
-                <div
-                  key={env.title}
-                  className="rounded-3xl border border-purple-200/80 bg-[#FAF7FF] p-5 flex flex-col justify-between"
-                >
-                  <div>
-                    <span className="inline-block rounded-full bg-purple-100 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#6D28D9]">
-                      {env.tag}
-                    </span>
-                    <h3 className="mt-3 font-heading text-base font-bold text-[#1E1B4B]">
-                      {env.title}
-                    </h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#4C4479]">
-                      {env.desc}
-                    </p>
-                  </div>
-                  <Users className="mt-4 h-4 w-4 text-[#7C3AED]" />
+          <div className="space-y-5 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+              <Layers className="h-4 w-4" />
+              <span>What Else We Provide</span>
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-black">
+              Support Beyond Classroom Hours
+            </h2>
+
+            <div className="rounded-2xl border border-black/20 bg-white p-6 space-y-3.5">
+              {WHAT_ELSE_WE_PROVIDE.map((benefit) => (
+                <div key={benefit} className="flex items-start gap-3 text-sm">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-black" />
+                  <span className="font-medium text-black/85">{benefit}</span>
                 </div>
               ))}
             </div>
@@ -745,45 +677,77 @@ export function FinanceCoursePageDesignPreview() {
         </div>
       </section>
 
-      {/* 9. FAQ */}
-      <section className="border-t border-purple-200/70 bg-[#FAF7FF] py-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-[#7C3AED]">
-            <HelpCircle className="h-4 w-4" />
-            <span>Quick Answers</span>
+      {/* 8. ENVIRONMENT, INFRASTRUCTURE & EVENTS */}
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
+          <div className="max-w-xl space-y-2">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+              Environment, Infra &amp; Events
+            </p>
+            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+              Manjeri Campus Spaces &amp; Culture
+            </h2>
           </div>
-          <h2 className="mt-1.5 font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
+
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {CAMPUS_ENVIRONMENT.map((env) => (
+              <div
+                key={env.title}
+                className="rounded-2xl border border-black/20 bg-white p-6 flex flex-col justify-between gap-6"
+              >
+                <div className="space-y-2.5">
+                  <span className="inline-block rounded-full bg-[#fbb531] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">
+                    {env.tag}
+                  </span>
+                  <h3 className="font-heading text-lg font-extrabold text-black">
+                    {env.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm leading-relaxed text-black/75">
+                    {env.desc}
+                  </p>
+                </div>
+                <Users className="h-4 w-4 text-black/60" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FAQ */}
+      <section className="border-b border-black/20">
+        <div className="mx-auto max-w-4xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
+            <HelpCircle className="h-4 w-4" />
+            <span>FAQ</span>
+          </div>
+          <h2 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
             Frequently Asked Questions
           </h2>
 
-          <div className="mt-7 space-y-3">
+          <div className="mt-8 space-y-3">
             {FAQS.map((faq, idx) => {
               const isOpen = openFaq === idx;
               return (
                 <div
                   key={faq.q}
-                  className={`overflow-hidden rounded-2xl border transition-all ${
-                    isOpen
-                      ? "border-[#7C3AED] bg-white shadow-sm"
-                      : "border-purple-200/80 bg-white/80"
-                  }`}
+                  className="rounded-2xl border border-black/20 bg-white overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 p-4 sm:p-5 text-left cursor-pointer"
+                    className="flex w-full items-center justify-between gap-4 p-5 text-left cursor-pointer"
                   >
-                    <span className="font-heading text-sm sm:text-base font-bold text-[#1E1B4B]">
+                    <span className="font-heading text-sm sm:text-base font-extrabold text-black">
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-[#7C3AED] transition-transform ${
+                      className={`h-4 w-4 shrink-0 text-black transition-transform ${
                         isOpen ? "rotate-180" : ""
                       }`}
                     />
                   </button>
                   {isOpen && (
-                    <div className="border-t border-purple-100 bg-purple-50/40 px-4 py-3.5 sm:px-5 text-xs sm:text-sm leading-relaxed text-[#4C4479]">
+                    <div className="border-t border-black/10 px-5 py-4 text-xs sm:text-sm leading-relaxed text-black/80 bg-[#fbb531]/15">
                       {faq.a}
                     </div>
                   )}
@@ -795,48 +759,44 @@ export function FinanceCoursePageDesignPreview() {
       </section>
 
       {/* 10. ADMISSIONS & COUNSELLING CTA */}
-      <section className="bg-[#FAF7FF] pb-16 pt-2">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-purple-300/80 bg-gradient-to-r from-[#EDE4FF] via-[#F5F0FF] to-[#E9DFFF] p-6 sm:p-10 shadow-lg">
+      <section>
+        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-20">
+          <div className="rounded-3xl border border-black/25 bg-white p-8 sm:p-12">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="space-y-4 lg:col-span-7">
-                <span className="inline-block rounded-full bg-white/90 border border-purple-200 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#6D28D9]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
                   Admissions &amp; Counselling
-                </span>
-                <h2 className="font-heading text-2xl font-extrabold tracking-tight text-[#1E1B4B] sm:text-3xl">
-                  Ready to Build a Practical Finance Career?
+                </p>
+                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
+                  Ready to Start Your Finance Track?
                 </h2>
-                <p className="max-w-xl text-sm text-[#4C4479]">
-                  Talk to our Manjeri admissions team to check batch dates, fee
-                  details, and eligibility for the Finance program.
+                <p className="max-w-xl text-sm sm:text-base text-black/75">
+                  Connect with our Manjeri admissions team for upcoming batch
+                  dates, fee details, and course guidance.
                 </p>
 
                 <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3 text-xs">
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-purple-200/80 bg-white/85 p-3">
-                    <Phone className="h-4 w-4 text-[#7C3AED] shrink-0" />
+                  <div className="flex items-center gap-2.5 rounded-xl border border-black/15 bg-[#fbb531]/20 p-3">
+                    <Phone className="h-4 w-4 text-black shrink-0" />
                     <div>
-                      <p className="text-[#6D28D9]">Phone</p>
-                      <p className="font-semibold text-[#1E1B4B]">
-                        +91 62359 99666
-                      </p>
+                      <p className="text-black/60">Phone</p>
+                      <p className="font-bold text-black">+91 62359 99666</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-purple-200/80 bg-white/85 p-3">
-                    <MessageCircle className="h-4 w-4 text-[#7C3AED] shrink-0" />
+                  <div className="flex items-center gap-2.5 rounded-xl border border-black/15 bg-[#fbb531]/20 p-3">
+                    <MessageCircle className="h-4 w-4 text-black shrink-0" />
                     <div>
-                      <p className="text-[#6D28D9]">WhatsApp</p>
-                      <p className="font-semibold text-[#1E1B4B]">
-                        +91 62359 99666
-                      </p>
+                      <p className="text-black/60">WhatsApp</p>
+                      <p className="font-bold text-black">+91 62359 99666</p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2.5 rounded-2xl border border-purple-200/80 bg-white/85 p-3">
-                    <Mail className="h-4 w-4 text-[#7C3AED] shrink-0" />
+                  <div className="flex items-center gap-2.5 rounded-xl border border-black/15 bg-[#fbb531]/20 p-3">
+                    <Mail className="h-4 w-4 text-black shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[#6D28D9]">Email</p>
-                      <p className="truncate font-semibold text-[#1E1B4B]">
+                      <p className="text-black/60">Email</p>
+                      <p className="truncate font-bold text-black">
                         admissions@zeelead.in
                       </p>
                     </div>
@@ -847,19 +807,19 @@ export function FinanceCoursePageDesignPreview() {
               <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
                 <Link
                   href="/contact"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:from-[#6D28D9] hover:to-[#5B21B6] px-5 py-3.5 text-sm font-heading font-extrabold text-white shadow-md transition-colors"
+                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full bg-black hover:bg-neutral-900 px-6 py-3.5 text-sm font-heading font-bold text-white transition-colors"
                 >
                   <span>Enquire Now</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 text-[#fbb531]" />
                 </Link>
 
                 <a
                   href="https://wa.me/916235999666?text=Hi%20Zeelead%2C%20I%20would%20like%20to%20know%20more%20about%20the%20Applied%20Corporate%20Finance%20%26%20Accounting%20course."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full border border-purple-300 bg-white/90 hover:bg-purple-50 px-5 py-3.5 text-sm font-heading font-bold text-[#4C1D95] transition-colors"
+                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full border border-black/30 bg-[#fbb531]/30 hover:bg-[#fbb531]/55 px-6 py-3.5 text-sm font-heading font-bold text-black transition-colors"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#7C3AED]" />
+                  <MessageCircle className="h-4 w-4" />
                   <span>Chat on WhatsApp</span>
                 </a>
               </div>
