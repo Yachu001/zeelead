@@ -1,865 +1,462 @@
 "use client";
 
-/*
- * HOW TO USE TechMentors.tsx:
- *
- * import TechMentors, { type MentorIdItem } from "@/components/courses/TechMentors";
- *
- * const mentors: MentorIdItem[] = [
- *   {
- *     name: "Arjun Nair",
- *     role: "Lead Hardware Mentor",
- *     photo: "/images/mentors/mentor-1-cutout.png", // Transparent PNG cut-out (waist up, no bg)
- *     experience: "12+ years",
- *     expertise: ["Chip-Level Repair", "Schematics", "Power Rails"],
- *   },
- * ];
- *
- * <TechMentors
- *   title="Meet Our Mentors"
- *   subtitle="Practical hardware instructors guiding your offline bench training."
- *   logoSrc="/images/logo.png"
- *   address="JSS Building, CH Baypass, Junction, Manjeri, Malappuram"
- *   pincode=""
- *   mentors={mentors}
- * />
- *
- * TO SWAP IN REAL MENTOR CUT-OUT IMAGES:
- * Replace `photo` in `DEFAULT_MENTORS` (or pass your own `mentors` array) with full-size
- * transparent PNG cut-outs (background removed, framed from the waist up).
- */
+import { useState } from "react";
+import Image from "next/image";
+import { motion, MotionConfig, type Variants } from "framer-motion";
+import { ArrowUp, BatteryFull, Signal, Sparkles, Wifi } from "lucide-react";
 
-import { useEffect, useRef, useState } from "react";
-import type { CSSProperties, KeyboardEvent } from "react";
-
-export interface MentorIdItem {
+export interface MentorPhoneItem {
+  id: string;
   name: string;
+  /** Short title shown under the name, e.g. "Lead Hardware Mentor" */
+  position: string;
+  /** Shown in the hover overlay */
   role: string;
-  photo: string;
   experience: string;
+  qualification?: string;
   expertise: string[];
+  /** Cutout portrait image under public/images/mentors/... */
+  image?: string;
+  imageAlt?: string;
 }
 
 export interface TechMentorsProps {
-  title?: string;
-  subtitle?: string;
-  logoSrc?: string;
-  address?: string;
-  pincode?: string;
-  mentors?: MentorIdItem[];
+  eyebrow?: string;
+  heading?: string;
+  highlight?: string;
+  subheading?: string;
+  mentors?: MentorPhoneItem[];
 }
 
-const DEFAULT_MENTORS: MentorIdItem[] = [
+const DEFAULT_TECH_MENTORS: MentorPhoneItem[] = [
   {
-    name: "Arjun Nair",
+    id: "tech-mentor-1",
+    name: "Srang Aashan",
+    position: "Lead Hardware Mentor",
     role: "Lead Hardware Mentor",
-    photo: "/images/mentors/mentor-1.webp",
     experience: "12+ years",
+    qualification: "Chip-Level & Schematic Specialist",
     expertise: ["Chip-Level Repair", "Schematics", "Power Rails"],
+    image: "/images/mentors/mentor-1.webp",
   },
   {
-    name: "Meera Menon",
+    id: "tech-mentor-2",
+    name: "Damu D",
+    position: "Mobile Systems Mentor",
     role: "Mobile Systems Mentor",
-    photo: "/images/mentors/mentor-2-cutout.webp",
     experience: "8+ years",
+    qualification: "Mobile Diagnostics & OS",
     expertise: ["Android & iOS", "Display & Battery", "OS Recovery"],
+    image: "/images/mentors/mentor-2-cutout.webp",
   },
   {
-    name: "Rohan Das",
+    id: "tech-mentor-3",
+    name: "Damu Shelby",
+    position: "Laptop & Rework Mentor",
     role: "Laptop & Rework Mentor",
-    photo: "/images/mentors/mentor-4.webp",
     experience: "9+ years",
+    qualification: "Rework & Board Diagnostics",
     expertise: ["Hot-Air Rework", "BIOS & UEFI", "Thermal Care"],
+    image: "/images/mentors/mentor-4.webp",
   },
   {
-    name: "Ananya Krishnan",
+    id: "tech-mentor-4",
+    name: "Thankan Chettan",
+    position: "Bench & Lab Mentor",
     role: "Bench & Lab Mentor",
-    photo: "/images/mentors/mentor-3.webp",
     experience: "6+ years",
+    qualification: "Lab SOPs & Service Desk",
     expertise: ["Fault Diagnosis", "Lab SOPs", "Service Care"],
+    image: "/images/mentors/mentor-3.webp",
   },
 ];
 
-const CSS = `
-.tm {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background-color: #f8f7e6;
-  background-image: linear-gradient(180deg, #f8f7e6 0%, #f5f3e8 50%, #f8f7e6 100%);
-  color: #152b23;
-  padding: 88px 20px;
-  font-family: "Montserrat", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-
-.tm *,
-.tm *::before,
-.tm *::after {
-  box-sizing: border-box;
-}
-
-.tm-grid {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: radial-gradient(rgba(21, 43, 35, 0.11) 1px, transparent 1.25px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 38%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 82% 76% at 50% 50%, #000 38%, transparent 100%);
-}
-
-.tm-glow {
-  position: absolute;
-  left: 50%;
-  top: 58%;
-  width: min(1040px, 95vw);
-  height: 460px;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(132, 205, 167, 0.24) 0%,
-    rgba(237, 210, 162, 0.22) 48%,
-    transparent 74%
-  );
-  filter: blur(44px);
-}
-
-.tm-inner {
-  position: relative;
-  z-index: 1;
-  max-width: 1360px;
-  margin: 0 auto;
-}
-
-.tm-header {
-  max-width: 680px;
-  margin: 0 auto 56px;
-  text-align: center;
-}
-
-.tm-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 14px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #fffdf7;
-  border: 1px solid rgba(200, 160, 101, 0.5);
-  color: #a54c2e;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  box-shadow: 0 4px 12px rgba(21, 43, 35, 0.06);
-}
-
-.tm-eyebrow-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #0d5c2f;
-  box-shadow: 0 0 8px rgba(13, 92, 47, 0.45);
-}
-
-.tm-title {
-  margin: 0;
-  font-size: clamp(2.1rem, 4.2vw, 3.35rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.025em;
-  color: #152b23;
-}
-
-.tm-subtitle {
-  margin: 14px auto 0;
-  max-width: 520px;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.6;
-  color: rgba(21, 43, 35, 0.78);
-}
-
-.tm-cards {
-  display: grid;
-  grid-template-columns: minmax(0, 320px);
-  justify-content: center;
-  gap: 28px;
-}
-
-@media (min-width: 680px) {
-  .tm-cards {
-    grid-template-columns: repeat(2, minmax(0, 320px));
-    gap: 28px;
-  }
-}
-
-@media (min-width: 1100px) {
-  .tm-cards {
-    grid-template-columns: repeat(4, minmax(0, 300px));
-    gap: 24px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .tm-cards {
-    grid-template-columns: repeat(4, minmax(0, 320px));
-    gap: 26px;
-  }
-}
-
-.tm-reveal {
-  width: 100%;
-  max-width: 320px;
-  margin: 0 auto;
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--tm-delay, 0ms);
-}
-
-.tm-reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.tm-card {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 3 / 4.2;
-  perspective: 1200px;
-  outline: none;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.tm-card:focus-visible {
-  outline: 2px solid #0d5c2f;
-  outline-offset: 5px;
-  border-radius: 30px;
-}
-
-@media (hover: hover) {
-  .tm-card:hover {
-    transform: translateY(-6px);
-  }
-}
-
-.tm-card.is-flipped {
-  transform: translateY(-6px);
-}
-
-.tm-card-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.7s ease;
-}
-
-@media (hover: hover) {
-  .tm-card:hover .tm-card-inner {
-    transform: rotateY(180deg);
-  }
-}
-
-.tm-card:focus-within .tm-card-inner,
-.tm-card.is-flipped .tm-card-inner {
-  transform: rotateY(180deg);
-}
-
-.tm-face {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 28px;
-  overflow: hidden;
-  border: 1.5px solid rgba(21, 43, 35, 0.22);
-  background-color: #d9d6cc;
-  background-image:
-    radial-gradient(rgba(21, 43, 35, 0.05) 0.75px, transparent 0.75px),
-    linear-gradient(165deg, rgba(255, 255, 255, 0.36) 0%, rgba(21, 43, 35, 0.07) 100%);
-  background-size: 6px 6px, 100% 100%;
-  box-shadow:
-    0 24px 52px rgba(21, 43, 35, 0.26),
-    0 10px 22px rgba(21, 43, 35, 0.16),
-    0 0 0 1px rgba(200, 160, 101, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition: box-shadow 0.35s ease, border-color 0.35s ease, opacity 0.45s ease;
-}
-
-@media (hover: hover) {
-  .tm-card:hover .tm-face {
-    border-color: rgba(13, 92, 47, 0.48);
-    box-shadow:
-      0 32px 64px rgba(21, 43, 35, 0.34),
-      0 14px 28px rgba(13, 92, 47, 0.2),
-      0 0 0 2px rgba(132, 205, 167, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.85);
-  }
-}
-
-.tm-card.is-flipped .tm-face {
-  border-color: rgba(13, 92, 47, 0.48);
-  box-shadow:
-    0 32px 64px rgba(21, 43, 35, 0.34),
-    0 14px 28px rgba(13, 92, 47, 0.2),
-    0 0 0 2px rgba(132, 205, 167, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
-}
-
-.tm-face-front {
-  transform: rotateY(0deg);
-  z-index: 2;
-}
-
-.tm-face-back {
-  transform: rotateY(180deg);
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 24px 22px 20px;
-  color: #16241f;
-}
-
-.tm-top-bar {
-  position: relative;
-  z-index: 4;
-  padding: 10px 16px 0;
-}
-
-.tm-slot-wrap {
-  display: flex;
-  justify-content: center;
-  margin-bottom: 6px;
-}
-
-.tm-slot {
-  width: 66px;
-  height: 12px;
-  border-radius: 999px;
-  background: #152b23;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  box-shadow:
-    inset 0 2px 5px rgba(0, 0, 0, 0.72),
-    0 4px 10px rgba(21, 43, 35, 0.28),
-    0 1px 0 rgba(255, 255, 255, 0.7);
-}
-
-.tm-logo-row {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.tm-brand-front {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  max-width: 140px;
-}
-
-.tm-logo-img-front {
-  height: 20px;
-  width: auto;
-  max-width: 124px;
-  object-fit: contain;
-  filter: brightness(0) saturate(100%) invert(14%) sepia(24%) saturate(990%) hue-rotate(106deg) brightness(93%) contrast(94%);
-}
-
-.tm-wordmark {
-  font-size: 15px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: #152b23;
-  text-transform: lowercase;
-}
-
-/* Enlarged mentor portrait (~90-95% width & height) reaching top logo height */
-.tm-photo-wrap {
-  position: absolute;
-  left: 1%;
-  right: 1%;
-  top: 1%;
-  bottom: 5%;
-  z-index: 2;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  pointer-events: none;
-}
-
-.tm-photo {
-  width: 94%;
-  height: 96%;
-  max-width: 95%;
-  max-height: 96%;
-  object-fit: contain;
-  object-position: top center;
-  filter: drop-shadow(0 -4px 12px rgba(21, 43, 35, 0.16));
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) {
-  .tm-card:hover .tm-photo {
-    transform: scale(1.025);
-  }
-}
-
-.tm-bottom-panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 31%;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 20px 22px;
-}
-
-.tm-panel-shape {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.tm-identity {
-  position: relative;
-  z-index: 2;
-  max-width: 92%;
-}
-
-.tm-name {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: #f8f7e6;
-}
-
-.tm-role {
-  margin: 5px 0 0;
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(248, 247, 230, 0.76);
-}
-
-.tm-back-top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  width: 100%;
-}
-
-.tm-back-slot {
-  align-self: center;
-  margin-bottom: 12px;
-}
-
-.tm-logo-img-back {
-  height: 28px;
-  width: auto;
-  max-width: 176px;
-  object-fit: contain;
-  margin: 0 auto;
-  filter: brightness(0) saturate(100%) invert(14%) sepia(24%) saturate(990%) hue-rotate(106deg) brightness(93%) contrast(94%);
-}
-
-.tm-wordmark-back {
-  font-size: 20px;
-  font-weight: 900;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: #152b23;
-  text-transform: lowercase;
-}
-
-.tm-address {
-  margin: 10px 0 0;
-  max-width: 240px;
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: #3a4540;
-  text-align: center;
-}
-
-.tm-back-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  margin: auto 0;
-  padding: 8px 0;
-}
-
-.tm-label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #2f423b;
-}
-
-.tm-exp-value {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 800;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  color: #152b23;
-}
-
-.tm-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-
-.tm-tag {
-  display: inline-block;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid #152b23;
-  background: rgba(21, 43, 35, 0.06);
-  color: #152b23;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.tm-back-footer {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tm-back-name {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #152b23;
-}
-
-.tm-accent-bar {
-  width: 100%;
-  height: 3px;
-  border-radius: 999px;
-  background: #152b23;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tm-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .tm-card,
-  .tm-card:hover,
-  .tm-card.is-flipped {
-    transform: none;
-    transition: none;
-  }
-
-  .tm-card-inner,
-  .tm-card:hover .tm-card-inner,
-  .tm-card:focus-within .tm-card-inner,
-  .tm-card.is-flipped .tm-card-inner {
-    transform: none;
-    transition: none;
-  }
-
-  .tm-face,
-  .tm-card:hover .tm-face,
-  .tm-card.is-flipped .tm-face {
-    transition: opacity 0.35s ease;
-  }
-
-  .tm-face-front {
-    opacity: 1;
-  }
-
-  .tm-face-back {
-    opacity: 0;
-    transform: rotateY(0deg);
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  @media (hover: hover) {
-    .tm-card:hover .tm-face-front {
-      opacity: 0;
-    }
-
-    .tm-card:hover .tm-face-back {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
-
-  .tm-card:focus-within .tm-face-front,
-  .tm-card.is-flipped .tm-face-front {
-    opacity: 0;
-  }
-
-  .tm-card:focus-within .tm-face-back,
-  .tm-card.is-flipped .tm-face-back {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .tm-photo,
-  .tm-card:hover .tm-photo {
-    transform: none;
-    transition: none;
-  }
-}
-`;
-
-export function TechMentors({
-  title = "Meet Our Mentors",
-  subtitle = "Practical hardware instructors guiding your offline bench training.",
-  logoSrc = "/images/logo.png",
-  address = "JSS Building, CH Baypass, Junction, Manjeri, Malappuram",
-  pincode = "",
-  mentors = DEFAULT_MENTORS,
-}: TechMentorsProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-  const [flippedIndices, setFlippedIndices] = useState<Record<number, boolean>>({});
-  const [logoFailed, setLogoFailed] = useState(false);
-
-  useEffect(() => {
-    setLogoFailed(false);
-  }, [logoSrc]);
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setVisible(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setVisible(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      { threshold: 0.14 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  const toggleFlip = (index: number) => {
-    setFlippedIndices((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
-  };
-
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>, index: number) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      toggleFlip(index);
-    }
-  };
-
-  const fullAddress = pincode.trim()
-    ? `${address.trim()}, ${pincode.trim()}`
-    : address.trim();
-
-  const renderBrandMark = (variant: "front" | "back") => {
-    const useImage = Boolean(logoSrc && logoSrc.trim() && !logoFailed);
-    if (variant === "front") {
-      return (
-        <div className="tm-brand-front">
-          {useImage ? (
-            <img
-              src={logoSrc}
-              alt="Zeelead logo"
-              loading="lazy"
-              onError={() => setLogoFailed(true)}
-              className="tm-logo-img-front"
-            />
-          ) : (
-            <span className="tm-wordmark">zeelead</span>
-          )}
-        </div>
-      );
-    }
-
-    return (
-      <div className="tm-back-top">
-        {useImage ? (
-          <img
-            src={logoSrc}
-            alt="Zeelead logo"
-            loading="lazy"
-            onError={() => setLogoFailed(true)}
-            className="tm-logo-img-back"
-          />
-        ) : (
-          <span className="tm-wordmark-back">zeelead</span>
-        )}
-        <p className="tm-address">{fullAddress}</p>
-      </div>
-    );
-  };
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
+const CUTOUT_BACKDROPS = [
+  {
+    cardBg: "from-[#FFFDF7] via-[#F5F3E8] to-[#EDD2A2]/70",
+    glow: "bg-[#84CDA7]/35",
+    fg: "#152B23",
+    ghost: "rgba(21, 43, 35, 0.08)",
+  },
+  {
+    cardBg: "from-[#152B23] via-[#0D5C2F] to-[#071A10]",
+    glow: "bg-[#84CDA7]/25",
+    fg: "#F8F7E6",
+    ghost: "rgba(132, 205, 167, 0.14)",
+  },
+  {
+    cardBg: "from-[#F8F7E6] via-[#EDD2A2]/55 to-[#C8A065]/40",
+    glow: "bg-[#EDD2A2]/55",
+    fg: "#152B23",
+    ghost: "rgba(165, 76, 46, 0.10)",
+  },
+  {
+    cardBg: "from-[#0D5C2F] via-[#152B23] to-[#071A10]",
+    glow: "bg-[#EDD2A2]/25",
+    fg: "#F8F7E6",
+    ghost: "rgba(237, 210, 162, 0.14)",
+  },
+];
+
+const overlayVariants: Variants = {
+  rest: { y: "101%", transition: { duration: 0.5, ease: [0.4, 0, 0.2, 1] } },
+  open: { y: "0%", transition: { duration: 0.65, ease: EASE } },
+};
+
+const rowVariants: Variants = {
+  rest: { opacity: 0, y: 18 },
+  open: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.45, ease: EASE, delay: 0.22 + i * 0.07 },
+  }),
+};
+
+const captionVariants: Variants = {
+  rest: { opacity: 1, y: 0 },
+  open: { opacity: 0, y: -10, transition: { duration: 0.25 } },
+};
+
+const cutoutVariants: Variants = {
+  rest: { scale: 1.08, y: 0, transition: { duration: 0.65, ease: EASE } },
+  open: { scale: 1.14, y: -5, transition: { duration: 0.75, ease: EASE } },
+};
+
+function CutoutPlaceholder({ name, index }: { name: string; index: number }) {
+  const tone = CUTOUT_BACKDROPS[index % CUTOUT_BACKDROPS.length];
+  const initials = name
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <section
-      ref={sectionRef}
-      id="meet-our-mentors"
-      data-navbar-theme="light"
-      aria-labelledby="tm-heading"
-      className="tm"
+    <div className={`relative h-full w-full bg-gradient-to-b ${tone.cardBg}`}>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute left-1/2 top-[34%] h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full blur-2xl ${tone.glow}`}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-[26%] -translate-x-1/2 -translate-y-1/2 font-heading text-[7.5rem] font-black leading-none select-none"
+        style={{ color: tone.ghost }}
+      >
+        {initials}
+      </span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        className="pointer-events-none absolute bottom-[18%] left-1/2 h-[88%] w-full -translate-x-1/2 drop-shadow-[0_14px_24px_rgba(7,26,16,0.38)]"
+        style={{ color: tone.fg }}
+      >
+        <circle cx="50" cy="34" r="16" fill="currentColor" />
+        <path
+          d="M10 100 C10 70 30 60 50 60 C70 60 90 70 90 100 Z"
+          fill="currentColor"
+        />
+      </svg>
+    </div>
+  );
+}
+
+function MentorPhone({
+  mentor,
+  index,
+}: {
+  mentor: MentorPhoneItem;
+  index: number;
+}) {
+  const [open, setOpen] = useState(false);
+  const [imgError, setImgError] = useState(false);
+  const backdrop = CUTOUT_BACKDROPS[index % CUTOUT_BACKDROPS.length];
+
+  const details: { label: string; value: string }[] = [
+    { label: "Role", value: mentor.role },
+    { label: "Experience", value: mentor.experience },
+    ...(mentor.qualification
+      ? [{ label: "Qualification", value: mentor.qualification }]
+      : []),
+  ];
+
+  const showImage = Boolean(mentor.image) && !imgError;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 44 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.75, ease: EASE, delay: index * 0.1 }}
+      className="mx-auto w-full max-w-[238px] sm:max-w-[246px]"
     >
-      <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <motion.div
+        whileHover={{ y: -8 }}
+        transition={{ duration: 0.35, ease: EASE }}
+        className="relative aspect-[71.5/135] w-full"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute -left-[2.5px] top-[14%] h-[3%] w-[3px] rounded-l-sm bg-[#263A31]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -left-[2.5px] top-[20%] h-[6%] w-[3px] rounded-l-sm bg-[#263A31]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -left-[2.5px] top-[28%] h-[6%] w-[3px] rounded-l-sm bg-[#263A31]"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute -right-[2.5px] top-[24%] h-[10%] w-[3px] rounded-r-sm bg-[#263A31]"
+        />
 
-      <div className="tm-grid" aria-hidden="true" />
-      <div className="tm-glow" aria-hidden="true" />
+        <div
+          role="button"
+          tabIndex={0}
+          aria-expanded={open}
+          aria-label={`${mentor.name},${mentor.position}. ${mentor.role}.${mentor.experience} experience. Press Enter to ${
+            open ? "hide" : "show"
+          } details.`}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+          onPointerUp={(e) => e.pointerType !== "mouse" && setOpen((v) => !v)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setOpen((v) => !v);
+            }
+            if (e.key === "Escape") setOpen(false);
+          }}
+          onBlur={() => setOpen(false)}
+          className="h-full w-full cursor-pointer bg-gradient-to-b from-[#2C4A3E] via-[#152B23] to-[#071A10] p-[3px] shadow-[0_26px_54px_rgba(21,43,35,0.28),inset_0_0_0_1px_rgba(200,160,101,0.35)] outline-none focus-visible:ring-4 focus-visible:ring-[#0D5C2F]/45"
+          style={{ borderRadius: "14% / 7.2%" }}
+        >
+          <div
+            className="h-full w-full bg-[#071A10]"
+            style={{ borderRadius: "13.4% / 6.9%", padding: "2.6%" }}
+          >
+            <motion.div
+              animate={open ? "open" : "rest"}
+              initial="rest"
+              className={`relative h-full w-full overflow-hidden bg-gradient-to-b ${backdrop.cardBg}`}
+              style={{ borderRadius: "11.5% / 6.0%" }}
+            >
+              <motion.div
+                variants={cutoutVariants}
+                className="pointer-events-none absolute inset-x-0 bottom-0 top-[3%] pb-[18%] flex items-end justify-center"
+              >
+                {showImage && mentor.image ? (
+                  <div className="relative h-full w-full">
+                    <Image
+                      src={mentor.image}
+                      alt={mentor.imageAlt ?? `${mentor.name},${mentor.position}`}
+                      fill
+                      sizes="(min-width: 1024px) 22vw, (min-width: 520px) 42vw, 246px"
+                      onError={() => setImgError(true)}
+                      className="h-full w-full scale-108 object-contain object-bottom drop-shadow-[0_14px_24px_rgba(7,26,16,0.38)]"
+                    />
+                  </div>
+                ) : (
+                  <CutoutPlaceholder name={mentor.name} index={index} />
+                )}
+              </motion.div>
 
-      <div className="tm-inner">
-        <header className="tm-header">
-          <p className="tm-eyebrow">
-            <span className="tm-eyebrow-dot" aria-hidden="true" />
-            <span>Faculty &amp; Lab Mentors</span>
-          </p>
-          <h2 id="tm-heading" className="tm-title">
-            {title}
-          </h2>
-          <p className="tm-subtitle">{subtitle}</p>
-        </header>
-
-        <div className="tm-cards">
-          {mentors.slice(0, 4).map((mentor, index) => {
-            const isFlipped = Boolean(flippedIndices[index]);
-            const delayMs = index * 110;
-
-            return (
               <div
-                key={`${mentor.name}-${index}`}
-                style={{ "--tm-delay": `${delayMs}ms` } as CSSProperties}
-                className={`tm-reveal ${visible ? "is-visible" : ""}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-[16%] bg-gradient-to-b from-[#071A10]/45 to-transparent"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[46%] bg-gradient-to-t from-[#071A10] via-[#071A10]/70 to-transparent"
+              />
+
+              <motion.div
+                variants={captionVariants}
+                className="absolute inset-x-0 bottom-0 z-10 px-[8%] pb-[10%]"
+              >
+                <h3 className="font-heading text-lg font-black leading-tight tracking-tight text-[#F8F7E6] drop-shadow sm:text-xl">
+                  {mentor.name}
+                </h3>
+                <p className="mt-0.5 text-xs font-semibold text-[#84CDA7] sm:text-sm">
+                  {mentor.position}
+                </p>
+                <span
+                  aria-hidden="true"
+                  className="mt-2.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#EDD2A2]"
+                >
+                  <ArrowUp className="h-3 w-3" />
+                  Know more
+                </span>
+              </motion.div>
+
+              <motion.div
+                variants={overlayVariants}
+                aria-hidden={!open}
+                className="absolute inset-0 z-20 flex flex-col justify-end rounded-t-[1.75rem] border-t-2 border-[#84CDA7] bg-gradient-to-t from-[#071A10] via-[#152B23] to-[#0D5C2F] px-[8%] pb-[11%] pt-[20%] text-[#F8F7E6]"
               >
                 <div
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isFlipped}
-                  aria-label={`Mentor ${mentor.name}, ${mentor.role}. Press to see experience and expertise`}
-                  onClick={() => toggleFlip(index)}
-                  onKeyDown={(e) => handleKeyDown(e, index)}
-                  className={`tm-card ${isFlipped ? "is-flipped" : ""}`}
-                >
-                  <div className="tm-card-inner">
-                    <div className="tm-face tm-face-front">
-                      <div className="tm-top-bar">
-                        <div className="tm-slot-wrap">
-                          <div className="tm-slot" aria-hidden="true" />
-                        </div>
-                        <div className="tm-logo-row">{renderBrandMark("front")}</div>
-                      </div>
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-15"
+                  style={{
+                    backgroundImage:
+                      "radial-gradient(#84CDA7 1px, transparent 1px)",
+                    backgroundSize: "14px 14px",
+                  }}
+                />
 
-                      <div className="tm-photo-wrap pt-1">
-                        <img
-                          src={mentor.photo}
-                          alt={`${mentor.name} — ${mentor.role}`}
-                          loading="lazy"
-                          className="tm-photo"
-                        />
-                      </div>
+                <div className="relative">
+                  <motion.span
+                    custom={0}
+                    variants={rowVariants}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#84CDA7] px-2.5 py-1 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-[#071A10]"
+                  >
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    Mentor profile
+                  </motion.span>
 
-                      <div className="tm-bottom-panel">
-                        <svg
-                          viewBox="0 0 300 130"
-                          preserveAspectRatio="none"
-                          aria-hidden="true"
-                          className="tm-panel-shape"
+                  <motion.div custom={1} variants={rowVariants} className="mt-2.5">
+                    <h3 className="font-heading text-lg font-black leading-tight tracking-tight text-[#F8F7E6] sm:text-xl">
+                      {mentor.name}
+                    </h3>
+                    <p className="text-xs font-bold text-[#EDD2A2] sm:text-sm">
+                      {mentor.position}
+                    </p>
+                  </motion.div>
+
+                  <div className="my-3 border-t-2 border-dashed border-[#C8A065]/40" />
+
+                  <dl className="space-y-2.5">
+                    {details.map((d, i) => (
+                      <motion.div key={d.label} custom={i + 2} variants={rowVariants}>
+                        <dt className="font-mono text-[9.5px] font-black uppercase tracking-[0.2em] text-[#84CDA7]">
+                          {d.label}
+                        </dt>
+                        <dd className="font-heading text-xs font-extrabold leading-snug text-[#F8F7E6] sm:text-sm">
+                          {d.value}
+                        </dd>
+                      </motion.div>
+                    ))}
+                  </dl>
+
+                  <motion.div
+                    custom={details.length + 2}
+                    variants={rowVariants}
+                    className="mt-3.5"
+                  >
+                    <p className="mb-1.5 font-mono text-[9.5px] font-black uppercase tracking-[0.2em] text-[#EDD2A2]">
+                      Expertise
+                    </p>
+                    <ul className="flex flex-wrap gap-1">
+                      {mentor.expertise.slice(0, 4).map((skill) => (
+                        <li
+                          key={skill}
+                          className="rounded-full border border-[#84CDA7]/40 bg-[#071A10]/85 px-2 py-0.5 text-[10px] font-bold text-[#84CDA7]"
                         >
-                          <path
-                            d="M0,18 Q0,4 14,4 L182,4 Q202,4 214,22 Q226,40 248,40 L286,40 Q300,40 300,54 L300,102 Q300,130 272,130 L28,130 Q0,130 0,102 Z"
-                            fill="#152b23"
-                          />
-                        </svg>
-
-                        <div className="tm-identity">
-                          <h3 className="tm-name">{mentor.name}</h3>
-                          <p className="tm-role">{mentor.role}</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="tm-face tm-face-back">
-                      <div>
-                        <div className="tm-slot-wrap tm-back-slot">
-                          <div className="tm-slot" aria-hidden="true" />
-                        </div>
-                        {renderBrandMark("back")}
-                      </div>
-
-                      <div className="tm-back-body">
-                        <div>
-                          <span className="tm-label">EXPERIENCE</span>
-                          <p className="tm-exp-value">{mentor.experience}</p>
-                        </div>
-
-                        <div>
-                          <span className="tm-label">EXPERTISE</span>
-                          <div className="tm-tags">
-                            {mentor.expertise.map((item) => (
-                              <span key={item} className="tm-tag">
-                                {item}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="tm-back-footer">
-                        <p className="tm-back-name">{mentor.name}</p>
-                        <div className="tm-accent-bar" aria-hidden="true" />
-                      </div>
-                    </div>
-                  </div>
+                          {skill}
+                        </li>
+                      ))}
+                    </ul>
+                  </motion.div>
                 </div>
+              </motion.div>
+
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center justify-between px-[11%] pt-[4.2%] text-[10px] font-bold text-[#F8F7E6]"
+              >
+                <span>9:41</span>
+                <span className="flex items-center gap-1">
+                  <Signal className="h-3 w-3" />
+                  <Wifi className="h-3 w-3" />
+                  <BatteryFull className="h-3.5 w-3.5" />
+                </span>
               </div>
-            );
-          })}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[1.8%] z-40 flex h-[3.3%] w-[30%] -translate-x-1/2 items-center justify-end rounded-full bg-[#071A10] pr-[4%]"
+              >
+                <span className="h-[45%] aspect-square rounded-full bg-[#152B23] ring-1 ring-[#84CDA7]/25" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-[1.8%] left-1/2 z-40 h-1 w-[34%] -translate-x-1/2 rounded-full bg-[#F8F7E6]/75"
+              />
+            </motion.div>
+          </div>
         </div>
-      </div>
-    </section>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export function TechMentors({
+  eyebrow = "FACULTY & LAB MENTORS",
+  heading = "Meet Our",
+  highlight = "Hardware Mentors",
+  subheading = "Practical hardware instructors guiding your offline bench training at Manjeri campus.",
+  mentors = DEFAULT_TECH_MENTORS,
+}: TechMentorsProps) {
+  const items = mentors.slice(0, 4);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <section
+        id="meet-our-mentors"
+        data-navbar-theme="light"
+        aria-labelledby="tech-mentors-heading"
+        className="relative w-full overflow-hidden border-y border-[#C8A065]/35 bg-[#F8F7E6] px-6 py-16 text-[#152B23] sm:px-10 sm:py-20 lg:px-16 lg:py-24 xl:px-20"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 left-1/3 h-80 w-80 rounded-full bg-[#84CDA7]/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-28 right-1/4 h-96 w-96 rounded-full bg-[#EDD2A2]/45 blur-3xl"
+        />
+
+        <div className="relative z-10 mx-auto max-w-6xl">
+          <motion.div
+            initial={{ opacity: 0, y: 22 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.65, ease: EASE }}
+            className="mx-auto max-w-3xl space-y-4 text-center"
+          >
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#A54C2E] shadow-2xs sm:text-xs">
+              <Sparkles
+                className="h-3.5 w-3.5 text-[#0D5C2F]"
+                aria-hidden="true"
+              />
+              {eyebrow}
+            </span>
+
+            <h2
+              id="tech-mentors-heading"
+              className="font-heading text-3xl font-black leading-[1.08] tracking-tight text-[#152B23] sm:text-5xl lg:text-6xl"
+            >
+              {heading}{" "}
+              <span className="mt-1 inline-block rounded-xl bg-[#84CDA7] px-4 py-1 text-[#071A10] sm:mt-0">
+                {highlight}
+              </span>
+            </h2>
+
+            <p className="mx-auto max-w-2xl text-sm font-medium leading-relaxed text-[#152B23]/80 sm:text-base lg:text-lg">
+              {subheading}
+            </p>
+          </motion.div>
+
+          <div className="mt-14 grid grid-cols-1 gap-x-5 gap-y-10 min-[520px]:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-x-6">
+            {items.map((mentor, i) => (
+              <MentorPhone key={mentor.id} mentor={mentor} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </MotionConfig>
   );
 }
 

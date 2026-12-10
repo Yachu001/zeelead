@@ -6,17 +6,19 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  Award,
+  BookOpen,
   CalendarCheck,
   CheckCircle2,
-  Clock,
-  GraduationCap,
-  MapPin,
+  Cpu,
+  Laptop,
+  Smartphone,
   Sparkles,
+  Store,
   Wifi,
+  Wrench,
 } from "lucide-react";
 
-export interface CoursePhoneSlide {
+export interface CoursePhoneModule {
   id: string;
   screenBadge: string;
   title: string;
@@ -24,73 +26,89 @@ export interface CoursePhoneSlide {
   summary: string;
   highlights: string[];
   tag: string;
-  icon: "structure" | "eligibility" | "recognition" | "lab";
+  icon: "electronics" | "mobile" | "laptop" | "rework" | "business";
 }
 
-const DEFAULT_PHONE_SLIDES: CoursePhoneSlide[] = [
+const DEFAULT_PHONE_MODULES: CoursePhoneModule[] = [
   {
-    id: "program-structure",
-    screenBadge: "PROGRAM STRUCTURE",
-    title: "STRUCTURED PRACTICAL TRACK",
-    headline: "8 Months Class + 4 Months Internship + 12 Months OJT",
+    id: "module-1-electronics",
+    screenBadge: "MODULE 1",
+    title: "CORE ELECTRONICS",
+    headline: "Electronics Fundamentals & Schematics",
     summary:
-      "Progress step-by-step from foundational bench work to guided industry exposure and supervised on-the-job training.",
+      "Build a clear foundation in circuit behavior, components, and fault isolation before touching complex boards.",
     highlights: [
-      "8 Months Classroom & Lab Bench Sprints",
-      "4 Months Structured Internship Experience",
-      "12 Months On-the-Job Training (OJT)",
+      "Voltage, current, resistance & continuity checks",
+      "SMD resistors, capacitors, inductors, diodes & ICs",
+      "Schematic & boardview reading basics",
     ],
-    tag: "FULL PROGRESSION",
-    icon: "structure",
+    tag: "FOUNDATION",
+    icon: "electronics",
   },
   {
-    id: "eligibility",
-    screenBadge: "ELIGIBILITY",
-    title: "OPEN ENTRY CRITERIA",
-    headline: "10th or +2 Pass (Any Stream) • Age 17+",
+    id: "module-2-mobile",
+    screenBadge: "MODULE 2",
+    title: "SMARTPHONE TECH",
+    headline: "Mobile Hardware & Software Servicing",
     summary:
-      "Designed to be accessible to newcomers without requiring prior electronics or hardware repair background.",
+      "Diagnose and service everyday smartphone faults across hardware assemblies and operating systems.",
     highlights: [
-      "10th Pass, +2 Pass (Any Stream) or Above",
-      "Age 17 Years and Above",
-      "Beginner-friendly tool & safety onboarding",
+      "Displays, batteries, charging & audio/network sections",
+      "Safe teardown, adhesive care & reassembly",
+      "Android & iOS flashing & recovery workflows",
     ],
-    tag: "BEGINNER FRIENDLY",
-    icon: "eligibility",
+    tag: "MOBILE LAB",
+    icon: "mobile",
   },
   {
-    id: "recognition",
-    screenBadge: "RECOGNITION",
-    title: "VERIFIED CREDENTIALS",
-    headline: "Course Completion & Practical Skill Record",
+    id: "module-3-laptop",
+    screenBadge: "MODULE 3",
+    title: "LAPTOP TECHNOLOGY",
+    headline: "Laptop Hardware, Thermals & Diagnostics",
     summary:
-      "Document your completed modules, bench diagnostics, and practical evaluation milestones.",
+      "Handle notebook disassembly, cooling systems, power rails, and system-level troubleshooting.",
     highlights: [
-      "Zeelead Course Completion Certificate",
-      "Lab Skill & Diagnostic Assessment Summary",
-      "Practical Bench & Workflow Portfolio",
+      "Hinges, panels, keyboards, RAM, SSD & DC jacks",
+      "Thermal paste, fan care & cooling performance",
+      "Power rail checks & BIOS/UEFI workflows",
     ],
-    tag: "CERTIFIED TRACK",
-    icon: "recognition",
+    tag: "LAPTOP LAB",
+    icon: "laptop",
   },
   {
-    id: "campus-lab",
-    screenBadge: "OFFLINE BENCH",
-    title: "MANJERI CAMPUS LAB",
-    headline: "100% Hands-On Bench & Instrument Practice",
+    id: "module-4-rework",
+    screenBadge: "MODULE 4",
+    title: "ADVANCED SERVICE",
+    headline: "Chip-Level & Micro-Soldering Rework",
     summary:
-      "Train directly with multimeters, DC power supplies, rework stations, schematics, and guided mentor review.",
+      "Practice fine component rework and fault verification under guided bench supervision.",
     highlights: [
-      "In-Person Lab Benches at Manjeri Campus",
-      "Direct Mentor Feedback on Every Stage",
-      "Real Fault-Finding & Rework Checkpoints",
+      "Stereo microscope & hot-air station control",
+      "SMD & IC rework with ESD safety habits",
+      "Post-rework testing & fault verification",
     ],
-    tag: "MANJERI CAMPUS",
-    icon: "lab",
+    tag: "CHIP LEVEL",
+    icon: "rework",
+  },
+  {
+    id: "module-5-professional",
+    screenBadge: "MODULE 5",
+    title: "PROFESSIONAL SKILLS",
+    headline: "Customer Service & Repair Shop Operations",
+    summary:
+      "Turn technical repair ability into reliable service desk habits and workshop readiness.",
+    highlights: [
+      "Device intake inspection & clear fault estimates",
+      "Spare parts quality checks & turnaround care",
+      "Customer communication & bench discipline",
+    ],
+    tag: "WORKSHOP READY",
+    icon: "business",
   },
 ];
 
 const SMOOTH_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const DEFAULT_MODULE_DURATION_MS = 4000;
 
 interface TechOurCourseProps {
   eyebrow?: string;
@@ -98,19 +116,24 @@ interface TechOurCourseProps {
   paragraphs?: string[];
   ctaLabel?: string;
   ctaHref?: string;
-  slides?: CoursePhoneSlide[];
+  syllabusCtaLabel?: string;
+  syllabusCtaHref?: string;
+  moduleDurationMs?: number;
+  slides?: CoursePhoneModule[];
 }
 
-function renderSlideIcon(icon: CoursePhoneSlide["icon"]) {
+function renderModuleIcon(icon: CoursePhoneModule["icon"]) {
   switch (icon) {
-    case "structure":
-      return <Clock className="h-3 w-3" aria-hidden="true" />;
-    case "eligibility":
-      return <GraduationCap className="h-3 w-3" aria-hidden="true" />;
-    case "recognition":
-      return <Award className="h-3 w-3" aria-hidden="true" />;
-    case "lab":
-      return <MapPin className="h-3 w-3" aria-hidden="true" />;
+    case "electronics":
+      return <Cpu className="h-3 w-3" aria-hidden="true" />;
+    case "mobile":
+      return <Smartphone className="h-3 w-3" aria-hidden="true" />;
+    case "laptop":
+      return <Laptop className="h-3 w-3" aria-hidden="true" />;
+    case "rework":
+      return <Wrench className="h-3 w-3" aria-hidden="true" />;
+    case "business":
+      return <Store className="h-3 w-3" aria-hidden="true" />;
   }
 }
 
@@ -124,20 +147,26 @@ export function TechOurCourse({
   ],
   ctaLabel = "Book Free Counselling",
   ctaHref = "/contact",
-  slides = DEFAULT_PHONE_SLIDES,
+  syllabusCtaLabel = "View Syllabus",
+  syllabusCtaHref = "/contact",
+  moduleDurationMs = DEFAULT_MODULE_DURATION_MS,
+  slides = DEFAULT_PHONE_MODULES,
 }: TechOurCourseProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [engaged, setEngaged] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
+  const [progress, setProgress] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const dragStartY = useRef<number | null>(null);
   const dragStartX = useRef<number | null>(null);
   const wheelLockRef = useRef<number>(0);
 
-  const total = slides.length;
-  const currentSlide = slides[activeIndex];
+  const safeSlides = slides.slice(0, 5);
+  const total = safeSlides.length;
+  const currentSlide = safeSlides[activeIndex] ?? safeSlides[0];
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -159,7 +188,10 @@ export function TechOurCourse({
       const visibleHeight = Math.min(rect.bottom, vh) - Math.max(rect.top, 0);
       const sectionHeight = rect.height;
 
-      return visibleHeight > vh * 0.5 || (sectionHeight > 0 && visibleHeight > sectionHeight * 0.5);
+      return (
+        visibleHeight > vh * 0.5 ||
+        (sectionHeight > 0 && visibleHeight > sectionHeight * 0.5)
+      );
     };
 
     if (checkHalfScreenCoverage()) {
@@ -205,14 +237,51 @@ export function TechOurCourse({
   }, []);
 
   const goToIndex = (nextIdx: number, dir?: 1 | -1) => {
+    if (total <= 0) return;
     const normalized = ((nextIdx % total) + total) % total;
-    if (normalized === activeIndex) return;
-    setDirection(dir ?? (normalized > activeIndex ? 1 : -1));
+    setDirection(
+      dir ??
+        (normalized === activeIndex
+          ? 1
+          : normalized > activeIndex
+          ? 1
+          : -1)
+    );
+    setProgress(0);
     setActiveIndex(normalized);
   };
 
   const goNext = () => goToIndex(activeIndex + 1, 1);
   const goPrev = () => goToIndex(activeIndex - 1, -1);
+
+  // Fill active module bar from 0% -> 100% over moduleDurationMs, then advance & reset
+  useEffect(() => {
+    if (!engaged || isPaused || prefersReduced || total <= 1) return;
+
+    let rafId = 0;
+    const startTime = performance.now() - progress * moduleDurationMs;
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const ratio = Math.min(elapsed / moduleDurationMs, 1);
+
+      if (ratio >= 1) {
+        setProgress(0);
+        setDirection(1);
+        setActiveIndex((prev) => {
+          const next = prev + 1;
+          return next >= total ? 0 : next;
+        });
+        return;
+      }
+
+      setProgress(ratio);
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [engaged, isPaused, prefersReduced, total, activeIndex, moduleDurationMs]);
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     dragStartY.current = e.clientY;
@@ -249,6 +318,8 @@ export function TechOurCourse({
   const transitionSpec = prefersReduced
     ? { duration: 0 }
     : { duration: 1.25, ease: SMOOTH_EASE };
+
+  if (!currentSlide) return null;
 
   return (
     <section
@@ -319,11 +390,13 @@ export function TechOurCourse({
                 <div
                   role="region"
                   aria-roledescription="carousel"
-                  aria-label="Course details inside smartphone screen"
+                  aria-label="5 course modules inside smartphone screen"
+                  onMouseEnter={() => setIsPaused(true)}
+                  onMouseLeave={() => setIsPaused(false)}
                   onPointerDown={handlePointerDown}
                   onPointerUp={handlePointerUp}
                   onWheel={handleWheel}
-                  className="relative h-[500px] sm:h-[525px] w-full overflow-hidden rounded-[2.35rem] bg-[#FFFDF7] text-[#152B23] select-none touch-pan-x flex flex-col justify-between border border-[#152B23]/15"
+                  className="relative h-[505px] sm:h-[530px] w-full overflow-hidden rounded-[2.35rem] bg-[#FFFDF7] text-[#152B23] select-none touch-pan-x flex flex-col justify-between border border-[#152B23]/15"
                 >
                   {/* Top Status Bar & Dynamic Island */}
                   <div className="relative z-20 flex items-center justify-between px-5 pt-3 pb-2 bg-[#FFFDF7]/95 border-b border-[#C8A065]/20">
@@ -344,31 +417,37 @@ export function TechOurCourse({
                     </div>
                   </div>
 
-                  {/* Top Progress Bars */}
-                  <div className="relative z-20 grid grid-cols-4 gap-1.5 px-4 pt-2">
-                    {slides.map((s, idx) => {
-                      const active = idx === activeIndex;
+                  {/* Top 5 Module Active Progress Bars (Left-to-Right Timed Fill) */}
+                  <div className="relative z-20 grid grid-cols-5 gap-1.5 px-4 pt-2">
+                    {safeSlides.map((s, idx) => {
+                      const isCompleted = idx < activeIndex;
+                      const isCurrent = idx === activeIndex;
+                      const fillPercent = isCompleted
+                        ? 100
+                        : isCurrent
+                        ? Math.round(progress * 100)
+                        : 0;
+
                       return (
                         <button
                           key={s.id}
                           type="button"
                           onClick={() => goToIndex(idx)}
-                          aria-label={`View screen ${idx + 1}: ${s.title}`}
+                          aria-label={`View module ${idx + 1}: ${s.title}`}
                           className="group py-1 cursor-pointer"
                         >
-                          <span
-                            className={`block h-1.5 w-full rounded-full transition-all duration-300 ${
-                              active
-                                ? "bg-[#0D5C2F]"
-                                : "bg-[#152B23]/15 group-hover:bg-[#C8A065]/60"
-                            }`}
-                          />
+                          <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-[#152B23]/15 group-hover:bg-[#C8A065]/40">
+                            <span
+                              style={{ width: `${fillPercent}%` }}
+                              className="block h-full rounded-full bg-[#0D5C2F] transition-[width] duration-75 ease-linear"
+                            />
+                          </span>
                         </button>
                       );
                     })}
                   </div>
 
-                  {/* Animated Inside-Screen Card */}
+                  {/* Animated Inside-Screen Module Card */}
                   <div className="relative flex-1 overflow-hidden px-4 py-3">
                     <AnimatePresence mode="wait" custom={direction}>
                       <motion.div
@@ -379,13 +458,13 @@ export function TechOurCourse({
                             ? false
                             : {
                                 opacity: 0,
-                                y: direction > 0 ? 36 : -36,
+                                x: direction > 0 ? 42 : -42,
                                 scale: 0.98,
                               }
                         }
                         animate={{
                           opacity: 1,
-                          y: 0,
+                          x: 0,
                           scale: 1,
                         }}
                         exit={
@@ -393,12 +472,12 @@ export function TechOurCourse({
                             ? undefined
                             : {
                                 opacity: 0,
-                                y: direction > 0 ? -36 : 36,
+                                x: direction > 0 ? -42 : 42,
                                 scale: 0.98,
                               }
                         }
                         transition={{
-                          duration: prefersReduced ? 0 : 0.55,
+                          duration: prefersReduced ? 0 : 0.45,
                           ease: SMOOTH_EASE,
                         }}
                         className="flex h-full flex-col justify-between rounded-2xl border border-[#C8A065]/35 bg-gradient-to-b from-[#F8F7E6] via-[#FFFDF7] to-[#F5F3E8] p-4 shadow-xs"
@@ -406,7 +485,7 @@ export function TechOurCourse({
                         <div className="space-y-2.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-2.5 py-1 font-mono text-[9px] font-bold uppercase tracking-wider text-[#84CDA7]">
-                              {renderSlideIcon(currentSlide.icon)}
+                              {renderModuleIcon(currentSlide.icon)}
                               <span>{currentSlide.screenBadge}</span>
                             </span>
                             <span className="rounded-full bg-[#EDD2A2]/60 px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wider text-[#A54C2E]">
@@ -443,11 +522,19 @@ export function TechOurCourse({
                           </ul>
                         </div>
 
-                        <div className="pt-2 flex items-center justify-between text-[9.5px] font-bold uppercase tracking-wider text-[#152B23]/55">
-                          <span>Swipe or scroll screen</span>
-                          <span className="text-[#0D5C2F]">
-                            {activeIndex + 1} / {total}
-                          </span>
+                        {/* Bottom Action: View Syllabus -> Contact Form */}
+                        <div className="pt-2.5 mt-2 border-t border-[#C8A065]/25 flex items-center justify-center gap-2">
+                          
+                          <Link
+                            href={syllabusCtaHref}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-3.5 py-1.5 text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#F8F7E6] transition-colors"
+                          >
+                            <BookOpen
+                              className="h-3 w-3 text-[#84CDA7]"
+                              aria-hidden="true"
+                            />
+                            <span>{syllabusCtaLabel}</span>
+                          </Link>
                         </div>
                       </motion.div>
                     </AnimatePresence>
@@ -487,7 +574,10 @@ export function TechOurCourse({
                 engaged ? "" : "justify-center"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#0D5C2F]" aria-hidden="true" />
+              <Sparkles
+                className="h-3.5 w-3.5 text-[#0D5C2F]"
+                aria-hidden="true"
+              />
               <span>{eyebrow}</span>
             </p>
 
@@ -517,9 +607,15 @@ export function TechOurCourse({
                 href={ctaHref}
                 className="inline-flex items-center gap-2.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-7 py-4 text-sm font-heading font-extrabold text-[#F8F7E6] shadow-[0_12px_28px_rgba(21,43,35,0.22)] transition-all hover:-translate-y-0.5"
               >
-                <CalendarCheck className="h-4 w-4 text-[#84CDA7]" aria-hidden="true" />
+                <CalendarCheck
+                  className="h-4 w-4 text-[#84CDA7]"
+                  aria-hidden="true"
+                />
                 <span>{ctaLabel}</span>
-                <ArrowRight className="h-4 w-4 text-[#EDD2A2]" aria-hidden="true" />
+                <ArrowRight
+                  className="h-4 w-4 text-[#EDD2A2]"
+                  aria-hidden="true"
+                />
               </Link>
             </div>
           </motion.div>
