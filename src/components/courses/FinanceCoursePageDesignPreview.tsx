@@ -29,6 +29,9 @@ import FinCareerPath from "./FinCareePath";
 import FinMentors from "./FinMentors";
 import FinCertification from "./FinCertification";
 import FinSkillsSection from "./FinSkillsSection";
+import FinFaqSection from "./FinFaqSection";
+import FinContactSection from "./FinContactSection";
+import FinContact from "./FinContact";
 
 const SYLLABUS_MODULES = [
   {
@@ -229,219 +232,18 @@ export function FinanceCoursePageDesignPreview() {
       <FinMentors />
       <FinCertification />
       <FinSkillsSection />
+      <FinFaqSection />
+      {/* <FinContactSection /> */}
+      <FinContact />
 
       {/* 2. WHAT IS THE COURSE & SYLLABUS */}
       {/* 3. OUR COURSE HIGHLIGHTS */}
       {/* 4. WHERE WE WORK & ROLES */}
       {/* 5. MENTORS */}
       {/* 6. CERTIFICATIONS YOU GET & 7. WHAT ELSE WE PROVIDE */}
-      <section className="border-b border-black/20">
-        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24 grid grid-cols-1 gap-10 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
-              <Award className="h-4 w-4" />
-              <span>Certifications You Get</span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-black">
-              Credentials &amp; Portfolio Proof
-            </h2>
-
-            <div className="space-y-4">
-              {CERTIFICATIONS.map((cert) => (
-                <div
-                  key={cert.title}
-                  className="rounded-2xl border border-black/20 bg-white p-6"
-                >
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-black" />
-                    <div>
-                      <h3 className="font-heading text-base font-extrabold text-black">
-                        {cert.title}
-                      </h3>
-                      <p className="text-xs font-semibold text-black/65 mt-0.5">
-                        {cert.issuer}
-                      </p>
-                      <p className="mt-2 text-xs sm:text-sm text-black/80 leading-relaxed">
-                        {cert.desc}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-5 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
-              <Layers className="h-4 w-4" />
-              <span>What Else We Provide</span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-black">
-              Support Beyond Classroom Hours
-            </h2>
-
-            <div className="rounded-2xl border border-black/20 bg-white p-6 space-y-3.5">
-              {WHAT_ELSE_WE_PROVIDE.map((benefit) => (
-                <div key={benefit} className="flex items-start gap-3 text-sm">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-black" />
-                  <span className="font-medium text-black/85">{benefit}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 8. ENVIRONMENT, INFRASTRUCTURE & EVENTS */}
-      <section className="border-b border-black/20">
-        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
-          <div className="max-w-xl space-y-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
-              Environment, Infra &amp; Events
-            </p>
-            <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-              Manjeri Campus Spaces &amp; Culture
-            </h2>
-          </div>
-
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {CAMPUS_ENVIRONMENT.map((env) => (
-              <div
-                key={env.title}
-                className="rounded-2xl border border-black/20 bg-white p-6 flex flex-col justify-between gap-6"
-              >
-                <div className="space-y-2.5">
-                  <span className="inline-block rounded-full bg-[#fbb531] px-3 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-black">
-                    {env.tag}
-                  </span>
-                  <h3 className="font-heading text-lg font-extrabold text-black">
-                    {env.title}
-                  </h3>
-                  <p className="text-xs sm:text-sm leading-relaxed text-black/75">
-                    {env.desc}
-                  </p>
-                </div>
-                <Users className="h-4 w-4 text-black/60" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 9. FAQ */}
-      <section className="border-b border-black/20">
-        <div className="mx-auto max-w-4xl px-6 py-16 sm:px-10 lg:px-12 lg:py-24">
-          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
-            <HelpCircle className="h-4 w-4" />
-            <span>FAQ</span>
-          </div>
-          <h2 className="mt-2 font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-            Frequently Asked Questions
-          </h2>
-
-          <div className="mt-8 space-y-3">
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaq === idx;
-              return (
-                <div
-                  key={faq.q}
-                  className="rounded-2xl border border-black/20 bg-white overflow-hidden"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="flex w-full items-center justify-between gap-4 p-5 text-left cursor-pointer"
-                  >
-                    <span className="font-heading text-sm sm:text-base font-extrabold text-black">
-                      {faq.q}
-                    </span>
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-black transition-transform ${
-                        isOpen ? "rotate-180" : ""
-                      }`}
-                    />
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-black/10 px-5 py-4 text-xs sm:text-sm leading-relaxed text-black/80 bg-[#fbb531]/15">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
       {/* 10. ADMISSIONS & COUNSELLING CTA */}
-      <section>
-        <div className="mx-auto max-w-7xl px-6 py-16 sm:px-10 lg:px-12 lg:py-20">
-          <div className="rounded-3xl border border-black/25 bg-white p-8 sm:p-12">
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
-              <div className="space-y-4 lg:col-span-7">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-black/65">
-                  Admissions &amp; Counselling
-                </p>
-                <h2 className="font-heading text-3xl font-extrabold tracking-tight text-black sm:text-4xl">
-                  Ready to Start Your Finance Track?
-                </h2>
-                <p className="max-w-xl text-sm sm:text-base text-black/75">
-                  Connect with our Manjeri admissions team for upcoming batch
-                  dates, fee details, and course guidance.
-                </p>
-
-                <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-3 text-xs">
-                  <div className="flex items-center gap-2.5 rounded-xl border border-black/15 bg-[#fbb531]/20 p-3">
-                    <Phone className="h-4 w-4 text-black shrink-0" />
-                    <div>
-                      <p className="text-black/60">Phone</p>
-                      <p className="font-bold text-black">+91 62359 99666</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 rounded-xl border border-black/15 bg-[#fbb531]/20 p-3">
-                    <MessageCircle className="h-4 w-4 text-black shrink-0" />
-                    <div>
-                      <p className="text-black/60">WhatsApp</p>
-                      <p className="font-bold text-black">+91 62359 99666</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2.5 rounded-xl border border-black/15 bg-[#fbb531]/20 p-3">
-                    <Mail className="h-4 w-4 text-black shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-black/60">Email</p>
-                      <p className="truncate font-bold text-black">
-                        admissions@zeelead.in
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-3 lg:col-span-5 lg:items-end">
-                <Link
-                  href="/contact"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full bg-black hover:bg-neutral-900 px-6 py-3.5 text-sm font-heading font-bold text-white transition-colors"
-                >
-                  <span>Enquire Now</span>
-                  <ArrowRight className="h-4 w-4 text-[#fbb531]" />
-                </Link>
-
-                <a
-                  href="https://wa.me/916235999666?text=Hi%20Zeelead%2C%20I%20would%20like%20to%20know%20more%20about%20the%20Applied%20Corporate%20Finance%20%26%20Accounting%20course."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto lg:w-64 items-center justify-center gap-2 rounded-full border border-black/30 bg-[#fbb531]/30 hover:bg-[#fbb531]/55 px-6 py-3.5 text-sm font-heading font-bold text-black transition-colors"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>Chat on WhatsApp</span>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

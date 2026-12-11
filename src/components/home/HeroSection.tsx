@@ -190,7 +190,7 @@ export function HeroSection() {
             {/* Character Image coming from Top to Position */}
             <motion.img
               ref={imgRef}
-              src="/images/hero-person1.png"
+              src="/images/person1.webp"
               alt="Zeelead learner"
               initial={{ opacity: 0, y: -150 }}
               animate={{ opacity: 1, y: 0 }}
