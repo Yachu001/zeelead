@@ -26,7 +26,6 @@ import {
   Users,
 } from "lucide-react";
 import BusHeroSection from "./BusHeroSection";
-import BusModulesBooksSection from "./BusModulesBooksSection";
 import BusCourseSection from "./BusCourseSection";
 import BusCourseHighlights from "./BusCourseHighlights";
 import BusCareerPath from "./BusCareerPath";

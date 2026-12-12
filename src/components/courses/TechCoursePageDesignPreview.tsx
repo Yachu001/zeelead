@@ -22,16 +22,10 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { CourseOverviewMarqueeSection } from "./CourseOverviewMarqueeSection";
 import TechHeroSection from "./TechHeroSection";
 import { TechOurCourse } from "./TechOurCourse";
-import { PhoneCourseCarouselSection } from "./PhoneCourseCarouselSection";
 import { TechAdmission } from "./TechAdmission";
 import { TechMentors } from "./TechMentors";
-import { SkillsBenefitsSection } from "./SkillsBenefitsSection";
-import { QuadShowcaseSection } from "./QuadShowcaseSection";
-import TechSkillsSection from "./TechSkillsSection";
-import TechSkillsAndBenefits from "./TechSkillsAndBenefits";
 import TechTargetRolesAndIndustries from "./TechTargetRolesAndIndustries";
 import TechSkills from "./TechSkills";
 import TechCertifications from "./TechCertifications";
