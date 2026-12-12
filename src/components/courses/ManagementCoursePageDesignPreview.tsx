@@ -247,7 +247,6 @@ export function ManagementCoursePageDesignPreview() {
     >
       {/* 1. SPLIT HERO (#244a98 Primary Banner + #f0f0f0 Light Surface + Black Highlights) */}
       <BusHeroSection />
-      {/* <BusModulesBooksSection /> */}
       <BusCourseSection />
       <BusCourseHighlights />
       <BusCareerPath />
@@ -255,14 +254,6 @@ export function ManagementCoursePageDesignPreview() {
       <BusCertificationSection />
       <BusFaqSection />
       <BusContactSection />
-      {/* 2. WHAT IS THE COURSE (#f0f0f0 Surface + #244a98 Primary + Black Highlights) */}
-      {/* 3. OUR COURSE HIGHLIGHTS */}
-      {/* 4. WHERE WE WORK & WHAT WE WILL BE */}
-      {/* 5. MENTORS */}
-      {/* 6. CERTIFICATIONS YOU GET + 7. WHAT ELSE WE PROVIDE */}
-      {/* 8. OUR ENVIRONMENT, INFRASTRUCTURE & EVENTS */}
-      {/* 9. FAQ */}
-      {/* 10. ADMISSIONS & COUNSELLING CTA */}
     </div>
   );
 }

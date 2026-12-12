@@ -16,20 +16,13 @@ import {
   siteConfig,
 } from "@/data/siteData";
 import { HeroSection } from "@/components/home/HeroSection";
-import { AboutInfrastructureSection } from "@/components/home/AboutInfrastructureSection";
-import { AboutHoverClipSection } from "@/components/home/AboutHoverSection";
-import { HomeInfrastructureSection } from "@/components/home/HomeInfrastructureSection";
 import { HomeInfrastructureCarousel } from "@/components/home/HomeInfrastructureCarousel";
 import { ZeeleadMarqueeCardsSection } from "@/components/home/ZeeleadMarqueeCardsSection";
-import DemoWhite from "@/components/home/DemoWhite";
 import { OurProgramsSection } from "@/components/home/OurProgramsSection";
-import { BrandPillarsRibbon } from "@/components/home/BrandPillarsRibbon";
 import { WhyChooseUsSection } from "@/components/home/WhyChooseUsSection";
-import { MeetOurMentorsSection } from "@/components/home/MeetOurMentorsSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { AboutSection } from "@/components/home/AboutSection";
-import { InstitutionalHighlightSection } from "@/components/home/InstitutionalHighlightSection";
 import { MeetOurTeamSection } from "@/components/home/MeetOurTeamSection";
 
 const applySteps = [
@@ -56,27 +49,15 @@ const applySteps = [
 export default function HomePage() {
   return (
     <div className="flex flex-col bg-[#152B23]">
-      {/* 1. HERO SECTION (White) */}
       <HeroSection />
-
-      {/* 1B. ABOUT & INFRASTRUCTURE SHOWCASE (Pure Black Theme) */}
-
-        <AboutSection />
-        <ZeeleadMarqueeCardsSection />
-      {/* <AboutHoverClipSection /> */}
-      {/* <HomeInfrastructureSection /> */}
+      <AboutSection />
+      <ZeeleadMarqueeCardsSection />
       <OurProgramsSection />
       <div className="py-0 bg-[#F8F7E6] ">
         <HomeInfrastructureCarousel />
       </div>
-      <div className="">
-        <WhyChooseUsSection />
-      </div>
-      <div className="">
-        <MeetOurTeamSection />
-        {/* <MeetOurMentorsSection /> */}
-      </div>
-      {/* <InstitutionalHighlightSection /> */}
+      <WhyChooseUsSection />
+      <MeetOurTeamSection />
       <FaqSection />
       <ContactSection />
       
