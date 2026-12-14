@@ -1,4 +1,3 @@
-import Careers from '@/components/layout/Careers'
 import CareersSection from'@/components/careers/CareersSection'
 import React from 'react'
 

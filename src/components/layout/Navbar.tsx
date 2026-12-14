@@ -14,17 +14,14 @@ import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
 const schoolDropdownItems = [
   {
     label: "Tech School",
-    // meta: "Practical Lab & Hybrid",
     href: "/courses/mobile-and-laptop-service-technician",
   },
   {
     label: "Finance School",
-    // meta: "Manjeri Campus • Applied",
     href: "/courses/applied-finance-accounting",
   },
   {
     label: "Management Management",
-    // meta: "Operations & Career Track",
     href: "/courses/management-and-administration",
   },
 ];
@@ -396,15 +393,6 @@ export function Navbar() {
                                     }`}
                                   >
                                     {school.label}
-                                  </p>
-                                  <p
-                                    className={`text-[11px] mt-0.5 ${
-                                      isLightTheme
-                                        ? "text-[#152B23]/70"
-                                        : "text-[#EDD2A2]/80"
-                                    }`}
-                                  >
-                                    {school.meta}
                                   </p>
                                 </div>
                                 <ArrowUpRight
