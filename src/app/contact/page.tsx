@@ -27,6 +27,31 @@ const EMAIL_HREF = "mailto:admissions@zeelead.in";
 const CAMPUS_ADDRESS =
   "JSS Building, CH Bypass Junction, Manjeri, Malappuram, Kerala";
 
+// =========================================================================
+// DYNAMIC LOCATION CONFIGURATION (Top Section)
+// Update `googleMapsLink` or `googleMapsEmbedUrl` here and both the iframe
+// and Google Maps redirect links will use it automatically.
+// =========================================================================
+const CAMPUS_LOCATION = {
+  label: "Zeelead Campus — Manjeri",
+  query: "JSS Building, CH Bypass Junction, Manjeri, Malappuram, Kerala",
+  lat: 11.1202,
+  lng: 76.1200,
+  googleMapsLink:
+    "https://www.google.com/maps/search/?api=1&query=JSS+Building+CH+Bypass+Junction+Manjeri+Malappuram+Kerala",
+  // Optional: paste a direct Google Maps `https://www.google.com/maps/embed?pb=...` URL here
+  // when you have one; otherwise a dynamic map embed URL is generated from `query` & coordinates.
+  googleMapsEmbedUrl: "",
+};
+
+function getGoogleMapsEmbedUrl(loc = CAMPUS_LOCATION): string {
+  if (loc.googleMapsEmbedUrl.trim()) {
+    return loc.googleMapsEmbedUrl.trim();
+  }
+  const encodedQuery = encodeURIComponent(loc.query);
+  return `https://maps.google.com/maps?q=${encodedQuery}&ll=${loc.lat},${loc.lng}&z=15&output=embed`;
+}
+
 const SOCIAL_LINKS = [
   {
     name: "Instagram",
@@ -115,6 +140,8 @@ export default function ContactPage() {
   });
   const [submitted, setSubmitted] = useState(false);
 
+  const mapEmbedSrc = getGoogleMapsEmbedUrl(CAMPUS_LOCATION);
+
   const handleHeroQuickStart = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormData((prev) => ({ ...prev, email: quickEmail }));
@@ -130,7 +157,7 @@ export default function ContactPage() {
   return (
     <main className="min-h-screen bg-[#F8F7E6] text-[#152B23]">
       {/* =====================================================================
-          1. HERO SECTION (Styled After Reference Image)
+          1. HERO SECTION
       ===================================================================== */}
       <section
         id="contact-hero"
@@ -214,9 +241,6 @@ export default function ContactPage() {
 
       {/* =====================================================================
           2. CONTACT DETAILS SECTION
-          - Center image
-          - Left: Phone & Mail cards
-          - Right: Location Address card & Social Icons card
       ===================================================================== */}
       <section
         id="contact-details"
@@ -237,7 +261,6 @@ export default function ContactPage() {
             </p>
           </div>
 
-          {/* 3-Column Layout: Left (Phone + Mail) | Center (Image) | Right (Address + Socials) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* LEFT COLUMN: Phone Card + Mail Card */}
             <div className="lg:col-span-4 flex flex-col justify-between gap-5">
@@ -299,13 +322,19 @@ export default function ContactPage() {
 
             {/* RIGHT COLUMN: Location Address Card + Social Icons Card */}
             <div className="lg:col-span-4 flex flex-col justify-between gap-5">
-              <div className="flex-1 rounded-2xl bg-[#152B23] text-[#F8F7E6] border border-[#C8A065]/40 p-6 flex flex-col justify-between gap-4 shadow-md">
+              <a
+                href={CAMPUS_LOCATION.googleMapsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex-1 rounded-2xl bg-[#152B23] hover:bg-[#0D5C2F] text-[#F8F7E6] border border-[#C8A065]/40 p-6 flex flex-col justify-between gap-4 shadow-md transition-colors"
+              >
                 <div className="flex items-center justify-between">
                   <span className="w-10 h-10 rounded-xl bg-[#84CDA7]/15 border border-[#84CDA7]/35 text-[#84CDA7] flex items-center justify-center">
                     <MapPin className="w-4 h-4" />
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#EDD2A2]">
-                    Manjeri Campus
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#EDD2A2]">
+                    <span>Google Maps</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
                 <div>
@@ -316,7 +345,7 @@ export default function ContactPage() {
                     {CAMPUS_ADDRESS}
                   </p>
                 </div>
-              </div>
+              </a>
 
               <div className="rounded-2xl bg-[#F8F7E6] border border-[#C8A065]/45 p-6 flex flex-col justify-between gap-4 shadow-2xs">
                 <div>
@@ -350,17 +379,17 @@ export default function ContactPage() {
       </section>
 
       {/* =====================================================================
-          3. WORKING TIME, CONTACT FORM & MAP (Kept Same)
+          3. WORKING TIME, GOOGLE MAPS EMBED & CONTACT FORM (EQUAL HEIGHTS)
       ===================================================================== */}
       <section
         id="contact-form-section"
         data-navbar-theme="light"
         className="w-full py-14 sm:py-20 px-4 sm:px-8 lg:px-16 bg-[#F8F7E6]"
       >
-        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: Our Working Time + Location Map */}
-          <div className="lg:col-span-6 space-y-6">
-            <div className="rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/40 p-6 space-y-4 shadow-2xs">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:items-stretch">
+          {/* LEFT COLUMN: Our Working Time + Location Map (Matches Right Form Height) */}
+          <div className="lg:col-span-6 flex flex-col gap-6 lg:h-full">
+            <div className="rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/40 p-6 space-y-4 shadow-2xs shrink-0">
               <div className="space-y-1">
                 <h2 className="font-heading text-2xl font-extrabold text-[#152B23]">
                   Our Working Time
@@ -402,24 +431,66 @@ export default function ContactPage() {
               </ul>
             </div>
 
-            <div className="space-y-2">
-              <p className="font-heading text-xs font-bold uppercase tracking-wider text-[#A54C2E]">
-                Location:
-              </p>
-              <div className="w-full h-[250px] sm:h-[280px] rounded-2xl overflow-hidden border border-[#C8A065]/45 bg-[#FFFDF7] shadow-sm">
+            {/* LOCATION SECTION (Expands to Match Contact Form Bottom on lg+) */}
+            <div className="rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/45 p-4 sm:p-5 flex-1 flex flex-col gap-3 shadow-sm min-h-[240px]">
+              <div className="flex items-center justify-between gap-3 shrink-0">
+                <div className="flex items-center gap-2">
+                  <span className="w-7 h-7 rounded-lg bg-[#152B23] text-[#84CDA7] flex items-center justify-center shrink-0">
+                    <MapPin className="w-3.5 h-3.5" />
+                  </span>
+                  <p className="font-heading text-xs font-extrabold uppercase tracking-wider text-[#A54C2E]">
+                    Location:
+                  </p>
+                </div>
+
+                <a
+                  href={CAMPUS_LOCATION.googleMapsLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#152B23] hover:bg-[#A54C2E] text-[#F8F7E6] font-heading font-bold text-[11px] transition-colors"
+                >
+                  <span>Open in Google Maps</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#84CDA7]" />
+                </a>
+              </div>
+
+              <div className="group relative w-full flex-1 min-h-[190px] rounded-2xl overflow-hidden border border-[#C8A065]/45 bg-[#F8F7E6]">
                 <iframe
-                  title="Zeelead Campus Location Map — Manjeri"
-                  src="https://www.openstreetmap.org/export/embed.html?bbox=76.105%2C11.105%2C76.135%2C11.132&layer=mapnik&marker=11.1185%2C76.1199"
+                  title={CAMPUS_LOCATION.label}
+                  src={mapEmbedSrc}
                   className="w-full h-full border-0"
                   loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
                 />
+
+                {/* Bottom Redirect Strip Over Map */}
+                <a
+                  href={CAMPUS_LOCATION.googleMapsLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="absolute bottom-3 left-3 right-3 rounded-xl bg-[#152B23]/92 hover:bg-[#152B23] backdrop-blur-md border border-[#84CDA7]/25 px-4 py-2.5 flex items-center justify-between gap-3 text-[#F8F7E6] shadow-lg transition-colors"
+                >
+                  <div className="min-w-0">
+                    <p className="font-heading text-xs font-bold text-[#F8F7E6] truncate">
+                      {CAMPUS_LOCATION.label}
+                    </p>
+                    <p className="text-[11px] text-[#F8F7E6]/75 truncate">
+                      {CAMPUS_LOCATION.query}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1 text-[11px] font-heading font-bold text-[#84CDA7] shrink-0">
+                    <span>Directions</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </span>
+                </a>
               </div>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Get In Touch Form Card */}
-          <div className="lg:col-span-6 rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/45 p-6 sm:p-8 shadow-md space-y-5">
-            <div className="space-y-1">
+          <div className="lg:col-span-6 lg:h-full rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/45 p-6 sm:p-8 shadow-md flex flex-col justify-between gap-5">
+            <div className="space-y-1 shrink-0">
               <span className="inline-block px-3 py-0.5 rounded-full bg-[#EDD2A2]/50 border border-[#C8A065]/35 text-[10px] font-bold uppercase tracking-wider text-[#A54C2E]">
                 Contact Us
               </span>
@@ -429,7 +500,7 @@ export default function ContactPage() {
             </div>
 
             {submitted ? (
-              <div className="rounded-2xl bg-[#F8F7E6] border border-[#C8A065]/45 p-7 text-center space-y-3">
+              <div className="rounded-2xl bg-[#F8F7E6] border border-[#C8A065]/45 p-7 text-center space-y-3 my-auto">
                 <div className="w-12 h-12 rounded-full bg-[#84CDA7] text-[#152B23] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>

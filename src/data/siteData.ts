@@ -74,7 +74,7 @@ export const coursesData: Course[] = [
   {
     id: "course-1",
     slug: "mobile-and-laptop-service-technician",
-    title: "Mobile and Laptop Service Technician",
+    title: "Tech School",
     shortTitle: "Mobile & Laptop Tech",
     category: "Hardware & Technical",
     mode: "Offline",
@@ -116,8 +116,8 @@ export const coursesData: Course[] = [
   },
   {
     id: "course-2",
-    slug: "finance",
-    title: "Finance",
+    slug: "applied-finance-accounting",
+    title: "Finance School",
     shortTitle: "Finance",
     category: "Commerce & Accounting",
     mode: "Offline",
@@ -160,7 +160,7 @@ export const coursesData: Course[] = [
   {
     id: "course-3",
     slug: "management-and-administration",
-    title: "Management and Administration",
+    title: "Management School",
     shortTitle: "Management & Admin",
     category: "Business & Operations",
     mode: "Offline",

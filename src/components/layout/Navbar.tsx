@@ -13,18 +13,18 @@ import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
 
 const schoolDropdownItems = [
   {
-    label: "School of Tech & Engineering",
-    meta: "Practical Lab & Hybrid",
+    label: "Tech School",
+    // meta: "Practical Lab & Hybrid",
     href: "/courses/mobile-and-laptop-service-technician",
   },
   {
-    label: "School of Finance & Commerce",
-    meta: "Manjeri Campus • Applied",
+    label: "Finance School",
+    // meta: "Manjeri Campus • Applied",
     href: "/courses/applied-finance-accounting",
   },
   {
-    label: "School of Management & Analytics",
-    meta: "Operations & Career Track",
+    label: "Management Management",
+    // meta: "Operations & Career Track",
     href: "/courses/management-and-administration",
   },
 ];

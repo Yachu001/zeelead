@@ -38,14 +38,14 @@ export function Footer() {
                 </Link>
               </li>
             ))}
-            <li>
+            {/* <li>
               <Link
                 href="/courses"
                 className="text-vista hover:underline text-xs font-semibold inline-block mt-1"
               >
                 Explore All Courses →
               </Link>
-            </li>
+            </li> */}
           </ul>
         </div>
 
@@ -60,11 +60,11 @@ export function Footer() {
                 About Us
               </Link>
             </li>
-            <li>
+            {/* <li>
               <Link href="/team" className="text-cream/80 hover:text-straw transition-colors">
                 Our Team
               </Link>
-            </li>
+            </li> */}
             <li>
               <Link href="/gallery" className="text-cream/80 hover:text-straw transition-colors">
                 Campus Gallery
@@ -123,12 +123,12 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cream/60">
           <p>© {new Date().getFullYear()} Zeelead Institute of Advanced Learning. All rights reserved.</p>
           <div className="flex items-center gap-5">
-            <span className="hover:text-cream transition-colors">
-              Terms & Conditions
-            </span>
-            <span  className="hover:text-cream transition-colors">
+            <Link href="/terms" className="hover:text-cream transition-colors">
+              Terms &amp; Conditions
+            </Link>
+            <Link href="/privacy-policy" className="hover:text-cream transition-colors">
               Privacy Policy
-            </span>
+            </Link>
           </div>
         </div>
       </div>

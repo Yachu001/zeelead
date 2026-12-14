@@ -222,9 +222,8 @@ export function FinanceCoursePageDesignPreview() {
   return (
     <div
       data-navbar-theme="light"
-      className="min-h-screen bg-[#fbb531] text-black font-sans antialiased selection:bg-black selection:text-[#fbb531]"
+      className="min-h-screen  text-black font-sans antialiased selection:bg-black selection:text-[#fbb531]"
     >
-      {/* 1. MINIMAL CLASSY HERO ON FULL #fbb531 */}
       <FinHero />
       <FinOurCourse />
       <FinOurHighlights />
@@ -233,17 +232,7 @@ export function FinanceCoursePageDesignPreview() {
       <FinCertification />
       <FinSkillsSection />
       <FinFaqSection />
-      {/* <FinContactSection /> */}
       <FinContact />
-
-      {/* 2. WHAT IS THE COURSE & SYLLABUS */}
-      {/* 3. OUR COURSE HIGHLIGHTS */}
-      {/* 4. WHERE WE WORK & ROLES */}
-      {/* 5. MENTORS */}
-      {/* 6. CERTIFICATIONS YOU GET & 7. WHAT ELSE WE PROVIDE */}
-      {/* 8. ENVIRONMENT, INFRASTRUCTURE & EVENTS */}
-      {/* 9. FAQ */}
-      {/* 10. ADMISSIONS & COUNSELLING CTA */}
     </div>
   );
 }

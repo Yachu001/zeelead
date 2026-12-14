@@ -30,7 +30,7 @@ const DEFAULT_SLIDES: InfraSlideItem[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=1920&q=85",
     href: "/infrastructure",
-    ctaLabel: "Read More",
+    ctaLabel: "View More",
   },
   {
     id: "finance-studio",
@@ -42,7 +42,7 @@ const DEFAULT_SLIDES: InfraSlideItem[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1920&q=85",
     href: "/infrastructure",
-    ctaLabel: "Read More",
+    ctaLabel: "View More",
   },
   {
     id: "management-hub",
@@ -54,7 +54,7 @@ const DEFAULT_SLIDES: InfraSlideItem[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1920&q=85",
     href: "/infrastructure",
-    ctaLabel: "Read More",
+    ctaLabel: "View More",
   },
   {
     id: "campus-hall",
@@ -66,7 +66,7 @@ const DEFAULT_SLIDES: InfraSlideItem[] = [
     imageUrl:
       "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1920&q=85",
     href: "/infrastructure",
-    ctaLabel: "Read More",
+    ctaLabel: "View More",
   },
 ];
 
@@ -265,10 +265,10 @@ export function HomeInfrastructureCarousel({
                 </motion.div>
               </AnimatePresence>
 
-              {/* READ MORE BUTTON WITH TIMER-BASED BACKGROUND FILL */}
+              {/* VIEW MORE BUTTON WITH TIMER-BASED BACKGROUND FILL */}
               <div className="pt-1">
                 <Link
-                  href={activeItem.href}
+                  href="/gallery"
                   className="relative overflow-hidden inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#84CDA7] text-[#152B23] font-heading font-bold text-xs shadow-lg transition-transform duration-300 ease-out active:scale-[0.98]"
                 >
                   <span
@@ -284,7 +284,7 @@ export function HomeInfrastructureCarousel({
                       progress > 0.55 ? "text-[#F8F7E6]" : "text-[#152B23]"
                     }`}
                   >
-                    <span>{activeItem.ctaLabel || "Read More"}</span>
+                    <span>{activeItem.ctaLabel || "View More"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </Link>

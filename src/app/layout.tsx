@@ -4,6 +4,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
+import FloatingCourseCalendar from "@/components/layout/FloatingCourseCalendar";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -36,6 +37,7 @@ export default function RootLayout({
         <Navbar />
         <main className="flex-1 -mt-16">{children}</main>
         <FloatingWhatsApp />
+        <FloatingCourseCalendar />
         <Footer />
       </body>
     </html>
