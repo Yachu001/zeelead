@@ -5,6 +5,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import FloatingCourseCalendar from "@/components/layout/FloatingCourseCalendar";
+import { ScrollToTop } from "@/components/layout/ScrollToTop";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -34,6 +35,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${dmSans.variable}`}>
       <body className="font-sans bg-cream text-forest antialiased flex flex-col min-h-screen">
+        <ScrollToTop />
         <Navbar />
         <main className="flex-1 -mt-16">{children}</main>
         <FloatingWhatsApp />

@@ -142,17 +142,14 @@ export function Navbar() {
     ? "/images/logo-dark.png"
     : "/images/logo.png";
 
-  // Primary Brand Surfaces: Rum Swizzle (#F8F7E6) & Timber Green (#152B23)
   const shellSurfaceClass = isLightTheme
     ? "bg-[#F8F7E6]/95 text-[#152B23] shadow-[0_10px_30px_rgba(21,43,35,0.18)]"
     : "bg-[#152B23]/95 text-[#F8F7E6] shadow-[0_10px_30px_rgba(21,43,35,0.34)]";
 
-  // Unselected Link Text & Hover using Vista Blue (#84CDA7) / Twine (#C8A065)
   const linkInactiveClass = isLightTheme
     ? "text-[#152B23] hover:text-[#A54C2E]"
     : "text-[#F8F7E6] hover:text-[#84CDA7]";
 
-  // Active Pill Indicator using Vista Blue (#84CDA7) with Timber Green (#152B23) text
   const activeIndicatorClass =
     "bg-[#84CDA7] shadow-[0_0_12px_rgba(132,205,167,0.45)]";
 
@@ -190,7 +187,6 @@ export function Navbar() {
     </Link>
   );
 
-  // Enquire Now Pill using Vista Blue (#84CDA7) -> Straw (#EDD2A2) hover & Timber Green (#152B23) text
   const renderEnquireNow = () => (
     <div className="lg:zeelead-nav-border h-full rounded-full inline-flex items-center shrink-0 transition-all duration-500">
       <Link
@@ -290,7 +286,7 @@ export function Navbar() {
             >
               <nav
                 aria-label="Primary Navigation"
-                className={`h-full flex items-center gap-2 ${shellSurfaceClass} backdrop-blur-xl rounded-full px-2.5 py-1 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
+                className={`h-full flex items-center gap-1.5 ${shellSurfaceClass} backdrop-blur-xl rounded-full px-2.5 py-1 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]`}
               >
                 {!isScrolled && (
                   <motion.div
@@ -307,10 +303,10 @@ export function Navbar() {
                   </motion.div>
                 )}
 
-                <div className="relative flex items-center gap-2">
+                <div className="relative flex items-center gap-1.5">
                   <Link
                     href="/"
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
+                    className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
                       pathname === "/" ? "text-[#152B23]" : linkInactiveClass
                     }`}
                   >
@@ -334,7 +330,7 @@ export function Navbar() {
                       type="button"
                       onClick={() => setSchoolsOpen((prev) => !prev)}
                       aria-expanded={schoolsOpen}
-                      className={`relative inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap cursor-pointer ${
+                      className={`relative inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap cursor-pointer ${
                         isSchoolsActive || schoolsOpen
                           ? "text-[#152B23]"
                           : linkInactiveClass
@@ -412,7 +408,7 @@ export function Navbar() {
 
                   <Link
                     href="/about"
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
+                    className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
                       pathname === "/about"
                         ? "text-[#152B23]"
                         : linkInactiveClass
@@ -429,8 +425,26 @@ export function Navbar() {
                   </Link>
 
                   <Link
+                    href="/gallery"
+                    className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
+                      pathname.startsWith("/gallery")
+                        ? "text-[#152B23]"
+                        : linkInactiveClass
+                    }`}
+                  >
+                    {pathname.startsWith("/gallery") && (
+                      <motion.span
+                        layoutId="nav-rail-indicator"
+                        transition={railTrainSpring}
+                        className={`absolute inset-0 rounded-full ${activeIndicatorClass} -z-10`}
+                      />
+                    )}
+                    <span className="relative z-10">Gallery</span>
+                  </Link>
+
+                  <Link
                     href="/blogs"
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
+                    className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
                       pathname.startsWith("/blogs")
                         ? "text-[#152B23]"
                         : linkInactiveClass
@@ -447,8 +461,26 @@ export function Navbar() {
                   </Link>
 
                   <Link
+                    href="/careers"
+                    className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
+                      pathname.startsWith("/careers")
+                        ? "text-[#152B23]"
+                        : linkInactiveClass
+                    }`}
+                  >
+                    {pathname.startsWith("/careers") && (
+                      <motion.span
+                        layoutId="nav-rail-indicator"
+                        transition={railTrainSpring}
+                        className={`absolute inset-0 rounded-full ${activeIndicatorClass} -z-10`}
+                      />
+                    )}
+                    <span className="relative z-10">Careers</span>
+                  </Link>
+
+                  <Link
                     href="/contact"
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
+                    className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
                       pathname === "/contact"
                         ? "text-[#152B23]"
                         : linkInactiveClass
@@ -600,6 +632,20 @@ export function Navbar() {
                   </Link>
 
                   <Link
+                    href="/gallery"
+                    onClick={() => setMobileOpen(false)}
+                    className={`block px-4 py-2 rounded-2xl text-xs font-heading font-bold transition-colors ${
+                      pathname.startsWith("/gallery")
+                        ? "bg-[#84CDA7] text-[#152B23]"
+                        : isLightTheme
+                        ? "text-[#152B23] hover:bg-[#EDD2A2]/35"
+                        : "text-[#F8F7E6] hover:bg-[#F8F7E6]/10 hover:text-[#84CDA7]"
+                    }`}
+                  >
+                    Gallery
+                  </Link>
+
+                  <Link
                     href="/blogs"
                     onClick={() => setMobileOpen(false)}
                     className={`block px-4 py-2 rounded-2xl text-xs font-heading font-bold transition-colors ${
@@ -611,6 +657,20 @@ export function Navbar() {
                     }`}
                   >
                     Blogs
+                  </Link>
+
+                  <Link
+                    href="/careers"
+                    onClick={() => setMobileOpen(false)}
+                    className={`block px-4 py-2 rounded-2xl text-xs font-heading font-bold transition-colors ${
+                      pathname.startsWith("/careers")
+                        ? "bg-[#84CDA7] text-[#152B23]"
+                        : isLightTheme
+                        ? "text-[#152B23] hover:bg-[#EDD2A2]/35"
+                        : "text-[#F8F7E6] hover:bg-[#F8F7E6]/10 hover:text-[#84CDA7]"
+                    }`}
+                  >
+                    Careers
                   </Link>
 
                   <Link

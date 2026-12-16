@@ -5,9 +5,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Check,
-  CheckCircle2,
   ClipboardCheck,
-  Lightbulb,
   PhoneCall,
   Rocket,
   Sparkles,
@@ -123,12 +121,12 @@ export function TechAdmission({
           </p>
         </div>
 
-        {/* Light-Themed Multi-Segment Step Pill Bar (Inspired by Reference Bar) */}
-        <div className="mx-auto w-full max-w-5xl rounded-full border-2 border-[#C8A065]/55 bg-[#F8F7E6] p-2 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
+        {/* Light-Themed Multi-Segment Step Pill Bar */}
+        <div className="mx-auto w-full max-w-5xl rounded-full border-2 border-[#C8A065]/55 bg-[#F8F7E6] p-1.5 sm:p-2 shadow-[0_20px_50px_rgba(0,0,0,0.45)]">
           <div
             role="tablist"
             aria-label="Admission steps"
-            className="grid grid-cols-2 sm:grid-cols-4 gap-1.5"
+            className="flex sm:grid sm:grid-cols-4 items-center justify-between gap-1 sm:gap-1.5"
           >
             {steps.map((step, idx) => {
               const isSelected = idx === selectedIndex;
@@ -141,14 +139,14 @@ export function TechAdmission({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedIndex(idx)}
-                  className={`group flex items-center gap-2.5 rounded-full px-3.5 py-2.5 text-left transition-all cursor-pointer ${
+                  className={`group flex items-center rounded-full transition-all duration-300 cursor-pointer ${
                     isSelected
-                      ? "bg-[#152B23] text-[#F8F7E6] shadow-md"
-                      : "bg-[#FFFDF7] text-[#152B23] hover:bg-[#EDD2A2]/45 border border-[#C8A065]/30"
+                      ? "flex-1 sm:flex-none justify-center sm:justify-start gap-2 px-3 sm:px-3.5 py-2 sm:py-2.5 bg-[#152B23] text-[#F8F7E6] shadow-md text-left"
+                      : "shrink-0 sm:shrink justify-center sm:justify-start sm:gap-2.5 px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-[#FFFDF7] text-[#152B23] hover:bg-[#EDD2A2]/45 border border-[#C8A065]/30 text-center sm:text-left"
                   }`}
                 >
                   <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-extrabold transition-colors ${
+                    className={`flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-full font-mono text-xs font-extrabold transition-colors ${
                       isSelected
                         ? "bg-[#84CDA7] text-[#071A10]"
                         : isCompleted
@@ -156,23 +154,24 @@ export function TechAdmission({
                         : "bg-[#152B23] text-[#F8F7E6]"
                     }`}
                   >
-                    {isCompleted ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    {isCompleted && !isSelected ? (
+                      <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
                     ) : (
                       step.num
                     )}
                   </span>
 
-                  <div className="min-w-0">
+                  {/* Mobile: Show title ONLY for active step; Desktop (sm+): Always show title & subtitle */}
+                  <div className={`min-w-0 ${isSelected ? "block" : "hidden sm:block"}`}>
                     <p
-                      className={`font-heading text-xs sm:text-sm font-extrabold truncate ${
+                      className={`font-heading text-xs sm:text-sm font-extrabold whitespace-nowrap sm:truncate ${
                         isSelected ? "text-[#F8F7E6]" : "text-[#152B23]"
                       }`}
                     >
                       {step.pillTitle}
                     </p>
                     <p
-                      className={`text-[10px] truncate ${
+                      className={`hidden sm:block text-[10px] truncate ${
                         isSelected ? "text-[#84CDA7]" : "text-[#152B23]/65"
                       }`}
                     >
@@ -185,7 +184,7 @@ export function TechAdmission({
           </div>
         </div>
 
-        {/* Light-Themed Active Step Card + Tip Strip */}
+        {/* Light-Themed Active Step Card */}
         <div className="mx-auto max-w-4xl space-y-4">
           <div
             className={`rounded-3xl border border-[#C8A065]/50 bg-gradient-to-br ${activeStep.accentClass} text-[#152B23] p-6 sm:p-8 shadow-[0_22px_55px_rgba(0,0,0,0.4)]`}
@@ -236,7 +235,6 @@ export function TechAdmission({
               </div>
             </div>
           </div>
-
         </div>
       </div>
     </section>

@@ -130,7 +130,7 @@ export function AboutBookJourney() {
   return (
     <div
       ref={journeyRef}
-      className="relative w-full bg-[#152B23] text-[#F8F7E6]"
+      className="relative w-full overflow-x-clip bg-[#152B23] text-[#F8F7E6]"
     >
       {/* =====================================================================
           DESKTOP 3D TRAVELING BOOK (lg and above only; hidden below lg)
@@ -345,7 +345,7 @@ export function AboutBookJourney() {
               </Link>
 
               <Link
-                href="/courses"
+                href="/#courses"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#071A10] hover:bg-[#A54C2E] border border-[#C8A065]/45 text-[#F8F7E6] font-heading font-semibold text-xs sm:text-sm transition-colors"
               >
                 <span>View Courses</span>

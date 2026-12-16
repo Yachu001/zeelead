@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useRef } from "react";
-import type { PointerEvent, ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent, PointerEvent, ReactNode } from "react";
+import { CheckCircle2, Download, FileText, X } from "lucide-react";
 
 export interface TechHeroSectionProps {
   eyebrow?: string;
@@ -13,6 +14,11 @@ export interface TechHeroSectionProps {
   syllabusLabel?: string;
   syllabusHref?: string;
   onSyllabus?: () => void;
+  courseTitle?: string;
+  formId?: string;
+  formName?: string;
+  brochureUrl?: string;
+  brochureFileName?: string;
   className?: string;
 }
 
@@ -207,6 +213,20 @@ const CSS = `
 }
 `;
 
+function startBrochureDownload(url: string, fileName?: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  if (fileName) {
+    link.download = fileName;
+  } else {
+    link.setAttribute("download", "");
+  }
+  link.rel = "noopener noreferrer";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
 export default function TechHeroSection({
   eyebrow = "Zeelead Institute of Advanced Learning • Full Offline",
   title = (
@@ -216,25 +236,84 @@ export default function TechHeroSection({
   ),
   description = "Hands-on offline training in diagnostics, chip-level repair, schematic reading, and device servicing at our campus lab.",
   enquireLabel = "Enquire Now",
-  enquireHref = "#contact",
+  enquireHref = "#tech-contact-section",
   onEnquire,
   syllabusLabel = "Syllabus",
   syllabusHref = "#syllabus",
   onSyllabus,
+  courseTitle = "Mobile & Laptop Service Technician",
+  formId = "brochure-tech",
+  formName = "Brochure Download — Tech Course",
+  brochureUrl = "/tech-brochure.pdf",
+  brochureFileName = "tech-brochure.pdf",
   className = "",
 }: TechHeroSectionProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [leadData, setLeadData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+  });
+
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const blockBackgroundEvent = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-brochure-popup="true"]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    window.addEventListener("wheel", blockBackgroundEvent, {
+      capture: true,
+      passive: false,
+    });
+    window.addEventListener("touchmove", blockBackgroundEvent, {
+      capture: true,
+      passive: false,
+    });
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+      window.removeEventListener("wheel", blockBackgroundEvent, {
+        capture: true,
+      } as EventListenerOptions);
+      window.removeEventListener("touchmove", blockBackgroundEvent, {
+        capture: true,
+      } as EventListenerOptions);
+    };
+  }, [modalOpen]);
 
   // Phone follows the pointer a little.
-  const onMove = useCallback((e: PointerEvent<HTMLElement>) => {
-    const el = rootRef.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const r = el.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width - 0.5;
-    const ny = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--tilt-y", `${(nx * 12).toFixed(2)}deg`);
-    el.style.setProperty("--tilt-x", `${(-ny * 8).toFixed(2)}deg`);
-  }, []);
+  const onMove = useCallback(
+    (e: PointerEvent<HTMLElement>) => {
+      if (modalOpen) return;
+      const el = rootRef.current;
+      if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const r = el.getBoundingClientRect();
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      el.style.setProperty("--tilt-y", `${(nx * 12).toFixed(2)}deg`);
+      el.style.setProperty("--tilt-x", `${(-ny * 8).toFixed(2)}deg`);
+    },
+    [modalOpen]
+  );
 
   const onLeave = useCallback(() => {
     const el = rootRef.current;
@@ -242,6 +321,60 @@ export default function TechHeroSection({
     el.style.setProperty("--tilt-x", "0deg");
     el.style.setProperty("--tilt-y", "0deg");
   }, []);
+
+  const handleSyllabusClick = () => {
+    onSyllabus?.();
+    setErrorMsg(null);
+    setDownloaded(false);
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setDownloaded(false);
+    setErrorMsg(null);
+    setLeadData({ name: "", phone: "", email: "" });
+  };
+
+  const handleModalSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formId,
+          formName,
+          name: leadData.name,
+          phone: leadData.phone,
+          whatsapp: leadData.phone,
+          email: leadData.email,
+          subject: `Syllabus Brochure Download (${courseTitle})`,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(
+          data?.error || "Could not submit details. Please try again."
+        );
+      }
+
+      setDownloaded(true);
+      startBrochureDownload(brochureUrl, brochureFileName);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Could not submit details. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <section
@@ -269,12 +402,17 @@ export default function TechHeroSection({
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </a>
-            <a className="thx-btn thx-btn-ghost" href={syllabusHref} onClick={onSyllabus}>
+            <button
+              type="button"
+              data-syllabus-href={syllabusHref}
+              className="thx-btn thx-btn-ghost"
+              onClick={handleSyllabusClick}
+            >
               {syllabusLabel}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 4v12M7 11l5 5 5-5M5 20h14" />
               </svg>
-            </a>
+            </button>
           </div>
         </div>
       </div>
@@ -311,6 +449,161 @@ export default function TechHeroSection({
       {/* Light drawn on top of everything */}
       <div className="thx-beam" aria-hidden="true" />
       <div className="thx-flare" aria-hidden="true" />
+
+      {/* Brochure Lead Form Popup */}
+      {modalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tech-brochure-modal-title"
+          data-brochure-popup="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071A10]/80 backdrop-blur-sm p-4"
+          onClick={handleCloseModal}
+        >
+          <div
+            className="relative w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 sm:p-8 text-[#152B23] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              aria-label="Close syllabus download popup"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7E6] hover:bg-[#152B23] text-[#152B23] hover:text-[#F8F7E6] border border-[#C8A065]/40 transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {downloaded ? (
+              <div className="space-y-4 py-4 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+                <h2
+                  id="tech-brochure-modal-title"
+                  className="font-heading text-xl font-extrabold text-[#152B23]"
+                >
+                  Brochure Download Started
+                </h2>
+                <p className="text-xs sm:text-sm text-[#152B23]/80 leading-relaxed">
+                  Thank you, <span className="font-bold">{leadData.name}</span>.
+                  Your brochure for{" "}
+                  <span className="font-semibold text-[#0D5C2F]">{courseTitle}</span>{" "}
+                  is downloading now.
+                </p>
+                <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                  <a
+                    href={brochureUrl}
+                    download={brochureFileName}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
+                    <span>Download Again</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="inline-flex items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] hover:bg-[#EDD2A2]/35 transition-colors cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleModalSubmit} className="space-y-4">
+                <div className="space-y-1.5 pr-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
+                    <FileText className="h-3 w-3 text-[#EDD2A2]" />
+                    <span>Syllabus Brochure</span>
+                  </span>
+                  <h2
+                    id="tech-brochure-modal-title"
+                    className="font-heading text-xl sm:text-2xl font-extrabold text-[#152B23]"
+                  >
+                    Get the Brochure
+                  </h2>
+                  <p className="text-xs font-semibold text-[#A54C2E]">
+                    {courseTitle}
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="tech-brochure-name"
+                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
+                  >
+                    Name *
+                  </label>
+                  <input
+                    id="tech-brochure-name"
+                    type="text"
+                    required
+                    placeholder="Enter your name"
+                    value={leadData.name}
+                    onChange={(e) =>
+                      setLeadData({ ...leadData, name: e.target.value })
+                    }
+                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="tech-brochure-phone"
+                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
+                  >
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    id="tech-brochure-phone"
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={leadData.phone}
+                    onChange={(e) =>
+                      setLeadData({ ...leadData, phone: e.target.value })
+                    }
+                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="tech-brochure-email"
+                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
+                  >
+                    Email (Optional)
+                  </label>
+                  <input
+                    id="tech-brochure-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={leadData.email}
+                    onChange={(e) =>
+                      setLeadData({ ...leadData, email: e.target.value })
+                    }
+                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
+                  />
+                </div>
+
+                {errorMsg && (
+                  <p className="text-xs font-semibold text-[#A54C2E]">{errorMsg}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] disabled:opacity-60 text-[#F8F7E6] font-heading font-extrabold text-xs sm:text-sm py-3 px-6 transition-colors shadow-md cursor-pointer"
+                >
+                  <Download className="h-4 w-4 text-[#84CDA7]" />
+                  <span>
+                    {submitting ? "Submitting..." : "Submit & Download Brochure"}
+                  </span>
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

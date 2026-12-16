@@ -85,10 +85,42 @@ export function ContactSection({
     subject: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formId: "home-contact",
+          formName: "Home Page Contact",
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          whatsapp: formData.phone,
+          subject: formData.subject,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.error || "Could not submit enquiry. Please try again.");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not submit enquiry. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const whatsappHref = `https://wa.me/${whatsapp}?text=${encodeURIComponent(
@@ -219,6 +251,7 @@ export function ContactSection({
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
+                    setErrorMsg(null);
                     setFormData({ name: "", email: "", phone: "", subject: "" });
                   }}
                   className="inline-flex items-center justify-center px-5 py-2 rounded-full bg-[#152B23] text-[#F8F7E6] text-xs font-heading font-bold hover:bg-[#A54C2E] transition-colors cursor-pointer"
@@ -318,13 +351,20 @@ export function ContactSection({
                   </div>
                 </div>
 
+                {errorMsg && (
+                  <p className="text-xs font-semibold text-[#A54C2E]">
+                    {errorMsg}
+                  </p>
+                )}
+
                 {/* Submit Button */}
                 <div className="pt-1">
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#A54C2E] text-[#F8F7E6] font-heading font-bold text-sm py-3 px-6 transition-colors shadow-md cursor-pointer group"
+                    disabled={submitting}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#A54C2E] disabled:opacity-60 text-[#F8F7E6] font-heading font-bold text-sm py-3 px-6 transition-colors shadow-md cursor-pointer group"
                   >
-                    <span>Submit</span>
+                    <span>{submitting ? "Submitting..." : "Submit"}</span>
                     <Send className="w-4 h-4 text-[#84CDA7] group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 </div>

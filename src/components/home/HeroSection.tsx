@@ -97,7 +97,7 @@ export function HeroSection() {
   const ActiveIcon = currentCourse.icon;
 
   return (
-    <section className="relative min-h-[100dvh] lg:h-screen lg:max-h-[100dvh] bg-[#F8F7E6] text-[#152B23] overflow-hidden pt-28 pb-6 sm:pb-0 rounded-b-[32px] sm:rounded-b-[48px] shadow-sm flex flex-col justify-between">
+    <section className="relative min-h-[100dvh] lg:h-screen lg:max-h-[100dvh] bg-[#F8F7E6] text-[#152B23] overflow-hidden pt-28 pb-0 rounded-b-[32px] sm:rounded-b-[48px] shadow-sm flex flex-col justify-between">
       {/* Shimmer / Glare Keyframes for Animated Brand Text */}
       <style jsx>{`
         @keyframes zeeleadGlare {
@@ -125,7 +125,7 @@ export function HeroSection() {
         }
       `}</style>
 
-      {/* 1. TOP CENTER HEADLINE (Line 1 from Left, Line 2 from Right — Slower One-Time Load) */}
+      {/* 1. TOP CENTER HEADLINE */}
       <div className="relative z-30 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full shrink-0">
         <div className="relative max-w-4xl mx-auto text-center">
           <BrandStarburst className="hidden sm:block w-12 h-12 lg:w-14 lg:h-14 absolute -left-8 lg:-left-14 -top-2 select-none pointer-events-none" />
@@ -165,14 +165,14 @@ export function HeroSection() {
       </div>
 
       {/* MAIN BODY */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full lg:flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-4 items-center lg:items-end lg:min-h-0 pt-3 sm:pt-4 lg:pt-0">
-        {/* 2. CHARACTER IMAGE (Comes from Top to Position, Slower) + CIRCLE SHADE */}
-        <div className="order-1 lg:order-2 lg:col-span-4 relative w-full flex items-end justify-center lg:h-full lg:self-end">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full lg:flex-1 flex flex-col lg:grid lg:grid-cols-12 gap-3 lg:gap-4 items-center lg:items-end lg:min-h-0 pt-2 sm:pt-3 lg:pt-0">
+        {/* 2. ENLARGED CHARACTER IMAGE + CIRCLE SHADE (Flush Bottom, No Gap to Buttons) */}
+        <div className="order-1 lg:order-2 lg:col-span-4 relative w-full flex items-end justify-center lg:h-full lg:self-end pb-0">
           <div
             ref={frameRef}
-            className="relative flex items-end justify-center w-full sm:w-auto h-[21.5rem] sm:h-[26rem] md:h-[30rem] lg:h-[85vh] lg:max-h-[85vh]"
+            className="relative flex items-end justify-center w-full sm:w-auto h-[22.5rem] sm:h-[27.5rem] md:h-[31.5rem] lg:h-[88vh] lg:max-h-[88vh]"
           >
-            {/* Circle Shade clipped after the character image bottom on lg and below */}
+            {/* Circle Shade clipped at the bottom of the character image */}
             <div
               aria-hidden="true"
               style={{
@@ -187,7 +187,7 @@ export function HeroSection() {
               className="hidden sm:block xl:[clip-path:none!important] absolute left-1/2 -translate-x-1/2 h-[115%] lg:h-[108%] aspect-square max-w-none rounded-full z-[5] pointer-events-none"
             />
 
-            {/* Character Image coming from Top to Position */}
+            {/* Character Image */}
             <motion.img
               ref={imgRef}
               src="/images/person1.webp"
@@ -199,14 +199,14 @@ export function HeroSection() {
                 delay: 0.35,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="relative z-10 w-[96%] sm:w-auto h-[98%] sm:h-full max-w-none object-contain object-bottom block select-none pointer-events-none"
+              className="relative z-10 w-full sm:w-auto h-full max-w-none object-contain object-bottom block select-none pointer-events-none"
             />
           </div>
         </div>
 
-        {/* MOBILE BUTTON DOCK (Order 2 on < sm: directly below the image) */}
-        <div className="order-2 sm:hidden relative z-30 flex justify-center w-full pt-1">
-          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#F8F7E6]/85 backdrop-blur-md border border-[#152B23]/15 shadow-md">
+        {/* MOBILE BUTTON DOCK (Directly meeting bottom of image with zero gap) */}
+        <div className="order-2 sm:hidden relative z-30 flex justify-center w-full -mt-4 pb-1">
+          <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#F8F7E6]/90 backdrop-blur-md border border-[#152B23]/15 shadow-md">
             <Link
               href="/contact"
               className="inline-flex items-center gap-1.5 bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] font-heading font-bold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
@@ -228,9 +228,9 @@ export function HeroSection() {
         {/* INTRO + COURSE CARDS WRAPPER */}
         <div
           style={{ maxHeight: "clamp(18rem, 42dvh, 32rem)" }}
-          className="flex relative z-20 order-3 lg:contents w-full flex-col sm:grid sm:grid-cols-2 gap-4 sm:gap-5 items-stretch sm:items-center overflow-y-auto sm:overflow-visible"
+          className="flex relative z-20 order-3 lg:contents w-full flex-col sm:grid sm:grid-cols-2 gap-4 sm:gap-5 items-stretch sm:items-center overflow-y-auto sm:overflow-visible pb-4 sm:pb-0"
         >
-          {/* 3. ZEELEAD INTRO + DESCRIPTION + KNOW MORE / CONTACT BUTTONS (Visible from start) */}
+          {/* 3. ZEELEAD INTRO + DESCRIPTION + KNOW MORE / CONTACT BUTTONS */}
           <div className="hidden sm:flex relative z-20 lg:order-1 lg:col-span-4 w-full flex-col items-start md:items-center lg:items-start lg:self-center space-y-3 text-left md:text-center lg:text-left lg:pb-12 rounded-2xl md:p-4 lg:p-0 bg-[#F8F7E6]/80 lg:bg-transparent backdrop-blur-md lg:backdrop-blur-none">
             <div className="inline-flex items-center gap-1.5 text-[11px] md:text-xl font-bold text-[#152B23]">
               <Sparkles className="w-3.5 h-3.5 text-[#A54C2E]" />
@@ -329,8 +329,8 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* BOTTOM GLASS BUTTON DOCK ON SM+ */}
-      <div className="hidden sm:flex relative z-30 justify-center px-4 pb-6 sm:pb-8 pt-4 shrink-0">
+      {/* BOTTOM GLASS BUTTON DOCK ON SM+ (Flush with bottom of character image) */}
+      <div className="hidden sm:flex relative z-30 justify-center px-4 pb-4 sm:pb-6 pt-0 shrink-0">
         <div className="inline-flex items-center gap-1.5 p-1 rounded-full bg-[#F8F7E6]/65 backdrop-blur-md border border-[#C8A065]/40 shadow-md">
           <Link
             href="/contact"
@@ -341,7 +341,7 @@ export function HeroSection() {
           </Link>
 
           <Link
-            href="/courses"
+            href="/#courses"
             className="inline-flex items-center gap-1.5 bg-[#F8F7E6]/60 hover:bg-[#EDD2A2]/35 text-[#152B23] font-heading font-semibold text-xs px-4 py-2 rounded-full transition-colors whitespace-nowrap"
           >
             <span>Explore Courses</span>

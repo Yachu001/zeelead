@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PointerEvent, WheelEvent } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,12 +10,15 @@ import {
   CalendarCheck,
   CheckCircle2,
   Cpu,
+  Download,
+  FileText,
   Laptop,
   Smartphone,
   Sparkles,
   Store,
   Wifi,
   Wrench,
+  X,
 } from "lucide-react";
 
 export interface CoursePhoneModule {
@@ -117,7 +120,11 @@ interface TechOurCourseProps {
   ctaLabel?: string;
   ctaHref?: string;
   syllabusCtaLabel?: string;
-  syllabusCtaHref?: string;
+  courseTitle?: string;
+  formId?: string;
+  formName?: string;
+  brochureUrl?: string;
+  brochureFileName?: string;
   moduleDurationMs?: number;
   slides?: CoursePhoneModule[];
 }
@@ -137,6 +144,28 @@ function renderModuleIcon(icon: CoursePhoneModule["icon"]) {
   }
 }
 
+async function startBrochureDownload(
+  url: string,
+  fileName = "tech-brochure.pdf"
+) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(
+      `Brochure file (${url}) is not available on the site yet (status ${res.status}).`
+    );
+  }
+
+  const blob = await res.blob();
+  const blobUrl = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = blobUrl;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1500);
+}
+
 export function TechOurCourse({
   eyebrow = "OUR PROGRAMME",
   heading = "WHAT IS OUR COURSE?",
@@ -147,22 +176,34 @@ export function TechOurCourse({
   ],
   ctaLabel = "Book Free Counselling",
   ctaHref = "/contact",
-  syllabusCtaLabel = "View Syllabus",
-  syllabusCtaHref = "/contact",
+  syllabusCtaLabel = "Get Syllabus",
+  courseTitle = "Mobile & Laptop Service Technician",
+  formId = "brochure-tech",
+  formName = "Brochure Download — Tech Course",
+  brochureUrl = "/tech-brochure.pdf",
+  brochureFileName = "tech-brochure.pdf",
   moduleDurationMs = DEFAULT_MODULE_DURATION_MS,
   slides = DEFAULT_PHONE_MODULES,
 }: TechOurCourseProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [engaged, setEngaged] = useState(false);
+  const [hasSettledFromRight, setHasSettledFromRight] = useState(false);
   const [prefersReduced, setPrefersReduced] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState<1 | -1>(1);
   const [progress, setProgress] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  const dragStartY = useRef<number | null>(null);
-  const dragStartX = useRef<number | null>(null);
-  const wheelLockRef = useRef<number>(0);
+  // Syllabus popup modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [leadData, setLeadData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+  });
 
   const safeSlides = slides.slice(0, 5);
   const total = safeSlides.length;
@@ -177,6 +218,7 @@ export function TechOurCourse({
 
     if (reduced) {
       setEngaged(true);
+      setHasSettledFromRight(true);
       return;
     }
 
@@ -236,6 +278,48 @@ export function TechOurCourse({
     };
   }, []);
 
+  // Lock background scroll & interaction when popup modal is open
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const blockBackgroundEvent = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-syllabus-popup="true"]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    window.addEventListener("wheel", blockBackgroundEvent, {
+      capture: true,
+      passive: false,
+    });
+    window.addEventListener("touchmove", blockBackgroundEvent, {
+      capture: true,
+      passive: false,
+    });
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+      window.removeEventListener("wheel", blockBackgroundEvent, {
+        capture: true,
+      } as EventListenerOptions);
+      window.removeEventListener("touchmove", blockBackgroundEvent, {
+        capture: true,
+      } as EventListenerOptions);
+    };
+  }, [modalOpen]);
+
   const goToIndex = (nextIdx: number, dir?: 1 | -1) => {
     if (total <= 0) return;
     const normalized = ((nextIdx % total) + total) % total;
@@ -251,12 +335,9 @@ export function TechOurCourse({
     setActiveIndex(normalized);
   };
 
-  const goNext = () => goToIndex(activeIndex + 1, 1);
-  const goPrev = () => goToIndex(activeIndex - 1, -1);
-
   // Fill active module bar from 0% -> 100% over moduleDurationMs, then advance & reset
   useEffect(() => {
-    if (!engaged || isPaused || prefersReduced || total <= 1) return;
+    if (!engaged || modalOpen || isPaused || prefersReduced || total <= 1) return;
 
     let rafId = 0;
     const startTime = performance.now() - progress * moduleDurationMs;
@@ -281,43 +362,60 @@ export function TechOurCourse({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [engaged, isPaused, prefersReduced, total, activeIndex, moduleDurationMs]);
+  }, [engaged, modalOpen, isPaused, prefersReduced, total, activeIndex, moduleDurationMs]);
 
-  const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    dragStartY.current = e.clientY;
-    dragStartX.current = e.clientX;
+  const handleOpenSyllabusModal = () => {
+    setErrorMsg(null);
+    setDownloaded(false);
+    setModalOpen(true);
   };
 
-  const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
-    if (dragStartY.current === null || dragStartX.current === null) return;
-    const dy = e.clientY - dragStartY.current;
-    const dx = e.clientX - dragStartX.current;
-    dragStartY.current = null;
-    dragStartX.current = null;
+  const handleCloseSyllabusModal = () => {
+    setModalOpen(false);
+    setDownloaded(false);
+    setErrorMsg(null);
+    setLeadData({ name: "", phone: "", email: "" });
+  };
 
-    const threshold = 36;
-    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > threshold) {
-      if (dy < 0) goNext();
-      else goPrev();
-    } else if (Math.abs(dx) > threshold) {
-      if (dx < 0) goNext();
-      else goPrev();
+  const handleSyllabusSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formId,
+          formName,
+          name: leadData.name,
+          phone: leadData.phone,
+          whatsapp: leadData.phone,
+          email: leadData.email,
+          subject: `Syllabus Brochure Download (${courseTitle})`,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(
+          data?.error || "Could not submit details. Please try again."
+        );
+      }
+
+      await startBrochureDownload(brochureUrl, brochureFileName);
+      setDownloaded(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Could not submit details. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
     }
   };
-
-  const handleWheel = (e: WheelEvent<HTMLDivElement>) => {
-    const now = Date.now();
-    if (now - wheelLockRef.current < 420) return;
-    const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(delta) < 18) return;
-    wheelLockRef.current = now;
-    if (delta > 0) goNext();
-    else goPrev();
-  };
-
-  const transitionSpec = prefersReduced
-    ? { duration: 0 }
-    : { duration: 1.25, ease: SMOOTH_EASE };
 
   if (!currentSlide) return null;
 
@@ -339,30 +437,63 @@ export function TechOurCourse({
         className="pointer-events-none absolute -bottom-24 right-1/5 h-80 w-80 rounded-full bg-[#EDD2A2]/30 blur-3xl"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-7xl">
+      <div
+        className={`relative z-10 mx-auto w-full max-w-7xl ${
+          modalOpen ? "pointer-events-none select-none" : ""
+        }`}
+      >
         {/* Stage */}
-        <div className="relative min-h-[540px] flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-12">
-          {/* LEFT ON DESKTOP: SMARTPHONE CAROUSEL SLIDING IN FROM LEFT */}
+        <div className="relative min-h-[540px] flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-12">
+          {/* LEFT ON DESKTOP: SMARTPHONE CAROUSEL SLIDING SMOOTHLY FROM RIGHT OUTSIDE FRAME + FLOAT */}
           <motion.div
-            initial={false}
+            initial={
+              prefersReduced
+                ? { opacity: 1, x: 0, y: 0 }
+                : { opacity: 0, x: 240, y: 0 }
+            }
             animate={
               engaged
-                ? {
-                    opacity: 1,
-                    x: 0,
-                    scale: 1,
-                  }
+                ? hasSettledFromRight && !prefersReduced && !modalOpen
+                  ? {
+                      opacity: 1,
+                      x: 0,
+                      y: [0, -8, 0],
+                    }
+                  : {
+                      opacity: 1,
+                      x: 0,
+                      y: 0,
+                    }
                 : {
                     opacity: 0,
-                    x: -260,
-                    scale: 0.94,
+                    x: 240,
+                    y: 0,
                   }
             }
-            transition={transitionSpec}
+            onAnimationComplete={() => {
+              if (engaged && !hasSettledFromRight) {
+                setHasSettledFromRight(true);
+              }
+            }}
+            transition={
+              prefersReduced
+                ? { duration: 0 }
+                : !hasSettledFromRight
+                ? {
+                    x: { duration: 1.05, ease: SMOOTH_EASE },
+                    opacity: { duration: 0.75, ease: SMOOTH_EASE },
+                  }
+                : {
+                    y: {
+                      duration: 4.4,
+                      repeat: Infinity,
+                      repeatType: "mirror",
+                      ease: "easeInOut",
+                    },
+                  }
+            }
             style={{ willChange: "transform, opacity" }}
-            className={`lg:w-[44%] shrink-0 flex flex-col items-center ${
-              engaged ? "pointer-events-auto flex" : "pointer-events-none hidden"
-            }`}
+            className="lg:w-[44%] shrink-0 flex flex-col items-center"
           >
             <div className="relative mx-auto w-[290px] sm:w-[325px]">
               {/* Left Mute & Volume Buttons */}
@@ -393,10 +524,7 @@ export function TechOurCourse({
                   aria-label="5 course modules inside smartphone screen"
                   onMouseEnter={() => setIsPaused(true)}
                   onMouseLeave={() => setIsPaused(false)}
-                  onPointerDown={handlePointerDown}
-                  onPointerUp={handlePointerUp}
-                  onWheel={handleWheel}
-                  className="relative h-[505px] sm:h-[530px] w-full overflow-hidden rounded-[2.35rem] bg-[#FFFDF7] text-[#152B23] select-none touch-pan-x flex flex-col justify-between border border-[#152B23]/15"
+                  className="relative h-[505px] sm:h-[530px] w-full overflow-hidden rounded-[2.35rem] bg-[#FFFDF7] text-[#152B23] select-none flex flex-col justify-between border border-[#152B23]/15"
                 >
                   {/* Top Status Bar & Dynamic Island */}
                   <div className="relative z-20 flex items-center justify-between px-5 pt-3 pb-2 bg-[#FFFDF7]/95 border-b border-[#C8A065]/20">
@@ -522,19 +650,19 @@ export function TechOurCourse({
                           </ul>
                         </div>
 
-                        {/* Bottom Action: View Syllabus -> Contact Form */}
-                        <div className="pt-2.5 mt-2 border-t border-[#C8A065]/25 flex items-center justify-center gap-2">
-                          
-                          <Link
-                            href={syllabusCtaHref}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-3.5 py-1.5 text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#F8F7E6] transition-colors"
+                        {/* Bottom Action: Get Syllabus Only */}
+                        <div className="pt-2.5 mt-2 border-t border-[#C8A065]/25 flex items-center justify-center">
+                          <button
+                            type="button"
+                            onClick={handleOpenSyllabusModal}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-4 py-1.5 text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#F8F7E6] transition-colors cursor-pointer"
                           >
                             <BookOpen
                               className="h-3 w-3 text-[#84CDA7]"
                               aria-hidden="true"
                             />
                             <span>{syllabusCtaLabel}</span>
-                          </Link>
+                          </button>
                         </div>
                       </motion.div>
                     </AnimatePresence>
@@ -549,31 +677,9 @@ export function TechOurCourse({
             </div>
           </motion.div>
 
-          {/* RIGHT ON DESKTOP: CONTENT BLOCK MOVING SMOOTHLY FROM CENTER TO RIGHT */}
-          <motion.div
-            initial={false}
-            animate={
-              engaged
-                ? {
-                    x: 0,
-                  }
-                : {
-                    x: "-18%",
-                  }
-            }
-            transition={transitionSpec}
-            style={{ willChange: "transform" }}
-            className={`space-y-5 ${
-              engaged
-                ? "w-full lg:w-[56%] text-left"
-                : "w-full max-w-2xl mx-auto text-center"
-            }`}
-          >
-            <p
-              className={`inline-flex items-center gap-1.5 font-heading text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-[#C8A065] ${
-                engaged ? "" : "justify-center"
-              }`}
-            >
+          {/* RIGHT ON DESKTOP: CONTENT BLOCK FIXED ON RIGHT */}
+          <div className="w-full lg:w-[56%] text-left space-y-5">
+            <p className="inline-flex items-center gap-1.5 font-heading text-xs sm:text-sm font-extrabold uppercase tracking-[0.16em] text-[#C8A065]">
               <Sparkles
                 className="h-3.5 w-3.5 text-[#0D5C2F]"
                 aria-hidden="true"
@@ -588,21 +694,13 @@ export function TechOurCourse({
               {heading}
             </h2>
 
-            <div
-              className={`space-y-4 pt-1 text-sm sm:text-[15px] leading-relaxed text-[#152B23]/85 ${
-                engaged ? "max-w-2xl" : "max-w-xl mx-auto"
-              }`}
-            >
+            <div className="space-y-4 pt-1 text-sm sm:text-[15px] leading-relaxed text-[#152B23]/85 max-w-2xl">
               {paragraphs.map((text, idx) => (
                 <p key={idx}>{text}</p>
               ))}
             </div>
 
-            <div
-              className={`pt-2 flex flex-wrap items-center gap-3 ${
-                engaged ? "justify-start" : "justify-center"
-              }`}
-            >
+            <div className="pt-2 flex flex-wrap items-center justify-start gap-3">
               <Link
                 href={ctaHref}
                 className="inline-flex items-center gap-2.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-7 py-4 text-sm font-heading font-extrabold text-[#F8F7E6] shadow-[0_12px_28px_rgba(21,43,35,0.22)] transition-all hover:-translate-y-0.5"
@@ -618,9 +716,172 @@ export function TechOurCourse({
                 />
               </Link>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
+
+      {/* Syllabus Lead Form Popup & Download Modal */}
+      {modalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="course-syllabus-modal-title"
+          data-syllabus-popup="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071A10]/80 backdrop-blur-sm p-4"
+          onClick={handleCloseSyllabusModal}
+        >
+          <div
+            className="relative w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 sm:p-8 text-[#152B23] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={handleCloseSyllabusModal}
+              aria-label="Close syllabus download popup"
+              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7E6] hover:bg-[#152B23] text-[#152B23] hover:text-[#F8F7E6] border border-[#C8A065]/40 transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {downloaded ? (
+              <div className="space-y-4 py-4 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+                <h3
+                  id="course-syllabus-modal-title"
+                  className="font-heading text-xl font-extrabold text-[#152B23]"
+                >
+                  Syllabus Download Started
+                </h3>
+                <p className="text-xs sm:text-sm text-[#152B23]/80 leading-relaxed">
+                  Thank you, <span className="font-bold">{leadData.name}</span>.
+                  Your syllabus brochure for{" "}
+                  <span className="font-semibold text-[#0D5C2F]">
+                    {courseTitle}
+                  </span>{" "}
+                  is downloading now.
+                </p>
+                <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      startBrochureDownload(brochureUrl, brochureFileName)
+                    }
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors cursor-pointer"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
+                    <span>Download Again</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseSyllabusModal}
+                    className="inline-flex items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] hover:bg-[#EDD2A2]/35 transition-colors cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSyllabusSubmit} className="space-y-4">
+                <div className="space-y-1.5 pr-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
+                    <FileText className="h-3 w-3 text-[#EDD2A2]" />
+                    <span>Syllabus Brochure</span>
+                  </span>
+                  <h3
+                    id="course-syllabus-modal-title"
+                    className="font-heading text-xl sm:text-2xl font-extrabold text-[#152B23]"
+                  >
+                    Get Syllabus
+                  </h3>
+                  <p className="text-xs font-semibold text-[#A54C2E]">
+                    {courseTitle}
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="course-syllabus-name"
+                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
+                  >
+                    Name *
+                  </label>
+                  <input
+                    id="course-syllabus-name"
+                    type="text"
+                    required
+                    placeholder="Enter your name"
+                    value={leadData.name}
+                    onChange={(e) =>
+                      setLeadData({ ...leadData, name: e.target.value })
+                    }
+                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="course-syllabus-phone"
+                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
+                  >
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    id="course-syllabus-phone"
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={leadData.phone}
+                    onChange={(e) =>
+                      setLeadData({ ...leadData, phone: e.target.value })
+                    }
+                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="course-syllabus-email"
+                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
+                  >
+                    Email (Optional)
+                  </label>
+                  <input
+                    id="course-syllabus-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={leadData.email}
+                    onChange={(e) =>
+                      setLeadData({ ...leadData, email: e.target.value })
+                    }
+                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
+                  />
+                </div>
+
+                {errorMsg && (
+                  <p className="text-xs font-semibold text-[#A54C2E]">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] disabled:opacity-60 text-[#F8F7E6] font-heading font-extrabold text-xs sm:text-sm py-3 px-6 transition-colors shadow-md cursor-pointer"
+                >
+                  <Download className="h-4 w-4 text-[#84CDA7]" />
+                  <span>
+                    {submitting
+                      ? "Submitting..."
+                      : "Submit & Download Syllabus"}
+                  </span>
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

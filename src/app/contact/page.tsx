@@ -39,8 +39,6 @@ const CAMPUS_LOCATION = {
   lng: 76.1200,
   googleMapsLink:
     "https://www.google.com/maps/search/?api=1&query=JSS+Building+CH+Bypass+Junction+Manjeri+Malappuram+Kerala",
-  // Optional: paste a direct Google Maps `https://www.google.com/maps/embed?pb=...` URL here
-  // when you have one; otherwise a dynamic map embed URL is generated from `query` & coordinates.
   googleMapsEmbedUrl: "",
 };
 
@@ -139,6 +137,8 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const mapEmbedSrc = getGoogleMapsEmbedUrl(CAMPUS_LOCATION);
 
@@ -149,9 +149,40 @@ export default function ContactPage() {
     target?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formId: "contact-page",
+          formName: "Contact Us Page",
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          whatsapp: formData.phone,
+          subject: formData.subject,
+          message: formData.message,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.error || "Could not submit enquiry. Please try again.");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not submit enquiry. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -516,6 +547,7 @@ export default function ContactPage() {
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
+                    setErrorMsg(null);
                     setFormData({
                       email: "",
                       name: "",
@@ -633,11 +665,18 @@ export default function ContactPage() {
                   />
                 </div>
 
+                {errorMsg && (
+                  <p className="text-xs font-semibold text-[#A54C2E]">
+                    {errorMsg}
+                  </p>
+                )}
+
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#84CDA7] hover:bg-[#152B23] text-[#152B23] hover:text-[#F8F7E6] font-heading font-bold text-xs sm:text-sm px-6 py-3 transition-colors shadow-2xs cursor-pointer"
+                  disabled={submitting}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#84CDA7] hover:bg-[#152B23] disabled:opacity-60 text-[#152B23] hover:text-[#F8F7E6] font-heading font-bold text-xs sm:text-sm px-6 py-3 transition-colors shadow-2xs cursor-pointer"
                 >
-                  <span>Submit Button</span>
+                  <span>{submitting ? "Submitting..." : "Submit Button"}</span>
                   <Send className="w-4 h-4" />
                 </button>
               </form>

@@ -53,7 +53,7 @@ export default function FinContact({
             </div>
           </div>
 
-          <a className="fc-amount" href={enquireHref}>
+          <a className="fc-amount" href="/contact">
             <span className="fc-rs">₹</span>
             <span className="fc-lbl">Admission enquiry</span>
             <span className="fc-go">Enquire Now →</span>

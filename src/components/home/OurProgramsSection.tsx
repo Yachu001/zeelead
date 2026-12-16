@@ -195,7 +195,7 @@ export function OurProgramsSection({
             </Link>
 
             <Link
-              href={mentorHref}
+              href="/#meet-our-team"
               className="relative z-10 rounded-2xl bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] p-3.5 flex items-center justify-between gap-3 shadow-md transition-colors group"
             >
               <div className="min-w-0">
@@ -332,7 +332,7 @@ export function OurProgramsSection({
               className="relative z-10 flex-1 min-h-0 will-change-transform"
             >
               <Link
-                href={mentorHref}
+                href="/#meet-our-team"
                 className="h-full w-full rounded-3xl bg-[#84CDA7] hover:bg-[#EDD2A2] text-[#152B23] border border-[#C8A065]/35 p-4 flex flex-col justify-between transition-colors group"
               >
                 <p className="text-xs font-medium text-[#152B23]/85 leading-relaxed line-clamp-3">

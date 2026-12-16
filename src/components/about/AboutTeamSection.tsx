@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Plus, Sparkles, Briefcase } from "lucide-react";
 
 export interface AboutTeamMember {
@@ -201,8 +201,8 @@ export function AboutTeamSection({
           </div>
         </motion.div>
 
-        {/* 2 columns per row on small screens (grid-cols-2), expanding to 3/4 cols on md/lg/xl */}
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3.5 sm:gap-6">
+        {/* 2 columns per row on small screens (grid-cols-2), expanding to 4 cols on lg+ */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {members.map((member, index) => {
             const isMobileOpen = openMobileId === member.id;
 

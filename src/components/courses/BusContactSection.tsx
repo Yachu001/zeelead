@@ -36,10 +36,42 @@ export function BusContactSection({
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formId: "course-business",
+          formName: "Business Course Enquiry",
+          name,
+          phone,
+          whatsapp: phone,
+          subject: heading,
+          message,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data?.error || "Could not submit enquiry. Please try again.");
+      }
+
+      setSubmitted(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error ? err.message : "Could not submit enquiry. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
@@ -126,6 +158,7 @@ export function BusContactSection({
                 type="button"
                 onClick={() => {
                   setSubmitted(false);
+                  setErrorMsg(null);
                   setName("");
                   setPhone("");
                   setMessage("");
@@ -196,11 +229,18 @@ export function BusContactSection({
                 />
               </div>
 
+              {errorMsg && (
+                <p className="text-xs font-semibold text-[#A54C2E]">
+                  {errorMsg}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#152B23] px-7 py-3 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors hover:bg-[#0D5C2F] sm:w-auto sm:text-sm"
+                disabled={submitting}
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#152B23] px-7 py-3 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors hover:bg-[#0D5C2F] disabled:opacity-60 sm:w-auto sm:text-sm"
               >
-                <span>Send Enquiry</span>
+                <span>{submitting ? "Submitting..." : "Send Enquiry"}</span>
                 <Send className="h-4 w-4 text-[#84CDA7]" aria-hidden="true" />
               </button>
             </form>

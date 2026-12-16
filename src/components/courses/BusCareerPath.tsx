@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { RotateCcw } from "lucide-react";
 
@@ -123,12 +123,32 @@ function Character({ role, seated }: { role: CareerRole; seated: boolean }) {
   );
 }
 
-function Seat({ role, index, total, start }: { role: CareerRole; index: number; total: number; start: boolean }) {
+function Seat({
+  role,
+  index,
+  total,
+  start,
+  isTwoColRow,
+}: {
+  role: CareerRole;
+  index: number;
+  total: number;
+  start: boolean;
+  isTwoColRow: boolean;
+}) {
   const reduced = useReducedMotion();
   const [arrived, setArrived] = useState(false);
-  const fromLeft = index < total / 2;
-  // the chairs nearest the centre fill first
-  const order = fromLeft ? total / 2 - 1 - index : index - total / 2;
+
+  // In a 2-column row (e.g. 3 rows x 2 items on small screens), 1st item in each row comes from left, 2nd from right.
+  // Otherwise, left half comes from left and right half comes from right.
+  const fromLeft = isTwoColRow ? index % 2 === 0 : index < total / 2;
+  const rowIndex = Math.floor(index / 2);
+  const order = isTwoColRow
+    ? rowIndex
+    : fromLeft
+    ? total / 2 - 1 - index
+    : index - total / 2;
+
   const seated = arrived || !!reduced;
   const away = fromLeft ? "-70vw" : "70vw";
 
@@ -145,7 +165,10 @@ function Seat({ role, index, total, start }: { role: CareerRole; index: number; 
           transition={
             reduced
               ? { duration: 0 }
-              : { x: { duration: 2.4, delay: order * 0.7, ease: "linear" }, opacity: { delay: order * 0.7, duration: 0.2 } }
+              : {
+                  x: { duration: 2.4, delay: order * 0.7, ease: "linear" },
+                  opacity: { delay: order * 0.7, duration: 0.2 },
+                }
           }
           onAnimationComplete={() => start && setArrived(true)}
         >
@@ -173,6 +196,15 @@ export function BusCareerPath({
   const ref = useRef<HTMLUListElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.4 });
   const [run, setRun] = useState(0);
+  const [isTwoColRow, setIsTwoColRow] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639.98px)");
+    const update = () => setIsTwoColRow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   return (
     <section
@@ -192,7 +224,14 @@ export function BusCareerPath({
 
         <ul ref={ref} className="mt-14 grid grid-cols-2 items-start gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
           {roles.map((role, i) => (
-            <Seat key={`${run}-${role.title}`} role={role} index={i} total={roles.length} start={inView} />
+            <Seat
+              key={`${run}-${isTwoColRow ? "2col" : "multi"}-${role.title}`}
+              role={role}
+              index={i}
+              total={roles.length}
+              start={inView}
+              isTwoColRow={isTwoColRow}
+            />
           ))}
         </ul>
 

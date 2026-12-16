@@ -214,33 +214,12 @@ const CSS = `
   border-radius: 30px;
 }
 
-@media (hover: hover) {
-  .fm-card:hover {
-    transform: translateY(-6px);
-  }
-}
-
-.fm-card.is-flipped {
-  transform: translateY(-6px);
-}
-
 .fm-card-inner {
   position: relative;
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
   transition: transform 0.7s ease;
-}
-
-@media (hover: hover) {
-  .fm-card:hover .fm-card-inner {
-    transform: rotateY(180deg);
-  }
-}
-
-.fm-card:focus-within .fm-card-inner,
-.fm-card.is-flipped .fm-card-inner {
-  transform: rotateY(180deg);
 }
 
 .fm-face {
@@ -266,8 +245,17 @@ const CSS = `
   transition: box-shadow 0.35s ease, border-color 0.35s ease, opacity 0.45s ease;
 }
 
-@media (hover: hover) {
-  .fm-card:hover .fm-face {
+/* Small screen (< 768px): click toggles flip; only one item flipped at a time */
+@media (max-width: 767.98px) {
+  .fm-card.is-flipped {
+    transform: translateY(-6px);
+  }
+
+  .fm-card.is-flipped .fm-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .fm-card.is-flipped .fm-face {
     border-color: rgba(13, 92, 47, 0.75);
     box-shadow:
       0 30px 58px rgba(21, 43, 35, 0.32),
@@ -277,13 +265,28 @@ const CSS = `
   }
 }
 
-.fm-card.is-flipped .fm-face {
-  border-color: rgba(13, 92, 47, 0.75);
-  box-shadow:
-    0 30px 58px rgba(21, 43, 35, 0.32),
-    0 14px 26px rgba(13, 92, 47, 0.22),
-    0 0 0 2px rgba(132, 205, 167, 0.48),
-    inset 0 1px 0 rgba(248, 247, 230, 0.25);
+/* Big screen (>= 768px): flip only on hover; returns to normal on hover exit */
+@media (min-width: 768px) and (hover: hover) {
+  .fm-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .fm-card:hover .fm-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .fm-card:hover .fm-face {
+    border-color: rgba(13, 92, 47, 0.75);
+    box-shadow:
+      0 30px 58px rgba(21, 43, 35, 0.32),
+      0 14px 26px rgba(13, 92, 47, 0.22),
+      0 0 0 2px rgba(132, 205, 167, 0.48),
+      inset 0 1px 0 rgba(248, 247, 230, 0.25);
+  }
+
+  .fm-card:hover .fm-photo {
+    transform: scale(1.025);
+  }
 }
 
 .fm-face-front {
@@ -375,12 +378,6 @@ const CSS = `
   object-position: top center;
   filter: drop-shadow(0 -4px 14px rgba(0, 0, 0, 0.45));
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) {
-  .fm-card:hover .fm-photo {
-    transform: scale(1.025);
-  }
 }
 
 .fm-bottom-panel {
@@ -555,7 +552,6 @@ const CSS = `
 
   .fm-card-inner,
   .fm-card:hover .fm-card-inner,
-  .fm-card:focus-within .fm-card-inner,
   .fm-card.is-flipped .fm-card-inner {
     transform: none;
     transition: none;
@@ -578,7 +574,18 @@ const CSS = `
     pointer-events: none;
   }
 
-  @media (hover: hover) {
+  @media (max-width: 767.98px) {
+    .fm-card.is-flipped .fm-face-front {
+      opacity: 0;
+    }
+
+    .fm-card.is-flipped .fm-face-back {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  @media (min-width: 768px) and (hover: hover) {
     .fm-card:hover .fm-face-front {
       opacity: 0;
     }
@@ -587,17 +594,6 @@ const CSS = `
       opacity: 1;
       pointer-events: auto;
     }
-  }
-
-  .fm-card:focus-within .fm-face-front,
-  .fm-card.is-flipped .fm-face-front {
-    opacity: 0;
-  }
-
-  .fm-card:focus-within .fm-face-back,
-  .fm-card.is-flipped .fm-face-back {
-    opacity: 1;
-    pointer-events: auto;
   }
 
   .fm-photo,
@@ -618,12 +614,28 @@ export function FinMentors({
 }: FinMentorsProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
-  const [flippedIndices, setFlippedIndices] = useState<Record<number, boolean>>({});
+  const [activeMobileIndex, setActiveMobileIndex] = useState<number | null>(null);
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
 
   useEffect(() => {
     setLogoFailed(false);
   }, [logoSrc]);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767.98px)");
+    const updateScreen = () => {
+      const small = mediaQuery.matches;
+      setIsSmallScreen(small);
+      if (!small) {
+        setActiveMobileIndex(null);
+      }
+    };
+
+    updateScreen();
+    mediaQuery.addEventListener("change", updateScreen);
+    return () => mediaQuery.removeEventListener("change", updateScreen);
+  }, []);
 
   useEffect(() => {
     const el = sectionRef.current;
@@ -651,17 +663,16 @@ export function FinMentors({
     return () => observer.disconnect();
   }, []);
 
-  const toggleFlip = (index: number) => {
-    setFlippedIndices((prev) => ({
-      ...prev,
-      [index]: !prev[index],
-    }));
+  const handleCardClick = (index: number) => {
+    if (!isSmallScreen) return;
+    setActiveMobileIndex((prev) => (prev === index ? null : index));
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>, index: number) => {
+    if (!isSmallScreen) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      toggleFlip(index);
+      handleCardClick(index);
     }
   };
 
@@ -734,7 +745,7 @@ export function FinMentors({
 
         <div className="fm-cards">
           {mentors.slice(0, 4).map((mentor, index) => {
-            const isFlipped = Boolean(flippedIndices[index]);
+            const isFlipped = isSmallScreen && activeMobileIndex === index;
             const delayMs = index * 110;
 
             return (
@@ -744,11 +755,11 @@ export function FinMentors({
                 className={`fm-reveal ${visible ? "is-visible" : ""}`}
               >
                 <div
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isFlipped}
+                  role={isSmallScreen ? "button" : undefined}
+                  tabIndex={isSmallScreen ? 0 : undefined}
+                  aria-pressed={isSmallScreen ? isFlipped : undefined}
                   aria-label={`Mentor ${mentor.name}, ${mentor.role}. Press to see experience and expertise`}
-                  onClick={() => toggleFlip(index)}
+                  onClick={() => handleCardClick(index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   className={`fm-card ${isFlipped ? "is-flipped" : ""}`}
                 >

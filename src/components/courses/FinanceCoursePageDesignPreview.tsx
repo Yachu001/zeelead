@@ -25,7 +25,7 @@ import {
 import FinHero from "./FinHero";
 import FinOurCourse from "./FinOurCourse";
 import FinOurHighlights from "./FinOurHighlights";
-import FinCareerPath from "./FinCareePath";
+import FinCareerPath from "./FinCareerPath";
 import FinMentors from "./FinMentors";
 import FinCertification from "./FinCertification";
 import FinSkillsSection from "./FinSkillsSection";

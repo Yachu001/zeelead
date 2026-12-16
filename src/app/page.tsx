@@ -24,6 +24,10 @@ import { FaqSection } from "@/components/home/FaqSection";
 import { ContactSection } from "@/components/home/ContactSection";
 import { AboutSection } from "@/components/home/AboutSection";
 import { MeetOurTeamSection } from "@/components/home/MeetOurTeamSection";
+import { Hero1 } from "@/components/home/Hero1";
+import { Hero2 } from "@/components/home/Hero2";
+import { Hero3 } from "@/components/home/Hero3";
+import { Hero4 } from "@/components/home/Hero4";
 
 const applySteps = [
   {
@@ -50,6 +54,8 @@ export default function HomePage() {
   return (
     <div className="flex flex-col bg-[#152B23]">
       <HeroSection />
+      {/* <Hero1 /> */}
+      {/* <Hero2 /> */}
       <AboutSection />
       <ZeeleadMarqueeCardsSection />
       <OurProgramsSection />
@@ -60,17 +66,6 @@ export default function HomePage() {
       <MeetOurTeamSection />
       <FaqSection />
       <ContactSection />
-      
-
-      {/* 2. THREE OFFLINE COURSES SECTION (Light Rum Swizzle) */}
-
-      {/* 3. WHY CHOOSE US / BRAND CORE VALUES (Dark Timber Green) */}
-
-      {/* 4. HOW TO APPLY IN 3 STEPS + INFRASTRUCTURE STRIP (Light Rum Swizzle) */}
-      
-
-      {/* 5. TEAM PREVIEW (Dark Timber Green) */}
-      {/* 6. LATEST BLOG POSTS + CLOSING ENQUIRY BANNER (Light Rum Swizzle) */}
     </div>
   );
 }

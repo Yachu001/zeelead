@@ -6,16 +6,21 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FormEvent,
   type ReactNode,
 } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
+  CheckCircle2,
+  Download,
+  FileText,
   GraduationCap,
   RotateCcw,
   Target,
   TrendingUp,
   Users,
+  X,
 } from "lucide-react";
 
 export interface BusHeroCta {
@@ -31,6 +36,14 @@ export interface BusHeroSectionProps {
   subheading?: string;
   primaryCta?: BusHeroCta;
   secondaryCta?: BusHeroCta;
+  /** Brochure PDF path served from public/ */
+  brochureUrl?: string;
+  /** Downloaded file name */
+  brochureFileName?: string;
+  /** Course title sent with lead submission */
+  courseTitle?: string;
+  /** Form identifier sent to /api/leads */
+  formId?: string;
   /** Labels on the three papers that fly out of the suitcase */
   highlights?: string[];
   /** Which side the suitcase sits on; the text flies out to the other side */
@@ -47,6 +60,16 @@ const SHEET_SPOTS = [
 ];
 
 type CssVars = CSSProperties & Record<`--${string}`, string | number>;
+
+function triggerBrochureDownload(url: string, fileName: string) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  link.rel = "noopener noreferrer";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
 
 /** One side of a 3D box. `.bh-o` = outside, `.bh-i` = lining (seen from inside). */
 function Face({
@@ -76,7 +99,11 @@ export function BusHeroSection({
   highlight = "Management",
   subheading = "Hands-on training in business operations, office administration, team coordination, and MIS reporting—designed to prepare you for real organizational roles in Manjeri and beyond.",
   primaryCta = { label: "Enquire Now", href: "/contact" },
-  secondaryCta = { label: "View Syllabus", href: "#syllabus" },
+  secondaryCta = { label: "Get Syllabus", href: "#syllabus" },
+  brochureUrl = "/management-brochure.pdf",
+  brochureFileName = "management-brochure.pdf",
+  courseTitle = "Certificate Course in Business Management",
+  formId = "brochure-management",
   highlights = ["Strategy", "Operations", "Leadership"],
   suitcaseSide = "left",
 }: BusHeroSectionProps) {
@@ -93,6 +120,15 @@ export function BusHeroSection({
     "--ex": "-300px",
     "--ey": "0px",
   });
+
+  // Syllabus popup modal state
+  const [modalOpen, setModalOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Measures where the suitcase is and where the text sits, so the fly-in start
   // point and the "text pops out of the case" offsets are exact at any screen size.
@@ -145,12 +181,109 @@ export function BusHeroSection({
     };
   }, [measure]);
 
+  useEffect(() => {
+    if (!modalOpen) return;
+
+    const prevOverflow = document.body.style.overflow;
+    const prevPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    const blockBackgroundEvent = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('[data-bus-brochure-popup="true"]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    window.addEventListener("wheel", blockBackgroundEvent, {
+      capture: true,
+      passive: false,
+    });
+    window.addEventListener("touchmove", blockBackgroundEvent, {
+      capture: true,
+      passive: false,
+    });
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.body.style.paddingRight = prevPaddingRight;
+      window.removeEventListener("wheel", blockBackgroundEvent, {
+        capture: true,
+      } as EventListenerOptions);
+      window.removeEventListener("touchmove", blockBackgroundEvent, {
+        capture: true,
+      } as EventListenerOptions);
+    };
+  }, [modalOpen]);
+
   const replay = () => {
+    if (modalOpen) return;
     setReady(false);
     requestAnimationFrame(() => {
       measure();
       requestAnimationFrame(() => setReady(true));
     });
+  };
+
+  const handleOpenModal = () => {
+    setErrorMsg(null);
+    setDownloaded(false);
+    setModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setDownloaded(false);
+    setErrorMsg(null);
+    setName("");
+    setPhone("");
+    setEmail("");
+  };
+
+  const handleBrochureSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    try {
+      const res = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          formId,
+          formName: `Brochure Download — ${courseTitle}`,
+          name,
+          phone,
+          whatsapp: phone,
+          email,
+          subject: `Syllabus Brochure Download (${courseTitle})`,
+        }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(
+          data?.error || "Could not process request. Please try again."
+        );
+      }
+
+      setDownloaded(true);
+      triggerBrochureDownload(brochureUrl, brochureFileName);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Could not process request. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const parts =
@@ -166,231 +299,387 @@ export function BusHeroSection({
       data-ready={ready}
       aria-labelledby="bus-hero-heading"
       style={vars}
-      className="bh-root relative isolate w-full overflow-hidden  bg-[#071A10] text-[#F8F7E6]"
+      className="bh-root relative isolate w-full overflow-hidden bg-[#071A10] text-[#F8F7E6]"
     >
       <style>{css}</style>
 
-      {/* background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_70%_at_28%_58%,rgba(132,205,167,0.17),transparent_70%),radial-gradient(40%_50%_at_92%_8%,rgba(200,160,101,0.14),transparent_70%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background-image:radial-gradient(rgba(237,210,162,0.12)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
-      />
-
-      {/* warm glow spreading when lid opens */}
-      <div aria-hidden="true" className="bh-beam pointer-events-none" />
-
-      <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 pb-14 pt-24 sm:gap-6 sm:px-8 lg:min-h-[min(100svh,860px)] lg:grid-cols-2 lg:gap-8 lg:px-14 lg:pb-16 lg:pt-28">
-        {/* ───────── 3D suitcase stage ───────── */}
+      <div className={modalOpen ? "pointer-events-none select-none" : ""}>
+        {/* background */}
         <div
-          ref={stageRef}
-          className={`bh-stage relative h-[320px] sm:h-[420px] lg:h-[620px] ${
-            stageFirst ? "" : "lg:order-2"
-          }`}
           aria-hidden="true"
-        >
-          <div className="bh-hide bh-shadow" />
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_70%_at_28%_58%,rgba(132,205,167,0.17),transparent_70%),radial-gradient(40%_50%_at_92%_8%,rgba(200,160,101,0.14),transparent_70%)]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-70 [background-image:radial-gradient(rgba(237,210,162,0.12)_1px,transparent_1px)] [background-size:28px_28px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+        />
 
-          <div ref={anchorRef} className="bh-hide bh-anchor">
-            <div className="bh-fly">
-              <div className="bh-spin">
-                <div className="bh-case">
-                  {/* bottom half */}
-                  <div className="bh-base">
-                    <Face
-                      cls="bh-b-front"
-                      outer="bh-lea bh-st bh-trimtop"
-                      vars={{ "--lc": "#152B23", "--li": "#0B2A1D" }}
-                    >
-                      <span className="bh-latch" style={{ left: "17%" }} />
-                      <span className="bh-latch" style={{ right: "17%" }} />
-                    </Face>
-                    <Face
-                      cls="bh-b-back"
-                      outer="bh-lea bh-trimtop"
-                      vars={{ "--lc": "#0D1E17", "--li": "#0D5C2F" }}
-                    />
-                    <Face
-                      cls="bh-b-right"
-                      outer="bh-lea bh-st bh-trimtop"
-                      vars={{ "--lc": "#11241C", "--li": "#0B2A1D" }}
-                    />
-                    <Face
-                      cls="bh-b-left"
-                      outer="bh-lea bh-st bh-trimtop"
-                      vars={{ "--lc": "#183128", "--li": "#0B2A1D" }}
-                    />
-                    <Face
-                      cls="bh-b-bottom"
-                      outer="bh-lea"
-                      vars={{ "--lc": "#071A10", "--li": "#0A261A" }}
-                    />
+        {/* warm glow spreading when lid opens */}
+        <div aria-hidden="true" className="bh-beam pointer-events-none" />
 
-                    <div className="bh-handle" />
+        <div className="mx-auto grid max-w-7xl items-center gap-4 px-4 pb-14 pt-24 sm:gap-6 sm:px-8 lg:min-h-[min(100svh,860px)] lg:grid-cols-2 lg:gap-8 lg:px-14 lg:pb-16 lg:pt-16">
+          {/* ───────── 3D suitcase stage ───────── */}
+          <div
+            ref={stageRef}
+            className={`bh-stage relative h-[320px] sm:h-[420px] lg:h-[620px] ${
+              stageFirst ? "" : "lg:order-2"
+            }`}
+            aria-hidden="true"
+          >
+            <div className="bh-hide bh-shadow" />
 
-                    {/* papers that fly out */}
-                    {SHEET_SPOTS.map((p, i) => {
-                      const Icon = SHEET_ICONS[i] ?? Target;
-                      return (
-                        <div
-                          key={i}
-                          className="bh-sheetpos"
-                          style={
-                            {
-                              "--i": i,
-                              "--x": `${p.x}px`,
-                              "--y": `${p.y}px`,
-                              "--z": `${p.z}px`,
-                              "--rz": `${p.rz}deg`,
-                              "--ry": `${p.ry}deg`,
-                              "--ac": p.ac,
-                            } as CssVars
-                          }
-                        >
-                          <div className="bh-sheetfloat">
-                            <div className="bh-sheetface">
-                              <span className="bh-ico">
-                                <Icon size={13} strokeWidth={2.5} />
-                              </span>
-                              <b>{highlights[i] ?? ""}</b>
-                              <i className="bh-l" style={{ width: "86%" }} />
-                              <i className="bh-l" style={{ width: "64%" }} />
-                              <i className="bh-l" style={{ width: "74%" }} />
-                              <span className="bh-bars">
-                                <u style={{ height: "34%" }} />
-                                <u style={{ height: "58%" }} />
-                                <u style={{ height: "46%" }} />
-                                <u style={{ height: "82%" }} />
-                                <u style={{ height: "100%" }} />
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* lid (hinged at the back edge) */}
-                  <div className="bh-hinge">
-                    <div className="bh-lidbox">
+            <div ref={anchorRef} className="bh-hide bh-anchor">
+              <div className="bh-fly">
+                <div className="bh-spin">
+                  <div className="bh-case">
+                    {/* bottom half */}
+                    <div className="bh-base">
                       <Face
-                        cls="bh-l-front"
-                        outer="bh-lea bh-st bh-trimbot"
+                        cls="bh-b-front"
+                        outer="bh-lea bh-st bh-trimtop"
                         vars={{ "--lc": "#152B23", "--li": "#0B2A1D" }}
                       >
-                        <span className="bh-catch" style={{ left: "17%" }} />
-                        <span className="bh-catch" style={{ right: "17%" }} />
+                        <span className="bh-latch" style={{ left: "17%" }} />
+                        <span className="bh-latch" style={{ right: "17%" }} />
                       </Face>
                       <Face
-                        cls="bh-l-back"
-                        outer="bh-lea bh-trimbot"
+                        cls="bh-b-back"
+                        outer="bh-lea bh-trimtop"
                         vars={{ "--lc": "#0D1E17", "--li": "#0D5C2F" }}
                       />
                       <Face
-                        cls="bh-l-right"
-                        outer="bh-lea bh-st bh-trimbot"
+                        cls="bh-b-right"
+                        outer="bh-lea bh-st bh-trimtop"
                         vars={{ "--lc": "#11241C", "--li": "#0B2A1D" }}
                       />
                       <Face
-                        cls="bh-l-left"
-                        outer="bh-lea bh-st bh-trimbot"
+                        cls="bh-b-left"
+                        outer="bh-lea bh-st bh-trimtop"
                         vars={{ "--lc": "#183128", "--li": "#0B2A1D" }}
                       />
                       <Face
-                        cls="bh-l-top"
-                        outer="bh-lea bh-st"
-                        vars={{ "--lc": "#0D5C2F", "--li": "#0B2A1D" }}
-                      >
-                        <span className="bh-plate">
-                          <GraduationCap size={20} strokeWidth={2.4} />
-                        </span>
-                      </Face>
-                      {/* lining of the lid: the side you see once it opens */}
-                      <Face
-                        cls="bh-l-bottom"
-                        outer="bh-lining bh-pocket"
-                        vars={{ "--li": "#0B2A1D" }}
-                        inside={false}
+                        cls="bh-b-bottom"
+                        outer="bh-lea"
+                        vars={{ "--lc": "#071A10", "--li": "#0A261A" }}
                       />
+
+                      <div className="bh-handle" />
+
+                      {/* papers that fly out */}
+                      {SHEET_SPOTS.map((p, i) => {
+                        const Icon = SHEET_ICONS[i] ?? Target;
+                        return (
+                          <div
+                            key={i}
+                            className="bh-sheetpos"
+                            style={
+                              {
+                                "--i": i,
+                                "--x": `${p.x}px`,
+                                "--y": `${p.y}px`,
+                                "--z": `${p.z}px`,
+                                "--rz": `${p.rz}deg`,
+                                "--ry": `${p.ry}deg`,
+                                "--ac": p.ac,
+                              } as CssVars
+                            }
+                          >
+                            <div className="bh-sheetfloat">
+                              <div className="bh-sheetface">
+                                <span className="bh-ico">
+                                  <Icon size={13} strokeWidth={2.5} />
+                                </span>
+                                <b>{highlights[i] ?? ""}</b>
+                                <i className="bh-l" style={{ width: "86%" }} />
+                                <i className="bh-l" style={{ width: "64%" }} />
+                                <i className="bh-l" style={{ width: "74%" }} />
+                                <span className="bh-bars">
+                                  <u style={{ height: "34%" }} />
+                                  <u style={{ height: "58%" }} />
+                                  <u style={{ height: "46%" }} />
+                                  <u style={{ height: "82%" }} />
+                                  <u style={{ height: "100%" }} />
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* lid (hinged at the back edge) */}
+                    <div className="bh-hinge">
+                      <div className="bh-lidbox">
+                        <Face
+                          cls="bh-l-front"
+                          outer="bh-lea bh-st bh-trimbot"
+                          vars={{ "--lc": "#152B23", "--li": "#0B2A1D" }}
+                        >
+                          <span className="bh-catch" style={{ left: "17%" }} />
+                          <span className="bh-catch" style={{ right: "17%" }} />
+                        </Face>
+                        <Face
+                          cls="bh-l-back"
+                          outer="bh-lea bh-trimbot"
+                          vars={{ "--lc": "#0D1E17", "--li": "#0D5C2F" }}
+                        />
+                        <Face
+                          cls="bh-l-right"
+                          outer="bh-lea bh-st bh-trimbot"
+                          vars={{ "--lc": "#11241C", "--li": "#0B2A1D" }}
+                        />
+                        <Face
+                          cls="bh-l-left"
+                          outer="bh-lea bh-st bh-trimbot"
+                          vars={{ "--lc": "#183128", "--li": "#0B2A1D" }}
+                        />
+                        <Face
+                          cls="bh-l-top"
+                          outer="bh-lea bh-st"
+                          vars={{ "--lc": "#0D5C2F", "--li": "#0B2A1D" }}
+                        >
+                          <span className="bh-plate">
+                            <GraduationCap size={20} strokeWidth={2.4} />
+                          </span>
+                        </Face>
+                        {/* lining of the lid: the side you see once it opens */}
+                        <Face
+                          cls="bh-l-bottom"
+                          outer="bh-lining bh-pocket"
+                          vars={{ "--li": "#0B2A1D" }}
+                          inside={false}
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={replay}
+              tabIndex={modalOpen ? -1 : undefined}
+              aria-label="Replay the suitcase animation"
+              className="absolute bottom-1 left-1 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C8A065]/35 bg-[#152B23]/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#EDD2A2] backdrop-blur transition-colors hover:bg-[#152B23] focus-visible:outline-2 focus-visible:outline-[#84CDA7]"
+              style={{ pointerEvents: modalOpen ? "none" : "auto" }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Replay
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={replay}
-            aria-label="Replay the suitcase animation"
-            className="absolute bottom-1 left-1 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C8A065]/35 bg-[#152B23]/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#EDD2A2] backdrop-blur transition-colors hover:bg-[#152B23] focus-visible:outline-2 focus-visible:outline-[#84CDA7]"
-            style={{ pointerEvents: "auto" }}
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            Replay
-          </button>
-        </div>
-
-        {/* ───────── text that comes out of the case ───────── */}
-        <div
-          ref={contentRef}
-          className={`bh-hide relative z-10 max-w-xl space-y-5 py-2 sm:space-y-6 sm:py-4 ${
-            stageFirst ? "" : "lg:order-1"
-          }`}
-        >
-          <div className="bh-emerge" style={{ "--i": 0 } as CssVars}>
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#84CDA7]/35 bg-[#152B23] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#84CDA7]">
-              <GraduationCap className="h-3.5 w-3.5 text-[#EDD2A2]" aria-hidden="true" />
-              <span>{eyebrow}</span>
-            </span>
-          </div>
-
-          <h1
-            id="bus-hero-heading"
-            className="bh-emerge font-heading text-3xl font-black leading-[1.06] tracking-tight text-[#F8F7E6] sm:text-5xl lg:text-6xl"
-            style={{ "--i": 1 } as CssVars}
-          >
-            {parts ? (
-              <>
-                {parts[0]}
-                <span className="text-[#EDD2A2]">{highlight}</span>
-                {parts.slice(1).join(highlight)}
-              </>
-            ) : (
-              heading
-            )}
-          </h1>
-
-          <p
-            className="bh-emerge max-w-lg text-sm leading-relaxed text-[#F8F7E6]/80 sm:text-base lg:text-lg"
-            style={{ "--i": 2 } as CssVars}
-          >
-            {subheading}
-          </p>
-
+          {/* ───────── text that comes out of the case ───────── */}
           <div
-            className="bh-emerge flex flex-wrap items-center gap-3 pt-1"
-            style={{ "--i": 3 } as CssVars}
+            ref={contentRef}
+            className={`bh-hide relative z-10 max-w-xl space-y-5 py-2 sm:space-y-6 sm:py-4 ${
+              stageFirst ? "" : "lg:order-1"
+            }`}
           >
-            <Link
-              href={primaryCta.href}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#84CDA7] px-6 py-3 font-heading text-sm font-extrabold text-[#071A10] transition-colors hover:bg-[#EDD2A2]"
+            <div className="bh-emerge" style={{ "--i": 0 } as CssVars}>
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#84CDA7]/35 bg-[#152B23] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#84CDA7]">
+                <GraduationCap className="h-3.5 w-3.5 text-[#EDD2A2]" aria-hidden="true" />
+                <span>{eyebrow}</span>
+              </span>
+            </div>
+
+            <h1
+              id="bus-hero-heading"
+              className="bh-emerge font-heading text-3xl font-black leading-[1.06] tracking-tight text-[#F8F7E6] sm:text-5xl lg:text-6xl"
+              style={{ "--i": 1 } as CssVars}
             >
-              <span>{primaryCta.label}</span>
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-            <Link
-              href={secondaryCta.href}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#C8A065]/60 bg-[#152B23]/70 px-6 py-3 font-heading text-sm font-extrabold text-[#F8F7E6] transition-colors hover:border-[#EDD2A2] hover:bg-[#152B23]"
+              {parts ? (
+                <>
+                  {parts[0]}
+                  <span className="text-[#EDD2A2]">{highlight}</span>
+                  {parts.slice(1).join(highlight)}
+                </>
+              ) : (
+                heading
+              )}
+            </h1>
+
+            <p
+              className="bh-emerge max-w-lg text-sm leading-relaxed text-[#F8F7E6]/80 sm:text-base lg:text-lg"
+              style={{ "--i": 2 } as CssVars}
             >
-              <span>{secondaryCta.label}</span>
-            </Link>
+              {subheading}
+            </p>
+
+            <div
+              className="bh-emerge flex flex-wrap items-center gap-3 pt-1"
+              style={{ "--i": 3 } as CssVars}
+            >
+              <Link
+                href={primaryCta.href}
+                tabIndex={modalOpen ? -1 : undefined}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#84CDA7] px-6 py-3 font-heading text-sm font-extrabold text-[#071A10] transition-colors hover:bg-[#EDD2A2]"
+              >
+                <span>{primaryCta.label}</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+              <button
+                type="button"
+                data-syllabus-target={secondaryCta.href}
+                tabIndex={modalOpen ? -1 : undefined}
+                onClick={handleOpenModal}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#C8A065]/60 bg-[#152B23]/70 px-6 py-3 font-heading text-sm font-extrabold text-[#F8F7E6] transition-colors hover:border-[#EDD2A2] hover:bg-[#152B23]"
+              >
+                <Download className="h-4 w-4 text-[#84CDA7]" aria-hidden="true" />
+                <span>{secondaryCta.label}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Brochure Lead Form Popup Modal */}
+      {modalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bus-brochure-modal-title"
+          data-bus-brochure-popup="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071A10]/80 p-4 backdrop-blur-sm"
+          onClick={handleCloseModal}
+        >
+          <div
+            className="relative w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 text-[#152B23] shadow-2xl sm:p-8"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              aria-label="Close syllabus popup"
+              className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/40 bg-[#F8F7E6] text-[#152B23] transition-colors hover:bg-[#152B23] hover:text-[#F8F7E6]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            {downloaded ? (
+              <div className="space-y-4 py-4 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+                <h2
+                  id="bus-brochure-modal-title"
+                  className="font-heading text-xl font-extrabold text-[#152B23]"
+                >
+                  Syllabus Download Started!
+                </h2>
+                <p className="text-xs leading-relaxed text-[#152B23]/80 sm:text-sm">
+                  Thank you, <span className="font-bold">{name}</span>. Your{" "}
+                  <span className="font-semibold text-[#0D5C2F]">{courseTitle}</span>{" "}
+                  brochure is downloading now.
+                </p>
+                <div className="flex flex-col items-center justify-center gap-2.5 pt-1 sm:flex-row">
+                  <a
+                    href={brochureUrl}
+                    download={brochureFileName}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors hover:bg-[#0D5C2F]"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
+                    <span>Download Again</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] transition-colors hover:bg-[#EDD2A2]/35"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleBrochureSubmit} className="space-y-4">
+                <div className="space-y-1.5 pr-6">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
+                    <FileText className="h-3 w-3 text-[#EDD2A2]" />
+                    <span>Course Brochure</span>
+                  </span>
+                  <h2
+                    id="bus-brochure-modal-title"
+                    className="font-heading text-xl font-extrabold leading-snug text-[#152B23] sm:text-2xl"
+                  >
+                    Get Syllabus
+                  </h2>
+                  <p className="text-xs font-semibold text-[#A54C2E]">
+                    {courseTitle}
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="bus-brochure-name"
+                    className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                  >
+                    Full Name *
+                  </label>
+                  <input
+                    id="bus-brochure-name"
+                    type="text"
+                    required
+                    placeholder="Enter your full name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="bus-brochure-phone"
+                    className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                  >
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    id="bus-brochure-phone"
+                    type="tel"
+                    required
+                    placeholder="+91 98765 43210"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="bus-brochure-email"
+                    className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                  >
+                    Email (Optional)
+                  </label>
+                  <input
+                    id="bus-brochure-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                  />
+                </div>
+
+                {errorMsg && (
+                  <p className="text-xs font-semibold text-[#A54C2E]">{errorMsg}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#152B23] px-6 py-3 font-heading text-xs font-extrabold text-[#F8F7E6] shadow-md transition-colors hover:bg-[#0D5C2F] disabled:opacity-60 sm:text-sm"
+                >
+                  <Download className="h-4 w-4 text-[#84CDA7]" />
+                  <span>
+                    {submitting ? "Preparing Download..." : "Submit & Download Syllabus"}
+                  </span>
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

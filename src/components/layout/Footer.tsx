@@ -1,22 +1,43 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { coursesData, siteConfig } from "@/data/siteData";
 
 export function Footer() {
+  const [logoFailed, setLogoFailed] = useState(false);
+
   return (
     <footer className="bg-forest text-cream border-t border-cream/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-        {/* Column 1: Brand */}
+        {/* Column 1: Brand (Top-Left Logo + Single-Line Tagline) */}
         <div className="space-y-4">
-          {/* Replace with <img src="/images/logo-cream.png" alt="zeelead" className="h-7 w-auto" /> once PNG is added */}
-          <div>
-            <p className="font-heading text-2xl font-extrabold tracking-tight text-cream lowercase">
-              {siteConfig.name}
-            </p>
-            <p className="text-[11px] uppercase tracking-[0.2em] text-straw mt-0.5">
-              {siteConfig.tagline}
+          <div className="flex flex-col items-start gap-1">
+            <Link
+              href="/"
+              aria-label="Zeelead Institute of Advanced Learning Home"
+              className="inline-flex items-center"
+            >
+              {!logoFailed ? (
+                <img
+                  src="/images/logocream.webp"
+                  alt="Zeelead"
+                  onError={() => setLogoFailed(true)}
+                  className="h-7 sm:h-8 w-auto object-contain block"
+                />
+              ) : (
+                <span className="font-heading text-2xl font-extrabold tracking-tight text-cream lowercase leading-none">
+                  {siteConfig.name}
+                </span>
+              )}
+            </Link>
+
+            <p className="font-heading text-[11px] sm:text-xs font-semibold tracking-wide text-straw leading-tight sm:whitespace-nowrap">
+              Zeelead Institute of Advanced Learning
             </p>
           </div>
+
           <p className="text-sm text-cream/75 leading-relaxed">
             Practical, industry-relevant offline campus education in Manjeri — connecting learning with real-world career possibilities.
           </p>
@@ -38,14 +59,6 @@ export function Footer() {
                 </Link>
               </li>
             ))}
-            {/* <li>
-              <Link
-                href="/courses"
-                className="text-vista hover:underline text-xs font-semibold inline-block mt-1"
-              >
-                Explore All Courses →
-              </Link>
-            </li> */}
           </ul>
         </div>
 
@@ -60,11 +73,6 @@ export function Footer() {
                 About Us
               </Link>
             </li>
-            {/* <li>
-              <Link href="/team" className="text-cream/80 hover:text-straw transition-colors">
-                Our Team
-              </Link>
-            </li> */}
             <li>
               <Link href="/gallery" className="text-cream/80 hover:text-straw transition-colors">
                 Campus Gallery
