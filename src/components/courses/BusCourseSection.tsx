@@ -163,9 +163,7 @@ const DEFAULT_FACTS: CourseFact[] = [
 ];
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const W = 210;
-const H = 290;
-const D = 40;
+const D = 36;
 
 function Book({
   book,
@@ -181,9 +179,8 @@ function Book({
 
   return (
     <motion.div
-      className="relative [transform-style:preserve-3d]"
-      style={{ width: W, height: H }}
-      animate={{ rotateY: active ? 8 : 28, y: [0, -12, 0] }}
+      className="relative h-[280px] w-[200px] xl:h-[242px] xl:w-[168px] [transform-style:preserve-3d]"
+      animate={{ rotateY: active ? 8 : 26, y: [0, -10, 0] }}
       transition={{
         rotateY: { duration: 0.7, ease: EASE },
         y: { duration: 4.5, delay: index * 0.35, repeat: Infinity, ease: "easeInOut" },
@@ -207,17 +204,16 @@ function Book({
           transform: "rotateY(-90deg)",
         }}
       >
-        <span className="whitespace-nowrap text-xs font-bold text-[#F8F7E6] [writing-mode:vertical-rl]">
+        <span className="whitespace-nowrap text-[11px] font-bold text-[#F8F7E6] [writing-mode:vertical-rl]">
           {book.shortTitle}
         </span>
       </div>
       {/* page edges */}
       <div
-        className="absolute top-[4px]"
+        className="absolute top-[4px] h-[calc(100%-8px)]"
         style={{
           width: D - 4,
-          height: H - 8,
-          left: W - (D - 4) / 2 - 3,
+          left: `calc(100% - ${(D - 4) / 2 + 3}px)`,
           transform: "rotateY(90deg)",
           background:
             "repeating-linear-gradient(90deg,#FFFDF7 0 2px,#EDD2A2 2px 3px)",
@@ -225,7 +221,7 @@ function Book({
       />
       {/* front cover */}
       <div
-        className="absolute inset-0 flex flex-col justify-between rounded-r-lg border border-[#C8A065]/40 p-5 text-left text-[#F8F7E6] shadow-[18px_24px_40px_rgba(0,0,0,0.45)]"
+        className="absolute inset-0 flex flex-col justify-between rounded-r-lg border border-[#C8A065]/40 p-4 text-left text-[#F8F7E6] shadow-[14px_20px_32px_rgba(0,0,0,0.45)]"
         style={{ background: cover, transform: `translateZ(${D / 2}px)` }}
       >
         <span
@@ -233,15 +229,15 @@ function Book({
           className="absolute inset-y-0 left-3 w-px bg-[#EDD2A2]/35"
         />
         <div className="flex items-center justify-between pl-2">
-          <Icon className="h-6 w-6 text-[#84CDA7]" aria-hidden="true" />
-          <span className="font-mono text-xs font-semibold text-[#EDD2A2]">
+          <Icon className="h-5 w-5 text-[#84CDA7]" aria-hidden="true" />
+          <span className="font-mono text-[11px] font-semibold text-[#EDD2A2]">
             Module {index + 1}
           </span>
         </div>
-        <h3 className="font-heading pl-2 text-lg font-black leading-tight text-[#F8F7E6]">
+        <h3 className="font-heading pl-2 text-sm font-black leading-snug text-[#F8F7E6] xl:text-[15px]">
           {book.title}
         </h3>
-        <p className="border-t border-[#EDD2A2]/25 pl-2 pt-3 font-mono text-xs font-semibold text-[#84CDA7]">
+        <p className="border-t border-[#EDD2A2]/25 pl-2 pt-2.5 font-mono text-[11px] font-semibold text-[#84CDA7]">
           {book.weekLabel}
         </p>
       </div>
@@ -269,7 +265,7 @@ export function BusCourseSection({
         id="bus-course"
         data-navbar-theme="dark"
         aria-labelledby="bus-course-heading"
-        className="relative isolate w-full overflow-hidden bg-[#071A10] py-16 text-[#F8F7E6] lg:py-24"
+        className="relative isolate w-full max-w-full overflow-x-clip bg-[#071A10] py-16 text-[#F8F7E6] lg:py-24"
       >
         {/* Hero-matched radial ambient glow + subtle dotted grid */}
         <div
@@ -303,10 +299,10 @@ export function BusCourseSection({
           </p>
         </motion.header>
 
-        {/* free-floating books: below xl same as before, extra horizontal padding on xl+ */}
+        {/* free-floating books */}
         <ul
           aria-label="Course modules"
-          className="mt-8 flex snap-x snap-mandatory gap-14 overflow-x-auto px-12 py-14 xl:justify-center xl:overflow-visible xl:px-28"
+          className="mx-auto mt-8 flex w-full max-w-full snap-x snap-mandatory gap-10 overflow-x-auto px-8 py-12 xl:max-w-[1160px] xl:justify-center xl:gap-6 xl:overflow-x-clip xl:px-8 xl:py-12"
         >
           {books.map((book, i) => (
             <motion.li
@@ -324,7 +320,7 @@ export function BusCourseSection({
                 onHoverEnd={() => setHovered(null)}
                 onFocus={() => setHovered(book.id)}
                 onBlur={() => setHovered(null)}
-                whileHover={{ scale: 1.07 }}
+                whileHover={{ scale: 1.04 }}
                 className="block cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#EDD2A2]"
                 style={{ transformStyle: "preserve-3d", transformPerspective: 1400 }}
               >

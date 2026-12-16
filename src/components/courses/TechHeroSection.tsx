@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, PointerEvent, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, Download, FileText, X } from "lucide-react";
 
 export interface TechHeroSectionProps {
@@ -249,6 +250,7 @@ export default function TechHeroSection({
   className = "",
 }: TechHeroSectionProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const [mounted, setMounted] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
@@ -258,6 +260,10 @@ export default function TechHeroSection({
     phone: "",
     email: "",
   });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!modalOpen) return;
@@ -376,6 +382,164 @@ export default function TechHeroSection({
     }
   };
 
+  const modalNode =
+    mounted && modalOpen
+      ? createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tech-brochure-modal-title"
+            data-brochure-popup="true"
+            className="fixed inset-0 z-[9999] flex min-h-dvh w-screen items-center justify-center overflow-y-auto bg-[#071A10]/80 p-4 backdrop-blur-sm"
+            onClick={handleCloseModal}
+          >
+            <div
+              className="relative my-auto w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 text-[#152B23] shadow-2xl sm:p-8"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                aria-label="Close syllabus download popup"
+                className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/40 bg-[#F8F7E6] text-[#152B23] transition-colors hover:bg-[#152B23] hover:text-[#F8F7E6]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              {downloaded ? (
+                <div className="space-y-4 py-4 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <h2
+                    id="tech-brochure-modal-title"
+                    className="font-heading text-xl font-extrabold text-[#152B23]"
+                  >
+                    Brochure Download Started
+                  </h2>
+                  <p className="text-xs leading-relaxed text-[#152B23]/80 sm:text-sm">
+                    Thank you, <span className="font-bold">{leadData.name}</span>.
+                    Your brochure for{" "}
+                    <span className="font-semibold text-[#0D5C2F]">{courseTitle}</span>{" "}
+                    is downloading now.
+                  </p>
+                  <div className="flex flex-col items-center justify-center gap-2.5 pt-1 sm:flex-row">
+                    <a
+                      href={brochureUrl}
+                      download={brochureFileName}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors hover:bg-[#0D5C2F]"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
+                      <span>Download Again</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCloseModal}
+                      className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] transition-colors hover:bg-[#EDD2A2]/35"
+                    >
+                      Done
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleModalSubmit} className="space-y-4">
+                  <div className="space-y-1.5 pr-6">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
+                      <FileText className="h-3 w-3 text-[#EDD2A2]" />
+                      <span>Syllabus Brochure</span>
+                    </span>
+                    <h2
+                      id="tech-brochure-modal-title"
+                      className="font-heading text-xl font-extrabold text-[#152B23] sm:text-2xl"
+                    >
+                      Get the Brochure
+                    </h2>
+                    <p className="text-xs font-semibold text-[#A54C2E]">
+                      {courseTitle}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="tech-brochure-name"
+                      className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                    >
+                      Name *
+                    </label>
+                    <input
+                      id="tech-brochure-name"
+                      type="text"
+                      required
+                      placeholder="Enter your name"
+                      value={leadData.name}
+                      onChange={(e) =>
+                        setLeadData({ ...leadData, name: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="tech-brochure-phone"
+                      className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                    >
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      id="tech-brochure-phone"
+                      type="tel"
+                      required
+                      placeholder="+91 98765 43210"
+                      value={leadData.phone}
+                      onChange={(e) =>
+                        setLeadData({ ...leadData, phone: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="tech-brochure-email"
+                      className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                    >
+                      Email (Optional)
+                    </label>
+                    <input
+                      id="tech-brochure-email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={leadData.email}
+                      onChange={(e) =>
+                        setLeadData({ ...leadData, email: e.target.value })
+                      }
+                      className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  {errorMsg && (
+                    <p className="text-xs font-semibold text-[#A54C2E]">{errorMsg}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#152B23] px-6 py-3 font-heading text-xs font-extrabold text-[#F8F7E6] shadow-md transition-colors hover:bg-[#0D5C2F] disabled:opacity-60 sm:text-sm"
+                  >
+                    <Download className="h-4 w-4 text-[#84CDA7]" />
+                    <span>
+                      {submitting ? "Submitting..." : "Submit & Download Brochure"}
+                    </span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
+
   return (
     <section
       ref={rootRef}
@@ -450,160 +614,7 @@ export default function TechHeroSection({
       <div className="thx-beam" aria-hidden="true" />
       <div className="thx-flare" aria-hidden="true" />
 
-      {/* Brochure Lead Form Popup */}
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="tech-brochure-modal-title"
-          data-brochure-popup="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071A10]/80 backdrop-blur-sm p-4"
-          onClick={handleCloseModal}
-        >
-          <div
-            className="relative w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 sm:p-8 text-[#152B23] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={handleCloseModal}
-              aria-label="Close syllabus download popup"
-              className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#F8F7E6] hover:bg-[#152B23] text-[#152B23] hover:text-[#F8F7E6] border border-[#C8A065]/40 transition-colors cursor-pointer"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            {downloaded ? (
-              <div className="space-y-4 py-4 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <h2
-                  id="tech-brochure-modal-title"
-                  className="font-heading text-xl font-extrabold text-[#152B23]"
-                >
-                  Brochure Download Started
-                </h2>
-                <p className="text-xs sm:text-sm text-[#152B23]/80 leading-relaxed">
-                  Thank you, <span className="font-bold">{leadData.name}</span>.
-                  Your brochure for{" "}
-                  <span className="font-semibold text-[#0D5C2F]">{courseTitle}</span>{" "}
-                  is downloading now.
-                </p>
-                <div className="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                  <a
-                    href={brochureUrl}
-                    download={brochureFileName}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors"
-                  >
-                    <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
-                    <span>Download Again</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCloseModal}
-                    className="inline-flex items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] hover:bg-[#EDD2A2]/35 transition-colors cursor-pointer"
-                  >
-                    Done
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleModalSubmit} className="space-y-4">
-                <div className="space-y-1.5 pr-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
-                    <FileText className="h-3 w-3 text-[#EDD2A2]" />
-                    <span>Syllabus Brochure</span>
-                  </span>
-                  <h2
-                    id="tech-brochure-modal-title"
-                    className="font-heading text-xl sm:text-2xl font-extrabold text-[#152B23]"
-                  >
-                    Get the Brochure
-                  </h2>
-                  <p className="text-xs font-semibold text-[#A54C2E]">
-                    {courseTitle}
-                  </p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="tech-brochure-name"
-                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                  >
-                    Name *
-                  </label>
-                  <input
-                    id="tech-brochure-name"
-                    type="text"
-                    required
-                    placeholder="Enter your name"
-                    value={leadData.name}
-                    onChange={(e) =>
-                      setLeadData({ ...leadData, name: e.target.value })
-                    }
-                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="tech-brochure-phone"
-                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                  >
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    id="tech-brochure-phone"
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={leadData.phone}
-                    onChange={(e) =>
-                      setLeadData({ ...leadData, phone: e.target.value })
-                    }
-                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="tech-brochure-email"
-                    className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                  >
-                    Email (Optional)
-                  </label>
-                  <input
-                    id="tech-brochure-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={leadData.email}
-                    onChange={(e) =>
-                      setLeadData({ ...leadData, email: e.target.value })
-                    }
-                    className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#152B23] focus:bg-white focus:outline-none px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45"
-                  />
-                </div>
-
-                {errorMsg && (
-                  <p className="text-xs font-semibold text-[#A54C2E]">{errorMsg}</p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] disabled:opacity-60 text-[#F8F7E6] font-heading font-extrabold text-xs sm:text-sm py-3 px-6 transition-colors shadow-md cursor-pointer"
-                >
-                  <Download className="h-4 w-4 text-[#84CDA7]" />
-                  <span>
-                    {submitting ? "Submitting..." : "Submit & Download Brochure"}
-                  </span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+      {modalNode}
     </section>
   );
 }

@@ -9,6 +9,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -113,6 +114,7 @@ export function BusHeroSection({
   const contentRef = useRef<HTMLDivElement>(null);
 
   const [ready, setReady] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [vars, setVars] = useState<CssVars>({
     "--s": 1,
     "--fx": "600px",
@@ -129,6 +131,10 @@ export function BusHeroSection({
   const [submitting, setSubmitting] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Measures where the suitcase is and where the text sits, so the fly-in start
   // point and the "text pops out of the case" offsets are exact at any screen size.
@@ -290,6 +296,157 @@ export function BusHeroSection({
     highlight && heading.includes(highlight) ? heading.split(highlight) : null;
 
   const stageFirst = suitcaseSide === "left";
+
+  const modalNode =
+    mounted && modalOpen
+      ? createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bus-brochure-modal-title"
+            data-bus-brochure-popup="true"
+            className="fixed inset-0 z-[9999] flex min-h-dvh w-screen items-center justify-center overflow-y-auto bg-[#071A10]/80 p-4 backdrop-blur-sm"
+            onClick={handleCloseModal}
+          >
+            <div
+              className="relative my-auto w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 text-[#152B23] shadow-2xl sm:p-8"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={handleCloseModal}
+                aria-label="Close syllabus popup"
+                className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/40 bg-[#F8F7E6] text-[#152B23] transition-colors hover:bg-[#152B23] hover:text-[#F8F7E6]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              {downloaded ? (
+                <div className="space-y-4 py-4 text-center">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
+                    <CheckCircle2 className="h-6 w-6" />
+                  </div>
+                  <h2
+                    id="bus-brochure-modal-title"
+                    className="font-heading text-xl font-extrabold text-[#152B23]"
+                  >
+                    Syllabus Download Started!
+                  </h2>
+                  <p className="text-xs leading-relaxed text-[#152B23]/80 sm:text-sm">
+                    Thank you, <span className="font-bold">{name}</span>. Your{" "}
+                    <span className="font-semibold text-[#0D5C2F]">{courseTitle}</span>{" "}
+                    brochure is downloading now.
+                  </p>
+                  <div className="flex flex-col items-center justify-center gap-2.5 pt-1 sm:flex-row">
+                    <a
+                      href={brochureUrl}
+                      download={brochureFileName}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors hover:bg-[#0D5C2F]"
+                    >
+                      <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
+                      <span>Download Again</span>
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCloseModal}
+                      className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] transition-colors hover:bg-[#EDD2A2]/35"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <form onSubmit={handleBrochureSubmit} className="space-y-4">
+                  <div className="space-y-1.5 pr-6">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
+                      <FileText className="h-3 w-3 text-[#EDD2A2]" />
+                      <span>Course Brochure</span>
+                    </span>
+                    <h2
+                      id="bus-brochure-modal-title"
+                      className="font-heading text-xl font-extrabold leading-snug text-[#152B23] sm:text-2xl"
+                    >
+                      Get Syllabus
+                    </h2>
+                    <p className="text-xs font-semibold text-[#A54C2E]">
+                      {courseTitle}
+                    </p>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bus-brochure-name"
+                      className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                    >
+                      Full Name *
+                    </label>
+                    <input
+                      id="bus-brochure-name"
+                      type="text"
+                      required
+                      placeholder="Enter your full name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bus-brochure-phone"
+                      className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                    >
+                      Phone / WhatsApp *
+                    </label>
+                    <input
+                      id="bus-brochure-phone"
+                      type="tel"
+                      required
+                      placeholder="+91 98765 43210"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="bus-brochure-email"
+                      className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
+                    >
+                      Email (Optional)
+                    </label>
+                    <input
+                      id="bus-brochure-email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+
+                  {errorMsg && (
+                    <p className="text-xs font-semibold text-[#A54C2E]">{errorMsg}</p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#152B23] px-6 py-3 font-heading text-xs font-extrabold text-[#F8F7E6] shadow-md transition-colors hover:bg-[#0D5C2F] disabled:opacity-60 sm:text-sm"
+                  >
+                    <Download className="h-4 w-4 text-[#84CDA7]" />
+                    <span>
+                      {submitting ? "Preparing Download..." : "Submit & Download Syllabus"}
+                    </span>
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   return (
     <section
@@ -533,153 +690,7 @@ export function BusHeroSection({
         </div>
       </div>
 
-      {/* Brochure Lead Form Popup Modal */}
-      {modalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="bus-brochure-modal-title"
-          data-bus-brochure-popup="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#071A10]/80 p-4 backdrop-blur-sm"
-          onClick={handleCloseModal}
-        >
-          <div
-            className="relative w-full max-w-md rounded-3xl border border-[#C8A065]/45 bg-[#FFFDF7] p-6 text-[#152B23] shadow-2xl sm:p-8"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={handleCloseModal}
-              aria-label="Close syllabus popup"
-              className="absolute right-4 top-4 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/40 bg-[#F8F7E6] text-[#152B23] transition-colors hover:bg-[#152B23] hover:text-[#F8F7E6]"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            {downloaded ? (
-              <div className="space-y-4 py-4 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10]">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <h2
-                  id="bus-brochure-modal-title"
-                  className="font-heading text-xl font-extrabold text-[#152B23]"
-                >
-                  Syllabus Download Started!
-                </h2>
-                <p className="text-xs leading-relaxed text-[#152B23]/80 sm:text-sm">
-                  Thank you, <span className="font-bold">{name}</span>. Your{" "}
-                  <span className="font-semibold text-[#0D5C2F]">{courseTitle}</span>{" "}
-                  brochure is downloading now.
-                </p>
-                <div className="flex flex-col items-center justify-center gap-2.5 pt-1 sm:flex-row">
-                  <a
-                    href={brochureUrl}
-                    download={brochureFileName}
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#152B23] px-5 py-2.5 font-heading text-xs font-extrabold text-[#F8F7E6] transition-colors hover:bg-[#0D5C2F]"
-                  >
-                    <Download className="h-3.5 w-3.5 text-[#84CDA7]" />
-                    <span>Download Again</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCloseModal}
-                    className="inline-flex cursor-pointer items-center justify-center rounded-full border border-[#C8A065]/45 bg-[#F8F7E6] px-5 py-2.5 font-heading text-xs font-bold text-[#152B23] transition-colors hover:bg-[#EDD2A2]/35"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleBrochureSubmit} className="space-y-4">
-                <div className="space-y-1.5 pr-6">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#152B23] px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#84CDA7]">
-                    <FileText className="h-3 w-3 text-[#EDD2A2]" />
-                    <span>Course Brochure</span>
-                  </span>
-                  <h2
-                    id="bus-brochure-modal-title"
-                    className="font-heading text-xl font-extrabold leading-snug text-[#152B23] sm:text-2xl"
-                  >
-                    Get Syllabus
-                  </h2>
-                  <p className="text-xs font-semibold text-[#A54C2E]">
-                    {courseTitle}
-                  </p>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="bus-brochure-name"
-                    className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
-                  >
-                    Full Name *
-                  </label>
-                  <input
-                    id="bus-brochure-name"
-                    type="text"
-                    required
-                    placeholder="Enter your full name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="bus-brochure-phone"
-                    className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
-                  >
-                    Phone / WhatsApp *
-                  </label>
-                  <input
-                    id="bus-brochure-phone"
-                    type="tel"
-                    required
-                    placeholder="+91 98765 43210"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="bus-brochure-email"
-                    className="mb-1.5 block font-heading text-xs font-bold text-[#152B23]"
-                  >
-                    Email (Optional)
-                  </label>
-                  <input
-                    id="bus-brochure-email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-[#C8A065]/45 bg-[#F8F7E6] px-4 py-2.5 text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:border-[#152B23] focus:bg-white focus:outline-none"
-                  />
-                </div>
-
-                {errorMsg && (
-                  <p className="text-xs font-semibold text-[#A54C2E]">{errorMsg}</p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#152B23] px-6 py-3 font-heading text-xs font-extrabold text-[#F8F7E6] shadow-md transition-colors hover:bg-[#0D5C2F] disabled:opacity-60 sm:text-sm"
-                >
-                  <Download className="h-4 w-4 text-[#84CDA7]" />
-                  <span>
-                    {submitting ? "Preparing Download..." : "Submit & Download Syllabus"}
-                  </span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+      {modalNode}
     </section>
   );
 }
