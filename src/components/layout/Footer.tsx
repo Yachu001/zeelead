@@ -33,8 +33,8 @@ export function Footer() {
               )}
             </Link>
 
-            <p className="font-heading text-[11px] sm:text-xs font-semibold tracking-wide text-straw leading-tight sm:whitespace-nowrap">
-              Zeelead Institute of Advanced Learning
+            <p className="font-heading text-[13px] sm:text-sm font-semibold tracking-wide text-straw leading-tight sm:whitespace-nowrap">
+              Institute of Advanced Learning
             </p>
           </div>
 
