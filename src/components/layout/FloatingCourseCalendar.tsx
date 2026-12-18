@@ -22,8 +22,15 @@ import {
   type CourseCalendarConfig,
 } from "@/data/courseCalendarData";
 
+interface LiveSheetBatch {
+  batchId: string;
+  totalCapacity: number;
+  applied: number;
+  verified: number;
+  vacant: number;
+}
+
 interface FloatingCourseCalendarProps {
-  /** Pass CMS config from layout.tsx later; defaults to static `courseCalendarConfig` */
   config?: CourseCalendarConfig;
 }
 
@@ -32,65 +39,98 @@ export function FloatingCourseCalendar({
 }: FloatingCourseCalendarProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [schoolFilter, setSchoolFilter] = useState<string>("All");
-  const [selectedBatch, setSelectedBatch] = useState<CourseBatchItem | null>(
-    null
-  );
-
-  // Separate click from drag so moving the button doesn't accidentally open/close modal
+  const [selectedBatch, setSelectedBatch] = useState<CourseBatchItem | null>(null);
+  const [liveSeatMap, setLiveSeatMap] = useState<Record<string, LiveSheetBatch>>({});
   const isDraggingRef = useRef(false);
 
-  // Seat Reservation Form State
   const [formData, setFormData] = useState({
-    fullName: "",
+    studentName: "",
     phone: "",
+    whatsapp: "",
     email: "",
-    qualification: "Plus Two (+2)",
+    highestEducation: "Plus Two (+2)",
     notes: "",
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [bookedSuccess, setBookedSuccess] = useState(false);
 
-  // Close on Escape key + lock background scroll when modal is open
+  const fetchLiveSeats = () => {
+    fetch("/api/batches", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.success && Array.isArray(data.batches)) {
+          const map: Record<string, LiveSheetBatch> = {};
+          for (const b of data.batches) {
+            if (b.batchId) map[String(b.batchId).trim()] = b;
+          }
+          setLiveSeatMap(map);
+        }
+      })
+      .catch(() => {
+        // Keep CMS defaults if /api/batches is temporarily unreachable
+      });
+  };
+
+  useEffect(() => {
+    fetchLiveSeats();
+  }, []);
+
   useEffect(() => {
     if (!isOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsOpen(false);
-      }
+      if (e.key === "Escape") setIsOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
+    fetchLiveSeats();
+
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [isOpen]);
 
-  // CMS ON/OFF GUARD: Hide completely if intake is turned off in CMS/config
-  if (!config.intakeOpen) {
+  // Merge live Google Sheet counts & mark batches with vacant <= 0 or isActive === false inactive
+  const activeBatches = config.batches
+    .filter((batch) => batch.isActive !== false && batch.status !== "closed")
+    .map((batch) => {
+      const live = liveSeatMap[batch.batchCode] || liveSeatMap[batch.id];
+      const totalSeats =
+        live && live.totalCapacity > 0 ? Number(live.totalCapacity) : batch.totalSeats;
+      const applied = live ? Number(live.applied || 0) : Number(batch.appliedSeats || 0);
+      const verified = live ? Number(live.verified || 0) : Number(batch.verifiedSeats || 0);
+      const vacant = live
+        ? Math.max(0, Number(live.vacant ?? totalSeats - verified))
+        : Math.max(0, Number(batch.seatsLeft ?? totalSeats - verified));
+
+      return {
+        ...batch,
+        totalSeats,
+        applied,
+        verified,
+        seatsLeft: vacant,
+      };
+    })
+    .filter((batch) => batch.seatsLeft > 0);
+
+  // Auto-hide when CMS intake toggle is false OR when active batches count reaches 0
+  const isCalendarActive = Boolean(config.intakeOpen) && activeBatches.length > 0;
+  if (!isCalendarActive) {
     return null;
   }
 
-  const visibleBatches = config.batches.filter((batch) => {
-    if (batch.status === "closed") return false;
-    if (schoolFilter === "All") return true;
-    return batch.school === schoolFilter;
-  });
+  const visibleBatches = activeBatches.filter((batch) =>
+    schoolFilter === "All" ? true : batch.school === schoolFilter
+  );
 
   const openModal = () => {
     setSelectedBatch(null);
     setBookedSuccess(false);
     setSubmitError(null);
     setIsOpen(true);
-  };
-
-  const handleSelectBatchForBooking = (batch: CourseBatchItem) => {
-    setSelectedBatch(batch);
-    setBookedSuccess(false);
-    setSubmitError(null);
   };
 
   const handleBookingSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -100,39 +140,33 @@ export function FloatingCourseCalendar({
     setSubmitting(true);
     setSubmitError(null);
 
-    const payload = {
-      source: "Floating Course Calendar",
-      sheetTab: config.sheetTabName,
-      submittedAt: new Date().toISOString(),
-      batchId: selectedBatch.id,
-      batchCode: selectedBatch.batchCode,
-      courseTitle: selectedBatch.courseTitle,
-      school: selectedBatch.school,
-      startDate: selectedBatch.startDate,
-      timing: selectedBatch.timing,
-      ...formData,
-    };
-
     try {
       const res = await fetch("/api/batch-booking", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          batchId: selectedBatch.batchCode,
+          courseName: selectedBatch.courseTitle,
+          school: selectedBatch.school,
+          studentName: formData.studentName,
+          phone: formData.phone,
+          whatsapp: formData.whatsapp || formData.phone,
+          email: formData.email,
+          highestEducation: formData.highestEducation,
+          notes: formData.notes,
+        }),
       });
 
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(
-          data.error || "Unable to submit booking right now. Please try again."
-        );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.success === false) {
+        throw new Error(data.error || "Unable to submit booking right now.");
       }
 
       setBookedSuccess(true);
+      fetchLiveSeats();
     } catch (err) {
       setSubmitError(
-        err instanceof Error
-          ? err.message
-          : "Something went wrong. Please try again."
+        err instanceof Error ? err.message : "Something went wrong."
       );
     } finally {
       setSubmitting(false);
@@ -144,17 +178,17 @@ export function FloatingCourseCalendar({
     setBookedSuccess(false);
     setSubmitError(null);
     setFormData({
-      fullName: "",
+      studentName: "",
       phone: "",
+      whatsapp: "",
       email: "",
-      qualification: "Plus Two (+2)",
+      highestEducation: "Plus Two (+2)",
       notes: "",
     });
   };
 
   return (
     <>
-      {/* DRAGGABLE FLOATING TRIGGER BUTTON (Placed right above the bottom-right WhatsApp icon) */}
       <motion.div
         drag
         dragMomentum={false}
@@ -179,8 +213,7 @@ export function FloatingCourseCalendar({
             if (isDraggingRef.current) return;
             openModal();
           }}
-          aria-label="Open Upcoming Batches and Course Calendar (drag to move)"
-          title="Click to view batch calendar or drag to move anywhere"
+          aria-label="Open Upcoming Batches and Course Calendar"
           className="group flex items-center gap-3 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] text-[#F8F7E6] border border-[#84CDA7]/45 pl-3 pr-4 py-2.5 shadow-[0_14px_34px_rgba(7,26,16,0.36)] transition-colors cursor-grab active:cursor-grabbing select-none"
         >
           <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-[#84CDA7] text-[#071A10] shrink-0">
@@ -196,23 +229,20 @@ export function FloatingCourseCalendar({
               {config.buttonLabel}
             </span>
             <span className="block text-[10px] font-bold uppercase tracking-wider text-[#EDD2A2]">
-              {config.buttonBadge}
+              {activeBatches.length} Active {activeBatches.length === 1 ? "Batch" : "Batches"}
             </span>
           </div>
         </motion.button>
       </motion.div>
 
-      {/* COURSE CALENDAR & SEAT RESERVATION MODAL */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             role="dialog"
             aria-modal="true"
-            aria-labelledby="course-calendar-modal-title"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
             onClick={() => setIsOpen(false)}
             className="fixed inset-0 z-50 bg-[#071A10]/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6"
           >
@@ -220,21 +250,16 @@ export function FloatingCourseCalendar({
               initial={{ opacity: 0, y: 28, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 24, scale: 0.98 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-t-3xl sm:rounded-3xl overflow-hidden bg-[#F8F7E6] text-[#152B23] border border-[#C8A065]/45 shadow-2xl"
             >
-              {/* MODAL TOP HEADER (Timber Green) */}
               <div className="bg-[#152B23] text-[#F8F7E6] px-5 sm:px-7 py-5 border-b border-[#84CDA7]/20 flex items-start justify-between gap-4 shrink-0">
                 <div className="space-y-1">
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#1D3A2F] border border-[#84CDA7]/30 text-[10px] font-bold uppercase tracking-wider text-[#84CDA7]">
                     <Sparkles className="w-3 h-3" />
-                    <span>Manjeri Campus • Offline Intake</span>
+                    <span>Campus Intake</span>
                   </div>
-                  <h2
-                    id="course-calendar-modal-title"
-                    className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-[#F8F7E6]"
-                  >
+                  <h2 className="font-heading text-xl sm:text-2xl font-extrabold tracking-tight text-[#F8F7E6]">
                     {selectedBatch
                       ? `Reserve Seat — ${selectedBatch.batchCode}`
                       : config.heading}
@@ -242,7 +267,7 @@ export function FloatingCourseCalendar({
                   <p className="text-xs sm:text-sm text-[#F8F7E6]/75 max-w-xl">
                     {selectedBatch
                       ? `${selectedBatch.courseTitle} • Starts ${selectedBatch.startDate}`
-                      : config.subheading}
+                      : "View upcoming campus intake dates, check remaining seats, and reserve your spot early."}
                   </p>
                 </div>
 
@@ -256,45 +281,36 @@ export function FloatingCourseCalendar({
                 </button>
               </div>
 
-              {/* MODAL BODY */}
               <div className="overflow-y-auto p-5 sm:p-7 space-y-6 flex-1">
                 {!selectedBatch ? (
                   <>
-                    {/* School / Track Filter Pills */}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex flex-wrap items-center gap-2">
-                        {["All", "Technology", "Finance", "Management"].map(
-                          (tab) => {
-                            const active = schoolFilter === tab;
-                            return (
-                              <button
-                                key={tab}
-                                type="button"
-                                onClick={() => setSchoolFilter(tab)}
-                                className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors cursor-pointer ${
-                                  active
-                                    ? "bg-[#152B23] text-[#F8F7E6]"
-                                    : "bg-[#FFFDF7] text-[#152B23] border border-[#C8A065]/40 hover:border-[#152B23]"
-                                }`}
-                              >
-                                {tab === "All" ? "All Tracks" : tab}
-                              </button>
-                            );
-                          }
-                        )}
+                        {["All", "Technology", "Finance", "Management"].map((tab) => (
+                          <button
+                            key={tab}
+                            type="button"
+                            onClick={() => setSchoolFilter(tab)}
+                            className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-bold transition-colors cursor-pointer ${
+                              schoolFilter === tab
+                                ? "bg-[#152B23] text-[#F8F7E6]"
+                                : "bg-[#FFFDF7] text-[#152B23] border border-[#C8A065]/40 hover:border-[#152B23]"
+                            }`}
+                          >
+                            {tab === "All" ? "All Tracks" : tab}
+                          </button>
+                        ))}
                       </div>
-
                       <span className="text-xs font-semibold text-[#152B23]/65">
-                        {visibleBatches.length} upcoming{" "}
+                        {visibleBatches.length} active{" "}
                         {visibleBatches.length === 1 ? "batch" : "batches"}
                       </span>
                     </div>
 
-                    {/* Batch Cards List */}
                     <div className="space-y-4">
                       {visibleBatches.map((batch) => {
-                        const isFillingFast = batch.status === "filling-fast";
-                        const isWaitlist = batch.status === "waitlist";
+                        const isFillingFast =
+                          batch.seatsLeft <= Math.ceil(batch.totalSeats * 0.35);
 
                         return (
                           <div
@@ -302,30 +318,27 @@ export function FloatingCourseCalendar({
                             className="rounded-2xl bg-[#FFFDF7] border border-[#C8A065]/45 hover:border-[#152B23] p-5 shadow-xs transition-all space-y-4"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="px-2.5 py-0.5 rounded-full bg-[#152B23] text-[#84CDA7] font-mono text-[10px] font-bold uppercase tracking-wider">
                                   {batch.batchCode}
                                 </span>
                                 <span className="text-xs font-bold uppercase tracking-wider text-[#A54C2E]">
                                   School of {batch.school}
                                 </span>
+                                <span className="px-2 py-0.5 rounded-full bg-[#F8F7E6] border border-[#C8A065]/35 text-[10px] font-bold text-[#152B23]">
+                                  {batch.mode}
+                                </span>
                               </div>
 
                               <span
                                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-heading font-extrabold ${
-                                  isWaitlist
-                                    ? "bg-[#EDD2A2]/60 text-[#A54C2E]"
-                                    : isFillingFast
+                                  isFillingFast
                                     ? "bg-[#A54C2E] text-[#FFFDF7]"
                                     : "bg-[#84CDA7]/30 text-[#0D5C2F]"
                                 }`}
                               >
                                 <Users className="w-3 h-3" />
-                                <span>
-                                  {isWaitlist
-                                    ? "Waitlist Open"
-                                    : `${batch.seatsLeft} of ${batch.totalSeats} seats left`}
-                                </span>
+                                <span>{batch.seatsLeft} Vacant</span>
                               </span>
                             </div>
 
@@ -334,7 +347,6 @@ export function FloatingCourseCalendar({
                                 <h3 className="font-heading text-lg sm:text-xl font-extrabold text-[#152B23]">
                                   {batch.courseTitle}
                                 </h3>
-
                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#152B23]/80 font-medium">
                                   <span className="inline-flex items-center gap-1.5 font-bold text-[#0D5C2F]">
                                     <CalendarDays className="w-3.5 h-3.5" />
@@ -342,7 +354,7 @@ export function FloatingCourseCalendar({
                                   </span>
                                   <span className="inline-flex items-center gap-1.5">
                                     <Clock className="w-3.5 h-3.5 text-[#A54C2E]" />
-                                    {batch.schedule} ({batch.timing})
+                                    {batch.schedule} • {batch.timing}
                                   </span>
                                   <span className="inline-flex items-center gap-1.5">
                                     <GraduationCap className="w-3.5 h-3.5 text-[#152B23]" />
@@ -353,21 +365,54 @@ export function FloatingCourseCalendar({
 
                               <button
                                 type="button"
-                                onClick={() =>
-                                  handleSelectBatchForBooking(batch)
-                                }
+                                onClick={() => setSelectedBatch(batch)}
                                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] text-[#F8F7E6] font-heading font-extrabold text-xs sm:text-sm shrink-0 transition-colors cursor-pointer"
                               >
-                                <span>
-                                  {isWaitlist ? "Join Waitlist" : "Reserve Seat"}
-                                </span>
+                                <span>Reserve Seat</span>
                                 <ArrowRight className="w-4 h-4 text-[#EDD2A2]" />
                               </button>
                             </div>
 
-                            <div className="pt-3 border-t border-[#C8A065]/25 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#152B23]/75">
+                            {/* Seat Metrics Bar */}
+                            <div className="grid grid-cols-4 gap-2 rounded-xl bg-[#F8F7E6] border border-[#C8A065]/30 p-2.5 text-center">
+                              <div>
+                                <p className="text-[10px] font-bold uppercase text-[#152B23]/60">
+                                  Strength
+                                </p>
+                                <p className="font-heading text-sm font-extrabold">
+                                  {batch.totalSeats}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold uppercase text-[#152B23]/60">
+                                  Applied
+                                </p>
+                                <p className="font-heading text-sm font-extrabold">
+                                  {batch.applied}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold uppercase text-[#0D5C2F]">
+                                  Verified
+                                </p>
+                                <p className="font-heading text-sm font-extrabold text-[#0D5C2F]">
+                                  {batch.verified}
+                                </p>
+                              </div>
+                              <div>
+                                <p className="text-[10px] font-bold uppercase text-[#A54C2E]">
+                                  Vacant
+                                </p>
+                                <p className="font-heading text-sm font-extrabold text-[#A54C2E]">
+                                  {batch.seatsLeft}
+                                </p>
+                              </div>
+                            </div>
+
+                            {/* 2 Course Highlights + Location */}
+                            <div className="pt-2 border-t border-[#C8A065]/25 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#152B23]/75">
                               <div className="flex flex-wrap gap-2">
-                                {batch.highlights.map((hl) => (
+                                {batch.highlights.slice(0, 2).map((hl) => (
                                   <span
                                     key={hl}
                                     className="px-2.5 py-0.5 rounded-md bg-[#F8F7E6] border border-[#C8A065]/30 font-medium"
@@ -378,7 +423,7 @@ export function FloatingCourseCalendar({
                               </div>
                               <span className="inline-flex items-center gap-1 text-[#152B23]/65">
                                 <MapPin className="w-3 h-3 text-[#A54C2E]" />
-                                Manjeri Campus
+                                {batch.campus}
                               </span>
                             </div>
                           </div>
@@ -391,41 +436,29 @@ export function FloatingCourseCalendar({
                     <div className="mx-auto w-14 h-14 rounded-full bg-[#84CDA7] text-[#071A10] flex items-center justify-center">
                       <CheckCircle2 className="w-7 h-7" />
                     </div>
-
-                    <div className="space-y-1.5">
-                      <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#0D5C2F]">
-                        Seat Reservation Logged
-                      </span>
-                      <h3 className="font-heading text-2xl font-extrabold text-[#152B23]">
-                        We’ve Reserved Your Priority Slot!
-                      </h3>
-                      <p className="text-sm text-[#152B23]/80 max-w-md mx-auto leading-relaxed">
-                        Thank you,{" "}
-                        <strong className="text-[#152B23]">
-                          {formData.fullName}
-                        </strong>
-                        . Your seat request for{" "}
-                        <strong className="text-[#0D5C2F]">
-                          {selectedBatch.courseTitle} ({selectedBatch.batchCode})
-                        </strong>{" "}
-                        starting <strong>{selectedBatch.startDate}</strong> has
-                        been recorded. Our Manjeri admissions team will contact
-                        you shortly on <strong>{formData.phone}</strong>.
-                      </p>
-                    </div>
-
+                    <h3 className="font-heading text-2xl font-extrabold text-[#152B23]">
+                      We’ve Reserved Your Priority Slot!
+                    </h3>
+                    <p className="text-sm text-[#152B23]/80 max-w-md mx-auto">
+                      Thank you, <strong>{formData.studentName}</strong>. Your request
+                      for{" "}
+                      <strong>
+                        {selectedBatch.courseTitle} ({selectedBatch.batchCode})
+                      </strong>{" "}
+                      has been logged.
+                    </p>
                     <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
                       <button
                         type="button"
                         onClick={resetFormAndGoBack}
-                        className="px-5 py-2.5 rounded-full bg-[#FFFDF7] border border-[#C8A065]/50 hover:border-[#152B23] text-xs font-heading font-bold text-[#152B23] cursor-pointer"
+                        className="px-5 py-2.5 rounded-full bg-[#FFFDF7] border border-[#C8A065]/50 text-xs font-heading font-bold cursor-pointer"
                       >
                         View Other Batches
                       </button>
                       <button
                         type="button"
                         onClick={() => setIsOpen(false)}
-                        className="px-6 py-2.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] text-xs font-heading font-bold text-[#F8F7E6] cursor-pointer"
+                        className="px-6 py-2.5 rounded-full bg-[#152B23] text-xs font-heading font-bold text-[#F8F7E6] cursor-pointer"
                       >
                         Done
                       </button>
@@ -451,13 +484,11 @@ export function FloatingCourseCalendar({
                           {selectedBatch.courseTitle}
                         </p>
                         <p className="text-xs text-[#F8F7E6]/75 mt-0.5">
-                          Starts {selectedBatch.startDate} •{" "}
-                          {selectedBatch.timing}
+                          Starts {selectedBatch.startDate} • {selectedBatch.timing}
                         </p>
                       </div>
-
                       <span className="px-3 py-1 rounded-full bg-[#EDD2A2] text-[#152B23] text-xs font-heading font-extrabold">
-                        {selectedBatch.seatsLeft} Seats Remaining
+                        {selectedBatch.seatsLeft} Vacant
                       </span>
                     </div>
 
@@ -469,87 +500,76 @@ export function FloatingCourseCalendar({
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label
-                          htmlFor="batch-book-name"
-                          className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                        >
+                        <label className="block font-heading text-xs font-bold mb-1.5">
                           Student Full Name *
                         </label>
                         <input
-                          id="batch-book-name"
                           type="text"
                           required
-                          placeholder="Enter your full name"
-                          value={formData.fullName}
+                          value={formData.studentName}
                           onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              fullName: e.target.value,
-                            })
+                            setFormData({ ...formData, studentName: e.target.value })
                           }
-                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm text-[#152B23] placeholder:text-[#152B23]/40 focus:border-[#0D5C2F] focus:outline-none"
+                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm"
                         />
                       </div>
-
                       <div>
-                        <label
-                          htmlFor="batch-book-phone"
-                          className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                        >
-                          Phone / WhatsApp Number *
+                        <label className="block font-heading text-xs font-bold mb-1.5">
+                          Phone Number *
                         </label>
                         <input
-                          id="batch-book-phone"
                           type="tel"
                           required
-                          placeholder="+91 90000 00000"
                           value={formData.phone}
                           onChange={(e) =>
                             setFormData({ ...formData, phone: e.target.value })
                           }
-                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm text-[#152B23] placeholder:text-[#152B23]/40 focus:border-[#0D5C2F] focus:outline-none"
+                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm"
                         />
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <div>
-                        <label
-                          htmlFor="batch-book-email"
-                          className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                        >
+                        <label className="block font-heading text-xs font-bold mb-1.5">
+                          WhatsApp Number
+                        </label>
+                        <input
+                          type="tel"
+                          value={formData.whatsapp}
+                          onChange={(e) =>
+                            setFormData({ ...formData, whatsapp: e.target.value })
+                          }
+                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-heading text-xs font-bold mb-1.5">
                           Email Address *
                         </label>
                         <input
-                          id="batch-book-email"
                           type="email"
                           required
-                          placeholder="you@example.com"
                           value={formData.email}
                           onChange={(e) =>
                             setFormData({ ...formData, email: e.target.value })
                           }
-                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm text-[#152B23] placeholder:text-[#152B23]/40 focus:border-[#0D5C2F] focus:outline-none"
+                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm"
                         />
                       </div>
-
                       <div>
-                        <label
-                          htmlFor="batch-book-qual"
-                          className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                        >
-                          Highest Qualification
+                        <label className="block font-heading text-xs font-bold mb-1.5">
+                          Highest Education
                         </label>
                         <select
-                          id="batch-book-qual"
-                          value={formData.qualification}
+                          value={formData.highestEducation}
                           onChange={(e) =>
                             setFormData({
                               ...formData,
-                              qualification: e.target.value,
+                              highestEducation: e.target.value,
                             })
                           }
-                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm text-[#152B23] focus:border-[#0D5C2F] focus:outline-none"
+                          className="w-full rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm"
                         >
                           <option value="SSLC (10th)">SSLC (10th)</option>
                           <option value="Plus Two (+2)">Plus Two (+2)</option>
@@ -565,34 +585,24 @@ export function FloatingCourseCalendar({
                     </div>
 
                     <div>
-                      <label
-                        htmlFor="batch-book-notes"
-                        className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                      >
-                        Preferred Campus Visit Day / Questions (Optional)
+                      <label className="block font-heading text-xs font-bold mb-1.5">
+                        Notes (Optional)
                       </label>
                       <textarea
-                        id="batch-book-notes"
                         rows={2}
-                        placeholder="e.g., I'd like to visit the Manjeri campus this Saturday..."
                         value={formData.notes}
                         onChange={(e) =>
                           setFormData({ ...formData, notes: e.target.value })
                         }
-                        className="w-full resize-none rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm text-[#152B23] placeholder:text-[#152B23]/40 focus:border-[#0D5C2F] focus:outline-none"
+                        className="w-full resize-none rounded-xl border border-[#C8A065]/50 bg-[#FFFDF7] px-4 py-3 text-sm"
                       />
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                      <p className="text-[11px] text-[#152B23]/65">
-                        No online payment required now. Our counsellor confirms
-                        your seat after campus verification.
-                      </p>
-
+                    <div className="flex justify-end">
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] disabled:opacity-60 text-[#F8F7E6] font-heading font-extrabold text-xs sm:text-sm shrink-0 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#152B23] hover:bg-[#0D5C2F] disabled:opacity-60 text-[#F8F7E6] font-heading font-extrabold text-xs sm:text-sm cursor-pointer"
                       >
                         {submitting ? (
                           <>

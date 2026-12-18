@@ -49,11 +49,12 @@ export async function POST(request: Request) {
       school: String(doc?.school || "").trim(),
       courseName: String(doc?.courseName || "").trim(),
       startDate: String(doc?.startDate || "").trim(),
-      durationMonths: Number(doc?.durationMonths || 0),
+      duration: String(doc?.duration || doc?.durationMonths || "").trim(),
       daysAndTiming,
       deliveryType: String(doc?.deliveryType || "Offline").trim(),
       location: String(doc?.location || "").trim(),
       totalCapacity: Number(doc?.totalCapacity || 0),
+      isActive: doc?.isActive !== false,
     };
 
     const res = await fetch(webhookUrl, {

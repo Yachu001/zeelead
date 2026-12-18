@@ -6,15 +6,21 @@ import { Footer } from "@/components/layout/Footer";
 import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import FloatingCourseCalendar from "@/components/layout/FloatingCourseCalendar";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
+import type { CourseCalendarConfig } from "@/data/courseCalendarData";
 
-export function LayoutShell({ children }: { children: React.ReactNode }) {
+export function LayoutShell({
+  children,
+  calendarConfig,
+}: {
+  children: React.ReactNode;
+  calendarConfig?: CourseCalendarConfig;
+}) {
   const pathname = usePathname();
   const isStudio = pathname?.startsWith("/studio");
 
   if (isStudio) {
     return (
       <div className="min-h-screen w-full overflow-x-clip">
-        {/* Adjust -mt-3 / -mt-4 / -mt-6 to control how much of Studio's top bar is tucked */}
         <div className="-mt-3">{children}</div>
       </div>
     );
@@ -26,7 +32,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
       <Navbar />
       <main className="flex-1 -mt-16">{children}</main>
       <FloatingWhatsApp />
-      <FloatingCourseCalendar />
+      <FloatingCourseCalendar config={calendarConfig} />
       <Footer />
     </>
   );

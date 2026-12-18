@@ -22,12 +22,13 @@ export interface SanityCourseBatchDoc {
   school: "Technology" | "Finance" | "Management";
   courseName: string;
   startDate?: string;
-  durationMonths?: number;
+  duration?: string;
   weeklyDays?: string;
   timing?: string;
   deliveryType?: "Offline" | "Online" | "Hybrid";
   location?: string;
   totalCapacity: number;
+  highlights?: string[];
   isActive?: boolean;
 }
 
@@ -92,7 +93,7 @@ export async function fetchSiteSettings(): Promise<SanitySiteSettings | null> {
     return await sanityClient.fetch(
       `*[_type == "siteSettings"][0]`,
       {},
-      { next: { revalidate: 30 } }
+      { cache: "no-store" }
     );
   } catch {
     return null;
@@ -105,7 +106,7 @@ export async function fetchActiveBatches(): Promise<SanityCourseBatchDoc[]> {
     return await sanityClient.fetch(
       `*[_type == "courseBatch" && isActive != false] | order(startDate asc)`,
       {},
-      { next: { revalidate: 30 } }
+      { cache: "no-store" }
     );
   } catch {
     return [];
