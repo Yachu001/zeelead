@@ -1,12 +1,15 @@
-import CareersSection from'@/components/careers/CareersSection'
-import React from 'react'
+import CareersSection from "@/components/careers/CareersSection";
+import { fetchOpenJobs } from "@/lib/sanity/queries";
 
-function page() {
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export default async function CareersPage() {
+  const jobs = await fetchOpenJobs();
+
   return (
     <div>
-        <CareersSection />
+      <CareersSection jobs={jobs} />
     </div>
-  )
+  );
 }
-
-export default page

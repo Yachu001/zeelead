@@ -9,11 +9,17 @@ export interface SanitySiteSettings {
   whatsapp?: string;
   email?: string;
   address?: string;
+  mapUrl?: string;
   mapEmbedUrl?: string;
+  workingDays?: string;
+  workingHours?: string;
+  saturdayHours?: string;
+  sundayNote?: string;
   instagram?: string;
   linkedin?: string;
   youtube?: string;
   facebook?: string;
+  xUrl?: string;
 }
 
 export interface SanityCourseBatchDoc {
@@ -46,15 +52,23 @@ export interface SanityJobOpening {
   isOpen?: boolean;
 }
 
+export type TeamDepartment = "Tech" | "Finance" | "Management" | "Others";
+
 export interface SanityTeamMember {
   _id: string;
   name: string;
+  title?: string;
   role?: string;
-  department?: string;
+  department?: TeamDepartment | string;
+  expertise?: string[];
   experience?: string;
+  qualification?: string;
   bio?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  image?: any;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   photo?: any;
+  priority?: number;
   showOnHome?: boolean;
   showOnAbout?: boolean;
   mentorTracks?: string[];
@@ -65,13 +79,16 @@ export interface SanityBlogPost {
   _id: string;
   title: string;
   slug?: { current?: string };
-  category?: string;
+  category?: "career" | "insights" | "news" | string;
   categoryLabel?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   coverImage?: any;
   excerpt?: string;
+  readMinutes?: number;
   readTime?: string;
   publishedAt?: string;
+  authorName?: string;
+  authorRole?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   body?: any[];
 }
@@ -82,9 +99,12 @@ export interface SanityGalleryItem {
   subtitle?: string;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   image?: any;
-  categoryId?: string;
+  categoryId?: "infrastructure" | "events" | "festivals" | "campus-life" | string;
+  categoryOrder?: number;
+  isVisible?: boolean;
   featured?: boolean;
   order?: number;
+  _createdAt?: string;
 }
 
 export async function fetchSiteSettings(): Promise<SanitySiteSettings | null> {
@@ -119,7 +139,7 @@ export async function fetchOpenJobs(): Promise<SanityJobOpening[]> {
     return await sanityClient.fetch(
       `*[_type == "jobOpening" && isOpen != false] | order(_createdAt desc)`,
       {},
-      { next: { revalidate: 30 } }
+      { cache: "no-store" }
     );
   } catch {
     return [];
@@ -130,9 +150,9 @@ export async function fetchTeamMembers(): Promise<SanityTeamMember[]> {
   if (!isSanityConfigured || !sanityClient) return [];
   try {
     return await sanityClient.fetch(
-      `*[_type == "teamMember"] | order(order asc, _createdAt asc)`,
+      `*[_type == "teamMember"] | order(coalesce(priority, 0) desc, coalesce(order, 999) asc, _createdAt asc)`,
       {},
-      { next: { revalidate: 30 } }
+      { cache: "no-store" }
     );
   } catch {
     return [];
@@ -145,10 +165,25 @@ export async function fetchBlogPosts(): Promise<SanityBlogPost[]> {
     return await sanityClient.fetch(
       `*[_type == "blogPost"] | order(publishedAt desc, _createdAt desc)`,
       {},
-      { next: { revalidate: 30 } }
+      { cache: "no-store" }
     );
   } catch {
     return [];
+  }
+}
+
+export async function fetchBlogPostBySlug(
+  slug: string
+): Promise<SanityBlogPost | null> {
+  if (!isSanityConfigured || !sanityClient || !slug) return null;
+  try {
+    return await sanityClient.fetch(
+      `*[_type == "blogPost" && slug.current == $slug][0]`,
+      { slug },
+      { cache: "no-store" }
+    );
+  } catch {
+    return null;
   }
 }
 
@@ -156,9 +191,9 @@ export async function fetchGalleryItems(): Promise<SanityGalleryItem[]> {
   if (!isSanityConfigured || !sanityClient) return [];
   try {
     return await sanityClient.fetch(
-      `*[_type == "galleryItem"] | order(order asc, _createdAt desc)`,
+      `*[_type == "galleryItem" && isVisible != false] | order(coalesce(categoryOrder, order, 999) asc, _createdAt desc)`,
       {},
-      { next: { revalidate: 30 } }
+      { cache: "no-store" }
     );
   } catch {
     return [];

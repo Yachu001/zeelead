@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -11,11 +11,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Expand,
+  ImageOff,
   MapPin,
   Sparkles,
   Users,
   X,
 } from "lucide-react";
+import { urlFor } from "@/lib/sanity/image";
+import type { SanityGalleryItem } from "@/lib/sanity/queries";
 
 export interface GalleryPhotoItem {
   id: string;
@@ -39,6 +42,38 @@ export interface GalleryCategorySection {
     featured?: boolean;
   }[];
 }
+
+const CATEGORY_META: {
+  id: "infrastructure" | "events" | "festivals" | "campus-life";
+  name: string;
+  tag: string;
+  intro: string;
+}[] = [
+  {
+    id: "infrastructure",
+    name: "Infrastructure",
+    tag: "01 • Learning Spaces",
+    intro: "Classrooms and labs where you practise every day",
+  },
+  {
+    id: "events",
+    name: "Events",
+    tag: "02 • Campus Programmes",
+    intro: "Workshops, seminars and student programmes",
+  },
+  {
+    id: "festivals",
+    name: "Festivals",
+    tag: "03 • Cultural Harmony",
+    intro: "Celebrating together through the year",
+  },
+  {
+    id: "campus-life",
+    name: "Campus life",
+    tag: "04 • Everyday Moments",
+    intro: "Sports, clubs and everyday moments",
+  },
+];
 
 // Replace `src` values with your local paths inside `public/images/gallery/...`
 const GALLERY_SECTIONS: GalleryCategorySection[] = [
@@ -183,27 +218,102 @@ const CATEGORY_ICONS: Record<string, typeof Building2> = {
   "campus-life": Users,
 };
 
-export function CampusGallery() {
+function resolveGalleryImageUrl(source: unknown): string {
+  if (!source) return "";
+  if (typeof source === "string") return source;
+  try {
+    return urlFor(source)?.width(1400).height(1050).url() || "";
+  } catch {
+    return "";
+  }
+}
+
+function normalizeCategoryId(raw?: string): string {
+  const normalized = (raw || "").trim().toLowerCase().replace(/\s+/g, "-");
+  if (normalized === "campuslife" || normalized === "campus_life") {
+    return "campus-life";
+  }
+  return normalized || "infrastructure";
+}
+
+function buildSectionsFromCmsItems(
+  items: SanityGalleryItem[]
+): GalleryCategorySection[] {
+  const visibleItems = items.filter((item) => item.isVisible !== false);
+
+  return CATEGORY_META.map((meta) => {
+    const matching = visibleItems
+      .filter((item) => normalizeCategoryId(item.categoryId) === meta.id)
+      .sort((a, b) => {
+        const orderA =
+          typeof a.categoryOrder === "number"
+            ? a.categoryOrder
+            : typeof a.order === "number"
+              ? a.order
+              : 999;
+        const orderB =
+          typeof b.categoryOrder === "number"
+            ? b.categoryOrder
+            : typeof b.order === "number"
+              ? b.order
+              : 999;
+        if (orderA !== orderB) return orderA - orderB;
+        return (b._createdAt || "").localeCompare(a._createdAt || "");
+      });
+
+    return {
+      id: meta.id,
+      name: meta.name,
+      tag: meta.tag,
+      intro: meta.intro,
+      photos: matching
+        .map((doc) => ({
+          caption: doc.caption?.trim() || "Campus Moment",
+          subtitle: doc.subtitle?.trim() || undefined,
+          src: resolveGalleryImageUrl(doc.image),
+          featured: Boolean(doc.featured),
+        }))
+        .filter((p) => Boolean(p.src)),
+    };
+  });
+}
+
+export interface CampusGalleryProps {
+  items?: SanityGalleryItem[];
+  sections?: GalleryCategorySection[];
+}
+
+export function CampusGallery({ items, sections }: CampusGalleryProps) {
   const [activeFilter, setActiveFilter] = useState<string>("all");
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
+  const gallerySections: GalleryCategorySection[] = useMemo(() => {
+    if (sections) return sections;
+    if (items !== undefined) return buildSectionsFromCmsItems(items);
+    return GALLERY_SECTIONS;
+  }, [items, sections]);
+
   // Flatten all items for unified lightbox next/prev navigation
-  const allPhotos: GalleryPhotoItem[] = GALLERY_SECTIONS.flatMap((section) =>
-    section.photos.map((photo, idx) => ({
-      id: `${section.id}-${idx}`,
-      caption: photo.caption,
-      subtitle: photo.subtitle,
-      src: photo.src,
-      categoryId: section.id,
-      categoryName: section.name,
-      featured: photo.featured,
-    }))
+  const allPhotos: GalleryPhotoItem[] = useMemo(
+    () =>
+      gallerySections.flatMap((section) =>
+        section.photos.map((photo, idx) => ({
+          id: `${section.id}-${idx}`,
+          caption: photo.caption,
+          subtitle: photo.subtitle,
+          src: photo.src,
+          categoryId: section.id,
+          categoryName: section.name,
+          featured: photo.featured,
+        }))
+      ),
+    [gallerySections]
   );
 
   const visibleSections =
     activeFilter === "all"
-      ? GALLERY_SECTIONS
-      : GALLERY_SECTIONS.filter((sec) => sec.id === activeFilter);
+      ? gallerySections
+      : gallerySections.filter((sec) => sec.id === activeFilter);
 
   const openLightbox = (categoryId: string, caption: string) => {
     const foundIdx = allPhotos.findIndex(
@@ -216,13 +326,17 @@ export function CampusGallery() {
 
   const showPrev = useCallback(() => {
     setLightboxIndex((prev) =>
-      prev === null ? null : (prev - 1 + allPhotos.length) % allPhotos.length
+      prev === null || allPhotos.length === 0
+        ? null
+        : (prev - 1 + allPhotos.length) % allPhotos.length
     );
   }, [allPhotos.length]);
 
   const showNext = useCallback(() => {
     setLightboxIndex((prev) =>
-      prev === null ? null : (prev + 1) % allPhotos.length
+      prev === null || allPhotos.length === 0
+        ? null
+        : (prev + 1) % allPhotos.length
     );
   }, [allPhotos.length]);
 
@@ -404,7 +518,7 @@ export function CampusGallery() {
               All Moments ({allPhotos.length})
             </button>
 
-            {GALLERY_SECTIONS.map((section) => {
+            {gallerySections.map((section) => {
               const Icon = CATEGORY_ICONS[section.id] || Building2;
               const isSelected = activeFilter === section.id;
 
@@ -485,71 +599,84 @@ export function CampusGallery() {
                 </span>
               </div>
 
-              {/* Bento-Enhanced Photo Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-                {section.photos.map((photo, idx) => {
-                  const isFeatured =
-                    Boolean(photo.featured) && section.photos.length >= 4;
+              {section.photos.length === 0 ? (
+                <div className="rounded-3xl bg-[#FFFDF7] border border-[#C8A065]/40 px-6 py-12 text-center space-y-2">
+                  <div className="mx-auto w-11 h-11 rounded-2xl bg-[#152B23]/5 border border-[#C8A065]/35 flex items-center justify-center text-[#A54C2E]">
+                    <ImageOff className="w-5 h-5" />
+                  </div>
+                  <p className="font-heading text-base sm:text-lg font-extrabold text-[#152B23]">
+                    Currently no images available in this category
+                  </p>
+                  <p className="text-xs sm:text-sm text-[#152B23]/70">
+                    Check back soon or switch to another campus category above.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                  {section.photos.map((photo, idx) => {
+                    const isFeatured =
+                      Boolean(photo.featured) && section.photos.length >= 4;
 
-                  return (
-                    <motion.button
-                      key={`${section.id}-${photo.caption}`}
-                      type="button"
-                      initial={{ opacity: 0, y: 16 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, amount: 0.2 }}
-                      transition={{
-                        duration: 0.45,
-                        delay: Math.min(idx * 0.06, 0.24),
-                        ease: [0.22, 1, 0.36, 1],
-                      }}
-                      onClick={() => openLightbox(section.id, photo.caption)}
-                      className={`group relative text-left rounded-3xl overflow-hidden bg-[#FFFDF7] border border-[#C8A065]/35 hover:border-[#152B23] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer ${
-                        isFeatured ? "sm:col-span-2 lg:col-span-2" : ""
-                      }`}
-                    >
-                      {/* Photo Container */}
-                      <div
-                        className={`relative w-full overflow-hidden bg-[#152B23] ${
-                          isFeatured ? "aspect-[16/9]" : "aspect-[4/3]"
+                    return (
+                      <motion.button
+                        key={`${section.id}-${photo.caption}-${idx}`}
+                        type="button"
+                        initial={{ opacity: 0, y: 16 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{
+                          duration: 0.45,
+                          delay: Math.min(idx * 0.06, 0.24),
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        onClick={() => openLightbox(section.id, photo.caption)}
+                        className={`group relative text-left rounded-3xl overflow-hidden bg-[#FFFDF7] border border-[#C8A065]/35 hover:border-[#152B23] shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer ${
+                          isFeatured ? "sm:col-span-2 lg:col-span-2" : ""
                         }`}
                       >
-                        <img
-                          src={photo.src}
-                          alt={photo.caption}
-                          loading="lazy"
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-                        />
+                        {/* Photo Container */}
+                        <div
+                          className={`relative w-full overflow-hidden bg-[#152B23] ${
+                            isFeatured ? "aspect-[16/9]" : "aspect-[4/3]"
+                          }`}
+                        >
+                          <img
+                            src={photo.src}
+                            alt={photo.caption}
+                            loading="lazy"
+                            className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+                          />
 
-                        {/* Hover Dark Gradient + Expand Pill */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#152B23]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                          {/* Hover Dark Gradient + Expand Pill */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#152B23]/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                        <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#152B23]/80 backdrop-blur-md border border-[#F8F7E6]/20 text-[#F8F7E6] flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
-                          <Expand className="w-4 h-4" />
-                        </span>
-                      </div>
-
-                      {/* Caption Bar */}
-                      <div className="p-4 sm:p-5 flex items-center justify-between gap-3 bg-[#FFFDF7]">
-                        <div className="min-w-0">
-                          <h3 className="font-heading text-base sm:text-lg font-extrabold text-[#152B23] group-hover:text-[#A54C2E] transition-colors truncate">
-                            {photo.caption}
-                          </h3>
-                          {photo.subtitle && (
-                            <p className="text-xs text-[#152B23]/70 mt-0.5 truncate">
-                              {photo.subtitle}
-                            </p>
-                          )}
+                          <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#152B23]/80 backdrop-blur-md border border-[#F8F7E6]/20 text-[#F8F7E6] flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-1 group-hover:translate-y-0 transition-all duration-300">
+                            <Expand className="w-4 h-4" />
+                          </span>
                         </div>
 
-                        <span className="w-8 h-8 rounded-full bg-[#F8F7E6] group-hover:bg-[#152B23] text-[#152B23] group-hover:text-[#84CDA7] flex items-center justify-center shrink-0 transition-colors">
-                          <ArrowUpRight className="w-4 h-4" />
-                        </span>
-                      </div>
-                    </motion.button>
-                  );
-                })}
-              </div>
+                        {/* Caption Bar */}
+                        <div className="p-4 sm:p-5 flex items-center justify-between gap-3 bg-[#FFFDF7]">
+                          <div className="min-w-0">
+                            <h3 className="font-heading text-base sm:text-lg font-extrabold text-[#152B23] group-hover:text-[#A54C2E] transition-colors truncate">
+                              {photo.caption}
+                            </h3>
+                            {photo.subtitle && (
+                              <p className="text-xs text-[#152B23]/70 mt-0.5 truncate">
+                                {photo.subtitle}
+                              </p>
+                            )}
+                          </div>
+
+                          <span className="w-8 h-8 rounded-full bg-[#F8F7E6] group-hover:bg-[#152B23] text-[#152B23] group-hover:text-[#84CDA7] flex items-center justify-center shrink-0 transition-colors">
+                            <ArrowUpRight className="w-4 h-4" />
+                          </span>
+                        </div>
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              )}
             </section>
           );
         })}

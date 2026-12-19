@@ -3,142 +3,13 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus, Sparkles, Briefcase } from "lucide-react";
+import type { ResolvedTeamMember } from "@/lib/teamMembers";
 
-export interface AboutTeamMember {
-  id: string;
-  name: string;
-  role: string;
-  focus: string;
-  experience: string;
-  bio: string;
-  avatar: string;
-}
-
-const DEFAULT_ABOUT_TEAM: AboutTeamMember[] = [
-  {
-    id: "arjun-nair",
-    name: "Arjun Nair",
-    role: "Lead Hardware & Diagnostics",
-    focus: "Mobile & Laptop Service",
-    experience: "8+ Years Experience",
-    bio: "Guides learners through hands-on bench diagnostics, schematic reading, and practical device repair workflows.",
-    avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "meera-menon",
-    name: "Meera Menon",
-    role: "Finance & Accounting Lead",
-    focus: "Corporate Finance",
-    experience: "7+ Years Experience",
-    bio: "Shapes practical accounting modules, real ledger exercises, and structured financial reporting habits.",
-    avatar:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "rohan-das",
-    name: "Rohan Das",
-    role: "Operations & Administration",
-    focus: "Management & Admin",
-    experience: "6+ Years Experience",
-    bio: "Builds day-to-day operational clarity, workplace coordination skills, and structured administrative discipline.",
-    avatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "fathima-sherin",
-    name: "Fathima Sherin",
-    role: "Curriculum & Lab Design",
-    focus: "Practical Labs",
-    experience: "5+ Years Experience",
-    bio: "Crafts milestone-driven lab checklists and guided review sessions so learners progress with confidence.",
-    avatar:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "karthik-pillai",
-    name: "Karthik Pillai",
-    role: "Career Readiness Mentor",
-    focus: "Career Guidance",
-    experience: "6+ Years Experience",
-    bio: "Prepares trainees for practical assessments, clear workplace communication, and career transitions.",
-    avatar:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "ananya-krishnan",
-    name: "Ananya Krishnan",
-    role: "Systems & Workflow Specialist",
-    focus: "Hybrid & Digital Tools",
-    experience: "5+ Years Experience",
-    bio: "Supports structured documentation, progress tracking systems, and practical lab workflows.",
-    avatar:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "salman-faris",
-    name: "Salman Faris",
-    role: "Technical Lab Instructor",
-    focus: "Hardware Bench",
-    experience: "7+ Years Experience",
-    bio: "Helps learners master safe tool handling, component testing, and step-by-step fault isolation.",
-    avatar:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "divya-joseph",
-    name: "Divya Joseph",
-    role: "Student Success Lead",
-    focus: "Learner Support",
-    experience: "6+ Years Experience",
-    bio: "Provides individualized check-ins and helps every student stay aligned with their goals.",
-    avatar:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "vishnu-varma",
-    name: "Vishnu Varma",
-    role: "Diagnostics & Schematics Trainer",
-    focus: "Mobile & Laptop Service",
-    experience: "5+ Years Experience",
-    bio: "Focuses on board-level inspection, power rail tracing, and real-world repair accuracy.",
-    avatar:
-      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "sneha-nair",
-    name: "Sneha Nair",
-    role: "Taxation & Compliance Mentor",
-    focus: "Corporate Finance",
-    experience: "6+ Years Experience",
-    bio: "Guides learners through practical compliance workflows, reconciliation, and reporting basics.",
-    avatar:
-      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "adil-rahman",
-    name: "Adil Rahman",
-    role: "Campus Operations Coordinator",
-    focus: "Management & Admin",
-    experience: "4+ Years Experience",
-    bio: "Coordinates lab schedules, batch readiness, and smooth daily campus operations.",
-    avatar:
-      "https://images.unsplash.com/photo-1463453091185-61582044d556?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "nivedha-menon",
-    name: "Nivedha Menon",
-    role: "Skill Assessment Coach",
-    focus: "Practical Labs",
-    experience: "5+ Years Experience",
-    bio: "Evaluates hands-on lab work and helps trainees build strong portfolio-ready execution.",
-    avatar:
-      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=85",
-  },
-];
+const FALLBACK_AVATAR =
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=85";
 
 export interface AboutTeamSectionProps {
-  members?: AboutTeamMember[];
+  members?: ResolvedTeamMember[];
   eyebrow?: string;
   title?: string;
   highlight?: string;
@@ -146,7 +17,7 @@ export interface AboutTeamSectionProps {
 }
 
 export function AboutTeamSection({
-  members = DEFAULT_ABOUT_TEAM,
+  members = [],
   eyebrow = "People Behind Zeelead",
   title = "Guided by",
   highlight = "Dedicated Builders",
@@ -205,6 +76,14 @@ export function AboutTeamSection({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {members.map((member, index) => {
             const isMobileOpen = openMobileId === member.id;
+            const roleLabel = member.title || "Team Member";
+            const experienceLabel = member.experience || member.department;
+            const bioText =
+              member.bio ||
+              (member.expertise.length > 0
+                ? member.expertise.join(" • ")
+                : member.qualification) ||
+              "";
 
             return (
               <motion.article
@@ -225,7 +104,7 @@ export function AboutTeamSection({
               >
                 {/* Portrait: Black & white by default -> Color on Plus open (small screen) or Hover (sm+) */}
                 <img
-                  src={member.avatar}
+                  src={member.imageUrl || FALLBACK_AVATAR}
                   alt={member.name}
                   className={`w-full h-full object-cover object-top contrast-110 transition-all duration-500 ${
                     isMobileOpen
@@ -257,9 +136,7 @@ export function AboutTeamSection({
                   />
                 </button>
 
-                {/* Bottom-to-Mid Dark Gradient Overlay:
-                    - Small screen (< sm): controlled by Plus button click (isMobileOpen)
-                    - sm and up: controlled by hover (sm:group-hover:opacity-100) */}
+                {/* Bottom-to-Mid Dark Gradient Overlay */}
                 <div
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-x-0 bottom-0 h-[62%] sm:h-[56%] bg-gradient-to-t from-[#071A10] via-[#071A10]/92 to-transparent transition-opacity duration-350 ${
@@ -282,12 +159,12 @@ export function AboutTeamSection({
                       {member.name}
                     </h3>
                     <p className="text-[11px] sm:text-xs font-semibold text-[#EDD2A2] truncate">
-                      {member.role}
+                      {roleLabel}
                     </p>
                   </div>
                 </div>
 
-                {/* Expanded Content (Moves Up With Experience & Description on Plus Click for < sm, or Hover for sm+) */}
+                {/* Expanded Content */}
                 <div
                   className={`pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-5 z-20 transition-all duration-350 ease-out space-y-1.5 sm:space-y-2 ${
                     isMobileOpen
@@ -300,19 +177,23 @@ export function AboutTeamSection({
                       {member.name}
                     </h3>
                     <p className="text-[10px] sm:text-xs font-semibold text-[#EDD2A2] truncate">
-                      {member.role}
+                      {roleLabel}
                     </p>
                   </div>
 
                   <div className="pt-1.5 sm:pt-2 border-t border-[#84CDA7]/25 space-y-1 sm:space-y-1.5">
-                    <div className="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#84CDA7]">
-                      <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                      <span className="truncate">{member.experience}</span>
-                    </div>
+                    {experienceLabel && (
+                      <div className="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#84CDA7]">
+                        <Briefcase className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                        <span className="truncate">{experienceLabel}</span>
+                      </div>
+                    )}
 
-                    <p className="text-[10.5px] sm:text-xs text-[#F8F7E6]/90 leading-snug sm:leading-relaxed line-clamp-3">
-                      {member.bio}
-                    </p>
+                    {bioText && (
+                      <p className="text-[10.5px] sm:text-xs text-[#F8F7E6]/90 leading-snug sm:leading-relaxed line-clamp-3">
+                        {bioText}
+                      </p>
+                    )}
                   </div>
                 </div>
               </motion.article>

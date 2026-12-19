@@ -2,14 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
-
-export interface FinMentorIdItem {
-  name: string;
-  role: string;
-  photo: string;
-  experience: string;
-  expertise: string[];
-}
+import type { ResolvedTeamMember } from "@/lib/teamMembers";
 
 export interface FinMentorsProps {
   title?: string;
@@ -17,39 +10,92 @@ export interface FinMentorsProps {
   logoSrc?: string;
   address?: string;
   pincode?: string;
-  mentors?: FinMentorIdItem[];
+  cmsMentors?: ResolvedTeamMember[];
 }
 
-const DEFAULT_FIN_MENTORS: FinMentorIdItem[] = [
+const SHADOW_BACKDROPS = [
   {
-    name: "Rahul Nair",
-    role: "Senior Accounts Mentor",
-    photo: "/images/mentors/mentor-1.webp",
-    experience: "12+ years",
-    expertise: ["Tally Prime", "Zoho Books", "Bookkeeping"],
+    bg: "linear-gradient(165deg, #152b23 0%, #0d5c2f 55%, #071a10 100%)",
+    fg: "#84cda7",
+    ghost: "rgba(248, 247, 230, 0.14)",
   },
   {
-    name: "Anitha Joseph",
-    role: "GST & Taxation Mentor",
-    photo: "/images/mentors/mentor-2-cutout.webp",
-    experience: "9+ years",
-    expertise: ["GST Returns", "TDS", "Income Tax"],
+    bg: "linear-gradient(165deg, #0d5c2f 0%, #152b23 60%, #071a10 100%)",
+    fg: "#edd2a2",
+    ghost: "rgba(132, 205, 167, 0.16)",
   },
   {
-    name: "Suresh Kumar",
-    role: "MIS & Excel Mentor",
-    photo: "/images/mentors/mentor-4.webp",
-    experience: "8+ years",
-    expertise: ["Excel MIS", "Dashboards", "Modeling"],
+    bg: "linear-gradient(165deg, #1b3b2f 0%, #152b23 55%, #071a10 100%)",
+    fg: "#f8f7e6",
+    ghost: "rgba(237, 210, 162, 0.14)",
   },
   {
-    name: "Fathima Rahman",
-    role: "Audit & Compliance Mentor",
-    photo: "/images/mentors/mentor-3.webp",
-    experience: "10+ years",
-    expertise: ["Audit", "Reconciliation", "Reporting"],
+    bg: "linear-gradient(165deg, #071a10 0%, #152b23 55%, #0d5c2f 100%)",
+    fg: "#84cda7",
+    ghost: "rgba(200, 160, 101, 0.16)",
   },
 ];
+
+function ShadowProfilePortrait({ name, index }: { name: string; index: number }) {
+  const tone = SHADOW_BACKDROPS[index % SHADOW_BACKDROPS.length];
+  const initials = name
+    .split(" ")
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  return (
+    <div
+      aria-hidden="true"
+      className="fm-photo fm-shadow-profile"
+      style={{
+        background: tone.bg,
+        width: "92%",
+        height: "92%",
+        borderRadius: "20px",
+        position: "relative",
+        overflow: "hidden",
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "center",
+      }}
+    >
+      <span
+        style={{
+          position: "absolute",
+          top: "26%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          fontSize: "4.5rem",
+          fontWeight: 900,
+          lineHeight: 1,
+          color: tone.ghost,
+          userSelect: "none",
+        }}
+      >
+        {initials || "ZM"}
+      </span>
+      <svg
+        viewBox="0 0 100 100"
+        style={{
+          width: "82%",
+          height: "82%",
+          color: tone.fg,
+          filter: "drop-shadow(0 -6px 16px rgba(0, 0, 0, 0.45))",
+        }}
+      >
+        <circle cx="50" cy="34" r="16" fill="currentColor" opacity="0.88" />
+        <path
+          d="M10 100 C10 70 30 60 50 60 C70 60 90 70 90 100 Z"
+          fill="currentColor"
+          opacity="0.88"
+        />
+      </svg>
+    </div>
+  );
+}
 
 const CSS = `
 .fm {
@@ -245,7 +291,6 @@ const CSS = `
   transition: box-shadow 0.35s ease, border-color 0.35s ease, opacity 0.45s ease;
 }
 
-/* Small screen (< 768px): click toggles flip; only one item flipped at a time */
 @media (max-width: 767.98px) {
   .fm-card.is-flipped {
     transform: translateY(-6px);
@@ -265,7 +310,6 @@ const CSS = `
   }
 }
 
-/* Big screen (>= 768px): flip only on hover; returns to normal on hover exit */
 @media (min-width: 768px) and (hover: hover) {
   .fm-card:hover {
     transform: translateY(-6px);
@@ -535,73 +579,6 @@ const CSS = `
   border-radius: 999px;
   background: linear-gradient(90deg, #84cda7 0%, #edd2a2 100%);
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .fm-reveal {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .fm-card,
-  .fm-card:hover,
-  .fm-card.is-flipped {
-    transform: none;
-    transition: none;
-  }
-
-  .fm-card-inner,
-  .fm-card:hover .fm-card-inner,
-  .fm-card.is-flipped .fm-card-inner {
-    transform: none;
-    transition: none;
-  }
-
-  .fm-face,
-  .fm-card:hover .fm-face,
-  .fm-card.is-flipped .fm-face {
-    transition: opacity 0.35s ease;
-  }
-
-  .fm-face-front {
-    opacity: 1;
-  }
-
-  .fm-face-back {
-    opacity: 0;
-    transform: rotateY(0deg);
-    z-index: 3;
-    pointer-events: none;
-  }
-
-  @media (max-width: 767.98px) {
-    .fm-card.is-flipped .fm-face-front {
-      opacity: 0;
-    }
-
-    .fm-card.is-flipped .fm-face-back {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
-
-  @media (min-width: 768px) and (hover: hover) {
-    .fm-card:hover .fm-face-front {
-      opacity: 0;
-    }
-
-    .fm-card:hover .fm-face-back {
-      opacity: 1;
-      pointer-events: auto;
-    }
-  }
-
-  .fm-photo,
-  .fm-card:hover .fm-photo {
-    transform: none;
-    transition: none;
-  }
-}
 `;
 
 export function FinMentors({
@@ -610,13 +587,14 @@ export function FinMentors({
   logoSrc = "/images/logo.png",
   address = "JSS Building, CH Baypass, Junction, Manjeri, Malappuram",
   pincode = "",
-  mentors = DEFAULT_FIN_MENTORS,
+  cmsMentors = [],
 }: FinMentorsProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
   const [activeMobileIndex, setActiveMobileIndex] = useState<number | null>(null);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
   const [logoFailed, setLogoFailed] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setLogoFailed(false);
@@ -662,6 +640,9 @@ export function FinMentors({
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  const items = cmsMentors.slice(0, 4);
+  if (items.length === 0) return null;
 
   const handleCardClick = (index: number) => {
     if (!isSmallScreen) return;
@@ -744,13 +725,21 @@ export function FinMentors({
         </header>
 
         <div className="fm-cards">
-          {mentors.slice(0, 4).map((mentor, index) => {
+          {items.map((mentor, index) => {
             const isFlipped = isSmallScreen && activeMobileIndex === index;
             const delayMs = index * 110;
+            const roleLabel = mentor.title || mentor.department || "Finance Mentor";
+            const experienceLabel = mentor.experience || "Campus Faculty";
+            const expertiseTags =
+              mentor.expertise.length > 0
+                ? mentor.expertise.slice(0, 3)
+                : [mentor.department || "Finance"];
+            const showImage =
+              Boolean(mentor.imageUrl) && !failedImages[mentor.id];
 
             return (
               <div
-                key={`${mentor.name}-${index}`}
+                key={mentor.id}
                 style={{ "--fm-delay": `${delayMs}ms` } as CSSProperties}
                 className={`fm-reveal ${visible ? "is-visible" : ""}`}
               >
@@ -758,7 +747,7 @@ export function FinMentors({
                   role={isSmallScreen ? "button" : undefined}
                   tabIndex={isSmallScreen ? 0 : undefined}
                   aria-pressed={isSmallScreen ? isFlipped : undefined}
-                  aria-label={`Mentor ${mentor.name}, ${mentor.role}. Press to see experience and expertise`}
+                  aria-label={`Mentor ${mentor.name}, ${roleLabel}. Press to see experience and expertise`}
                   onClick={() => handleCardClick(index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   className={`fm-card ${isFlipped ? "is-flipped" : ""}`}
@@ -773,12 +762,22 @@ export function FinMentors({
                       </div>
 
                       <div className="fm-photo-wrap pt-1">
-                        <img
-                          src={mentor.photo}
-                          alt={`${mentor.name} — ${mentor.role}`}
-                          loading="lazy"
-                          className="fm-photo"
-                        />
+                        {showImage ? (
+                          <img
+                            src={mentor.imageUrl}
+                            alt={`${mentor.name} — ${roleLabel}`}
+                            loading="lazy"
+                            onError={() =>
+                              setFailedImages((prev) => ({
+                                ...prev,
+                                [mentor.id]: true,
+                              }))
+                            }
+                            className="fm-photo"
+                          />
+                        ) : (
+                          <ShadowProfilePortrait name={mentor.name} index={index} />
+                        )}
                       </div>
 
                       <div className="fm-bottom-panel">
@@ -796,7 +795,7 @@ export function FinMentors({
 
                         <div className="fm-identity">
                           <h3 className="fm-name">{mentor.name}</h3>
-                          <p className="fm-role">{mentor.role}</p>
+                          <p className="fm-role">{roleLabel}</p>
                         </div>
                       </div>
                     </div>
@@ -812,13 +811,13 @@ export function FinMentors({
                       <div className="fm-back-body">
                         <div>
                           <span className="fm-label">EXPERIENCE</span>
-                          <p className="fm-exp-value">{mentor.experience}</p>
+                          <p className="fm-exp-value">{experienceLabel}</p>
                         </div>
 
                         <div>
                           <span className="fm-label">EXPERTISE</span>
                           <div className="fm-tags">
-                            {mentor.expertise.map((item) => (
+                            {expertiseTags.map((item) => (
                               <span key={item} className="fm-tag">
                                 {item}
                               </span>

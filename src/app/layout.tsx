@@ -3,6 +3,11 @@ import { Plus_Jakarta_Sans, DM_Sans } from "next/font/google";
 import "./globals.css";
 import { LayoutShell } from "@/components/layout/LayoutShell";
 import { getLiveCourseCalendarConfig } from "@/lib/sanity/getCalendarConfig";
+import { fetchSiteSettings } from "@/lib/sanity/queries";
+import { resolveSiteSettings } from "@/lib/siteSettings";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -29,12 +34,18 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const calendarConfig = await getLiveCourseCalendarConfig();
+  const [calendarConfig, rawSiteSettings] = await Promise.all([
+    getLiveCourseCalendarConfig(),
+    fetchSiteSettings(),
+  ]);
+  const siteSettings = resolveSiteSettings(rawSiteSettings);
 
   return (
     <html lang="en" className={`${plusJakartaSans.variable} ${dmSans.variable}`}>
       <body className="font-sans bg-cream text-forest antialiased flex flex-col min-h-screen">
-        <LayoutShell calendarConfig={calendarConfig}>{children}</LayoutShell>
+        <LayoutShell calendarConfig={calendarConfig} siteSettings={siteSettings}>
+          {children}
+        </LayoutShell>
       </body>
     </html>
   );

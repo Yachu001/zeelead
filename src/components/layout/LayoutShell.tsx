@@ -7,13 +7,16 @@ import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import FloatingCourseCalendar from "@/components/layout/FloatingCourseCalendar";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import type { CourseCalendarConfig } from "@/data/courseCalendarData";
+import type { ResolvedSiteSettings } from "@/lib/siteSettings";
 
 export function LayoutShell({
   children,
   calendarConfig,
+  siteSettings,
 }: {
   children: React.ReactNode;
   calendarConfig?: CourseCalendarConfig;
+  siteSettings?: ResolvedSiteSettings;
 }) {
   const pathname = usePathname();
   const isStudio = pathname?.startsWith("/studio");
@@ -31,9 +34,9 @@ export function LayoutShell({
       <ScrollToTop />
       <Navbar />
       <main className="flex-1 -mt-16">{children}</main>
-      <FloatingWhatsApp />
+      <FloatingWhatsApp whatsappHref={siteSettings?.whatsappHref} />
       <FloatingCourseCalendar config={calendarConfig} />
-      <Footer />
+      <Footer siteSettings={siteSettings} />
     </>
   );
 }

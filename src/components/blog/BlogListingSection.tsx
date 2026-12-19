@@ -9,10 +9,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
+  Sparkles,
   X,
 } from "lucide-react";
 
-export type BlogCategory = "tech" | "finance" | "management" | "others";
+export type BlogCategory = "career" | "insights" | "news";
 
 export interface BlogPost {
   id: string;
@@ -25,6 +26,7 @@ export interface BlogPost {
   readTime: string;
   image: string;
   author?: string;
+  authorRole?: string;
 }
 
 const FILTER_TABS: {
@@ -34,174 +36,24 @@ const FILTER_TABS: {
 }[] = [
   { id: "all", label: "All" },
   {
-    id: "tech",
-    label: "Tech",
-    subtitle: "Mobile & Laptop Service, Chipsets & Updates",
+    id: "career",
+    label: "Career",
+    subtitle: "Career paths, hiring guidance & skill tracks",
   },
-  { id: "finance", label: "Finance" },
-  { id: "management", label: "Management" },
-  { id: "others", label: "Others" },
+  {
+    id: "insights",
+    label: "Insights",
+    subtitle: "Practical labs, diagnostics, finance & operations",
+  },
+  {
+    id: "news",
+    label: "News",
+    subtitle: "Campus updates, intakes & announcements",
+  },
 ];
 
-// Sample Zeelead blog data
-export const SAMPLE_BLOGS: BlogPost[] = [
-  {
-    id: "1",
-    slug: "next-gen-mobile-chipset-architecture-repair-guide",
-    title: "Next-Gen Mobile Chipsets & Board-Level Diagnostics in 2026",
-    excerpt:
-      "Explore how modern 3nm smartphone SoCs, power management ICs, and thermal shielding change chip-level troubleshooting and micro-soldering workflows for hardware technicians.",
-    category: "tech",
-    categoryLabel: "Tech • Chipsets & Service",
-    date: "Dec 04, 2026",
-    readTime: "6 min read",
-    image:
-      "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=85",
-  },
-  {
-    id: "2",
-    slug: "laptop-motherboard-power-rail-troubleshooting",
-    title: "Step-by-Step Laptop Motherboard Power Rail Diagnostics",
-    excerpt:
-      "Learn practical schematic reading, thermal camera inspection, and short-circuit isolation techniques used in professional laptop service labs.",
-    category: "tech",
-    categoryLabel: "Tech • Laptop Service",
-    date: "Nov 28, 2026",
-    readTime: "5 min read",
-    image:
-      "https://images.unsplash.com/photo-1588508065123-287b28e013da?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "3",
-    slug: "practical-gst-compliance-small-businesses",
-    title: "Practical GST Filing & Working Capital Hygiene for Growing Firms",
-    excerpt:
-      "A clear breakdown of invoice reconciliation, input tax credit tracking, and cash-flow discipline every finance executive needs on the job.",
-    category: "finance",
-    categoryLabel: "Finance",
-    date: "Nov 22, 2026",
-    readTime: "4 min read",
-    image:
-      "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "4",
-    slug: "maximizing-efficiency-in-daily-operations",
-    title: "Maximizing Efficiency in Everyday Business Operations",
-    excerpt:
-      "Discover structured SOP workflows, team coordination habits, and reporting dashboards that eliminate operational bottlenecks.",
-    category: "management",
-    categoryLabel: "Management",
-    date: "Nov 17, 2026",
-    readTime: "5 min read",
-    image:
-      "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "5",
-    slug: "oled-display-refurbishing-laser-glass-separation",
-    title: "OLED Display Refurbishing & Precision Glass Separation Updates",
-    excerpt:
-      "Key safety protocols, OCA lamination pressures, and flex-cable handling tips to boost repair success rates on flagship smartphones.",
-    category: "tech",
-    categoryLabel: "Tech • Mobile Service",
-    date: "Nov 11, 2026",
-    readTime: "7 min read",
-    image:
-      "https://images.unsplash.com/photo-1581092921461-eab62e97a780?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "6",
-    slug: "financial-modeling-spreadsheets-for-beginners",
-    title: "Building Clean Financial Statements & MIS Reports from Scratch",
-    excerpt:
-      "Move beyond basic bookkeeping by mastering P&L variance analysis, ledger auditing, and management-ready spreadsheet summaries.",
-    category: "finance",
-    categoryLabel: "Finance",
-    date: "Nov 05, 2026",
-    readTime: "6 min read",
-    image:
-      "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "7",
-    slug: "why-hands-on-lab-training-beats-rote-theory",
-    title: "Why Hands-On Lab Practice Outperforms Classroom-Only Theory",
-    excerpt:
-      "How real equipment, mentor feedback loops, and live case simulations prepare learners for workplace expectations from day one.",
-    category: "others",
-    categoryLabel: "Others • Career & Learning",
-    date: "Oct 29, 2026",
-    readTime: "4 min read",
-    image:
-      "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "8",
-    slug: "arm-laptops-ai-npu-hardware-architecture",
-    title: "ARM Laptops & Dedicated NPUs: What Service Engineers Must Know",
-    excerpt:
-      "Understanding unified memory packages, SSD encryption, and firmware recovery tools on the latest AI-enabled notebooks.",
-    category: "tech",
-    categoryLabel: "Tech • Chipsets & Updates",
-    date: "Oct 21, 2026",
-    readTime: "5 min read",
-    image:
-      "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "9",
-    slug: "leading-small-teams-with-clarity-and-accountability",
-    title: "Leading Cross-Functional Teams with Clarity & Accountability",
-    excerpt:
-      "Practical communication frameworks for office administrators and team leads managing schedules, vendors, and client deliverables.",
-    category: "management",
-    categoryLabel: "Management",
-    date: "Oct 14, 2026",
-    readTime: "5 min read",
-    image:
-      "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "10",
-    slug: "personal-and-business-tax-planning-essentials",
-    title: "TDS, Audit Trails & Year-End Closing Checklists Explained",
-    excerpt:
-      "Avoid last-minute compliance bottlenecks with a structured monthly accounting calendar tailored for Indian businesses.",
-    category: "finance",
-    categoryLabel: "Finance",
-    date: "Oct 08, 2026",
-    readTime: "6 min read",
-    image:
-      "https://images.unsplash.com/photo-1554224154-26032ffc0d07?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "11",
-    slug: "choosing-right-career-track-after-graduation",
-    title: "Choosing a Practical Skill Track After Plus Two or Graduation",
-    excerpt:
-      "How to align your natural strengths with high-demand career paths in hardware engineering, corporate finance, or administration.",
-    category: "others",
-    categoryLabel: "Others • Guidance",
-    date: "Oct 01, 2026",
-    readTime: "4 min read",
-    image:
-      "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    id: "12",
-    slug: "ufs-4-storage-data-recovery-fundamentals",
-    title: "UFS 4.0 Storage & Safe Data Recovery Fundamentals in Smartphones",
-    excerpt:
-      "An inside look at high-speed flash storage diagnostics, thermal limits during reballing, and data preservation best practices.",
-    category: "tech",
-    categoryLabel: "Tech • Mobile Service",
-    date: "Sep 24, 2026",
-    readTime: "6 min read",
-    image:
-      "https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=900&q=85",
-  },
-];
+// CMS-only: starts empty so only published Sanity documents display.
+export const SAMPLE_BLOGS: BlogPost[] = [];
 
 const MD_DARK_POSITIONS = new Set([1, 3, 4, 7, 8]);
 
@@ -212,7 +64,7 @@ interface BlogListingSectionProps {
 
 export function BlogListingSection({
   posts = SAMPLE_BLOGS,
-  title = "Blog & articles",
+  title = "Insights & News",
 }: BlogListingSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<"all" | BlogCategory>(
     "all"
@@ -247,7 +99,8 @@ export function BlogListingSection({
       return (
         post.title.toLowerCase().includes(q) ||
         post.excerpt.toLowerCase().includes(q) ||
-        post.categoryLabel.toLowerCase().includes(q)
+        post.categoryLabel.toLowerCase().includes(q) ||
+        (post.author || "").toLowerCase().includes(q)
       );
     });
   }, [posts, selectedCategory, searchQuery]);
@@ -286,6 +139,9 @@ export function BlogListingSection({
     return cardPosition % 2 === 1;
   };
 
+  const hasAnyCmsPosts = posts.length > 0;
+  const activeTabMeta = FILTER_TABS.find((t) => t.id === selectedCategory);
+
   return (
     <section
       ref={sectionTopRef}
@@ -294,7 +150,7 @@ export function BlogListingSection({
       className="w-full bg-[#F8F7E6] text-[#152B23] pt-28 sm:pt-32 pb-20 sm:pb-24 px-4 sm:px-[8%] lg:px-[12%]"
     >
       <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
-        {/* 1. TITLE ONLY */}
+        {/* 1. TITLE */}
         <div>
           <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#152B23]">
             {title}
@@ -332,8 +188,8 @@ export function BlogListingSection({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => handleSearchChange(e.target.value)}
-                placeholder="Search articles..."
-                aria-label="Search articles"
+                placeholder="Search insights & news..."
+                aria-label="Search insights and news"
                 className="w-full pl-10 pr-9 py-2.5 rounded-lg bg-[#FFFDF7] border border-[#C8A065]/45 text-xs sm:text-sm text-[#152B23] placeholder:text-[#152B23]/45 focus:outline-none focus:border-[#152B23] transition-colors"
               />
               {searchQuery && (
@@ -349,34 +205,45 @@ export function BlogListingSection({
             </div>
           </div>
 
-          {selectedCategory === "tech" && (
+          {activeTabMeta?.subtitle && (
             <p className="text-xs font-medium text-[#A54C2E]">
-              Showing Tech insights: Mobile &amp; Laptop Service, Chipset
-              Architecture, Diagnostics &amp; Industry Updates
+              {activeTabMeta.subtitle}
             </p>
           )}
         </div>
 
-        {/* EMPTY STATE */}
+        {/* EMPTY / COMING SOON STATE (NO CMS POSTS OR NO FILTER MATCH) */}
         {filteredPosts.length === 0 && (
-          <div className="rounded-xl bg-[#FFFDF7] border border-[#C8A065]/40 p-10 text-center space-y-3">
-            <h2 className="font-heading text-xl font-bold text-[#152B23]">
-              No matching articles found
+          <div className="rounded-xl bg-[#FFFDF7] border border-[#C8A065]/40 p-10 sm:p-12 text-center space-y-3">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#152B23] text-[#84CDA7] text-[11px] font-heading font-bold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{hasAnyCmsPosts ? "No Matches" : "Coming Soon"}</span>
+            </div>
+
+            <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#152B23]">
+              {hasAnyCmsPosts
+                ? "No matching articles found"
+                : "No items available right now"}
             </h2>
-            <p className="text-sm text-[#152B23]/70">
-              Try clearing your search or explore all published articles across
-              Tech, Finance, and Management.
+
+            <p className="text-sm text-[#152B23]/70 max-w-md mx-auto">
+              {hasAnyCmsPosts
+                ? "Try clearing your search or switch between Career, Insights, and News."
+                : "New Career guides, Insights, and Campus News will appear here as soon as they are published."}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                handleCategoryChange("all");
-                handleSearchChange("");
-              }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#152B23] text-[#F8F7E6] text-xs font-heading font-bold uppercase tracking-wider cursor-pointer"
-            >
-              Reset Filters
-            </button>
+
+            {(selectedCategory !== "all" || searchQuery) && (
+              <button
+                type="button"
+                onClick={() => {
+                  handleCategoryChange("all");
+                  handleSearchChange("");
+                }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#152B23] text-[#F8F7E6] text-xs font-heading font-bold uppercase tracking-wider cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            )}
           </div>
         )}
 
@@ -384,16 +251,22 @@ export function BlogListingSection({
         {featuredPost && (
           <article className="group rounded-xl overflow-hidden bg-[#152B23] text-[#F8F7E6] border border-[#C8A065]/35 hover:border-[#84CDA7]/60 p-0 md:p-4 lg:p-5 transition-all shadow-xs">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-0 md:gap-5 lg:gap-7 items-center">
-              {/* Left Featured Image (7 cols) — Zero padding around image section */}
+              {/* Left Featured Image (7 cols) */}
               <Link
                 href={`/blogs/${featuredPost.slug}`}
                 className="lg:col-span-7 block overflow-hidden rounded-none md:rounded-lg bg-[#0D1E18] aspect-[16/10] p-0 m-0"
               >
-                <img
-                  src={featuredPost.image}
-                  alt={featuredPost.title}
-                  className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
-                />
+                {featuredPost.image ? (
+                  <img
+                    src={featuredPost.image}
+                    alt={featuredPost.title}
+                    className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center text-xs uppercase tracking-widest text-[#84CDA7]/70">
+                    Zeelead Insights &amp; News
+                  </div>
+                )}
               </Link>
 
               {/* Right Featured Content (5 cols) */}
@@ -403,10 +276,12 @@ export function BlogListingSection({
                     <span className="inline-block px-2.5 py-1 rounded-md bg-[#84CDA7]/20 text-[#84CDA7] font-heading text-[11px] font-extrabold uppercase tracking-wider">
                       {featuredPost.categoryLabel}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-xs text-[#F8F7E6]/70">
-                      <Calendar className="w-3.5 h-3.5 text-[#EDD2A2]" />
-                      {featuredPost.date}
-                    </span>
+                    {featuredPost.date && (
+                      <span className="inline-flex items-center gap-1 text-xs text-[#F8F7E6]/70">
+                        <Calendar className="w-3.5 h-3.5 text-[#EDD2A2]" />
+                        {featuredPost.date}
+                      </span>
+                    )}
                   </div>
 
                   <Link href={`/blogs/${featuredPost.slug}`}>
@@ -429,10 +304,12 @@ export function BlogListingSection({
                     <ArrowUpRight className="w-4 h-4" />
                   </Link>
 
-                  <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F8F7E6]/65">
-                    <Clock className="w-3.5 h-3.5" />
-                    {featuredPost.readTime}
-                  </span>
+                  {featuredPost.readTime && (
+                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F8F7E6]/65">
+                      <Clock className="w-3.5 h-3.5" />
+                      {featuredPost.readTime}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -462,11 +339,17 @@ export function BlogListingSection({
                         darkTheme ? "bg-[#0D1E18]" : "bg-[#152B23]/5"
                       }`}
                     >
-                      <img
-                        src={post.image}
-                        alt={post.title}
-                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {post.image ? (
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-[11px] uppercase tracking-wider opacity-60">
+                          {post.categoryLabel}
+                        </div>
+                      )}
                     </Link>
 
                     <div className="space-y-1.5 px-0.5">
@@ -480,15 +363,17 @@ export function BlogListingSection({
                         >
                           {post.categoryLabel}
                         </span>
-                        <span
-                          className={`text-[11px] ${
-                            darkTheme
-                              ? "text-[#F8F7E6]/65"
-                              : "text-[#152B23]/60"
-                          }`}
-                        >
-                          {post.readTime}
-                        </span>
+                        {post.readTime && (
+                          <span
+                            className={`text-[11px] ${
+                              darkTheme
+                                ? "text-[#F8F7E6]/65"
+                                : "text-[#152B23]/60"
+                            }`}
+                          >
+                            {post.readTime}
+                          </span>
+                        )}
                       </div>
 
                       <Link href={`/blogs/${post.slug}`}>
@@ -503,7 +388,6 @@ export function BlogListingSection({
                         </h3>
                       </Link>
 
-                      {/* Description hidden on small screens (< md) for items after the first */}
                       <p
                         className={`hidden md:block text-xs sm:text-sm leading-relaxed line-clamp-3 ${
                           darkTheme

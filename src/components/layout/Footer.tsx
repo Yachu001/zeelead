@@ -4,9 +4,18 @@ import { useState } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { coursesData, siteConfig } from "@/data/siteData";
+import {
+  resolveSiteSettings,
+  type ResolvedSiteSettings,
+} from "@/lib/siteSettings";
 
-export function Footer() {
+interface FooterProps {
+  siteSettings?: ResolvedSiteSettings;
+}
+
+export function Footer({ siteSettings }: FooterProps) {
   const [logoFailed, setLogoFailed] = useState(false);
+  const settings = siteSettings ?? resolveSiteSettings(null);
 
   return (
     <footer className="bg-forest text-cream border-t border-cream/10">
@@ -104,23 +113,23 @@ export function Footer() {
           <ul className="space-y-3 text-sm text-cream/80">
             <li className="flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-vista shrink-0 mt-0.5" />
-              <span>{siteConfig.address}</span>
+              <span>{settings.address}</span>
             </li>
             <li className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-vista shrink-0" />
-              <a href={`tel:${siteConfig.phone}`} className="hover:text-straw">
-                {siteConfig.phone}
+              <a href={settings.phoneHref} className="hover:text-straw">
+                {settings.phoneDisplay}
               </a>
             </li>
             <li className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-vista shrink-0" />
-              <a href={`mailto:${siteConfig.email}`} className="hover:text-straw">
-                {siteConfig.email}
+              <a href={settings.emailHref} className="hover:text-straw">
+                {settings.email}
               </a>
             </li>
             <li className="flex items-center gap-2.5">
               <Clock className="w-4 h-4 text-vista shrink-0" />
-              <span>{siteConfig.hours}</span>
+              <span>{settings.workingScheduleLabel}</span>
             </li>
           </ul>
         </div>

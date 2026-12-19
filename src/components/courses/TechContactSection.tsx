@@ -12,6 +12,10 @@ import {
   Send,
   Sparkles,
 } from "lucide-react";
+import {
+  resolveSiteSettings,
+  type ResolvedSiteSettings,
+} from "@/lib/siteSettings";
 
 export interface TechContactSectionProps {
   eyebrow?: string;
@@ -28,6 +32,7 @@ export interface TechContactSectionProps {
   hoursSummary?: string;
   courseOptions?: string[];
   defaultCourse?: string;
+  siteSettings?: ResolvedSiteSettings;
 }
 
 const DEFAULT_COURSE_OPTIONS = [
@@ -36,6 +41,14 @@ const DEFAULT_COURSE_OPTIONS = [
   "Management & Administration Track",
   "General Counselling / Batch Info",
 ];
+
+function formatWorkingHours(settings: ResolvedSiteSettings, fallback: string): string {
+  const parts: string[] = [];
+  if (settings.workingDays && settings.workingHours) {
+    parts.push(`${settings.workingDays}: ${settings.workingHours}`);
+  }
+  return parts.length > 0 ? parts.join(" • ") : fallback;
+}
 
 export function TechContactSection({
   eyebrow = "ADMISSIONS & COUNSELLING • MANJERI CAMPUS",
@@ -52,7 +65,22 @@ export function TechContactSection({
   hoursSummary = "Mon – Sat: 9:30 AM – 5:30 PM",
   courseOptions = DEFAULT_COURSE_OPTIONS,
   defaultCourse = DEFAULT_COURSE_OPTIONS[0],
+  siteSettings,
 }: TechContactSectionProps) {
+  const settings = siteSettings ?? resolveSiteSettings(null);
+
+  const resolvedPhoneDisplay = siteSettings ? settings.phoneDisplay : phoneDisplay;
+  const resolvedPhoneHref = siteSettings ? settings.phoneHref : phoneHref;
+  const resolvedEmailDisplay = siteSettings ? settings.email : emailDisplay;
+  const resolvedEmailHref = siteSettings ? settings.emailHref : emailHref;
+  const resolvedWhatsappDigits = siteSettings
+    ? settings.whatsappDigits
+    : whatsappNumber.replace(/\D/g, "") || "916235999666";
+  const resolvedCampusAddress = siteSettings ? settings.address : campusAddress;
+  const resolvedHoursSummary = siteSettings
+    ? formatWorkingHours(settings, hoursSummary)
+    : hoursSummary;
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -88,22 +116,30 @@ export function TechContactSection({
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data?.success === false) {
-        throw new Error(data?.error || "Could not submit enquiry. Please try again.");
+        throw new Error(
+          data?.error || "Could not submit enquiry. Please try again."
+        );
       }
 
       setSubmitted(true);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error ? err.message : "Could not submit enquiry. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Could not submit enquiry. Please try again."
       );
     } finally {
       setSubmitting(false);
     }
   };
 
-  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-    whatsappPrefill
-  )}`;
+  const whatsappUrl =
+    siteSettings?.whatsappHref ||
+    `https://wa.me/${resolvedWhatsappDigits}?text=${encodeURIComponent(
+      whatsappPrefill
+    )}`;
+
+  const mapUrl = siteSettings?.mapUrl;
 
   return (
     <section
@@ -161,7 +197,7 @@ export function TechContactSection({
 
               <div className="space-y-3">
                 <a
-                  href={phoneHref}
+                  href={resolvedPhoneHref}
                   className="group flex items-center justify-between gap-3 rounded-2xl bg-[#071A10]/70 hover:bg-[#0D5C2F] border border-white/10 p-4 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -173,7 +209,7 @@ export function TechContactSection({
                         Phone
                       </p>
                       <p className="font-heading text-sm font-extrabold text-[#F8F7E6] truncate">
-                        {phoneDisplay}
+                        {resolvedPhoneDisplay}
                       </p>
                     </div>
                   </div>
@@ -184,7 +220,7 @@ export function TechContactSection({
                 </a>
 
                 <a
-                  href={emailHref}
+                  href={resolvedEmailHref}
                   className="group flex items-center justify-between gap-3 rounded-2xl bg-[#071A10]/70 hover:bg-[#0D5C2F] border border-white/10 p-4 transition-colors"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
@@ -196,7 +232,7 @@ export function TechContactSection({
                         Email
                       </p>
                       <p className="font-heading text-sm font-extrabold text-[#F8F7E6] truncate">
-                        {emailDisplay}
+                        {resolvedEmailDisplay}
                       </p>
                     </div>
                   </div>
@@ -212,18 +248,29 @@ export function TechContactSection({
                       className="mt-0.5 h-4 w-4 shrink-0 text-[#84CDA7]"
                       aria-hidden="true"
                     />
-                    <div>
+                    <div className="min-w-0 flex-1">
                       <p className="font-heading text-xs font-extrabold uppercase tracking-wider text-[#F8F7E6]">
                         {campusName}
                       </p>
                       <p className="text-xs text-[#F8F7E6]/75 leading-relaxed mt-0.5">
-                        {campusAddress}
+                        {resolvedCampusAddress}
                       </p>
+                      {mapUrl && (
+                        <a
+                          href={mapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#84CDA7] hover:text-[#EDD2A2] transition-colors"
+                        >
+                          <span>Open in Maps</span>
+                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                        </a>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 pl-7 text-[11px] text-[#EDD2A2]">
                     <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{hoursSummary}</span>
+                    <span>{resolvedHoursSummary}</span>
                   </div>
                 </div>
               </div>
@@ -352,58 +399,6 @@ export function TechContactSection({
                       }
                       className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#0D5C2F] focus:bg-white focus:outline-none px-4 py-3 text-sm text-[#152B23] placeholder:text-[#152B23]/45 transition-colors"
                     />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="tech-contact-course"
-                      className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                    >
-                      Programme / Topic
-                    </label>
-                    <select
-                      id="tech-contact-course"
-                      value={formData.course}
-                      onChange={(e) =>
-                        setFormData({ ...formData, course: e.target.value })
-                      }
-                      className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#0D5C2F] focus:bg-white focus:outline-none px-4 py-3 text-sm text-[#152B23] transition-colors"
-                    >
-                      {courseOptions.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="tech-contact-mode"
-                      className="block font-heading text-xs font-bold text-[#152B23] mb-1.5"
-                    >
-                      Preferred Format
-                    </label>
-                    <select
-                      id="tech-contact-mode"
-                      value={formData.mode}
-                      onChange={(e) =>
-                        setFormData({ ...formData, mode: e.target.value })
-                      }
-                      className="w-full rounded-xl bg-[#F8F7E6] border border-[#C8A065]/45 focus:border-[#0D5C2F] focus:bg-white focus:outline-none px-4 py-3 text-sm text-[#152B23] transition-colors"
-                    >
-                      <option value="Offline (Campus Lab)">
-                        Offline (Campus Lab)
-                      </option>
-                      <option value="Campus Counselling Visit">
-                        Campus Counselling Visit
-                      </option>
-                      <option value="Callback / Phone Guidance">
-                        Callback / Phone Guidance
-                      </option>
-                    </select>
                   </div>
                 </div>
 

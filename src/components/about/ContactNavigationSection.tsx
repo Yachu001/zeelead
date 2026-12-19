@@ -10,6 +10,10 @@ import {
   ArrowUpRight,
   Sparkles,
 } from "lucide-react";
+import {
+  resolveSiteSettings,
+  type ResolvedSiteSettings,
+} from "@/lib/siteSettings";
 
 export interface ContactNavigationSectionProps {
   eyebrow?: string;
@@ -24,6 +28,13 @@ export interface ContactNavigationSectionProps {
   emailDisplay?: string;
   whatsappHref?: string;
   campusLabel?: string;
+  siteSettings?: ResolvedSiteSettings;
+}
+
+function getFirstWord(value?: string): string {
+  const trimmed = (value || "").trim();
+  if (!trimmed) return "";
+  return trimmed.split(/\s+/)[0] || "";
 }
 
 export function ContactNavigationSection({
@@ -39,7 +50,19 @@ export function ContactNavigationSection({
   emailDisplay = "admissions@zeelead.edu",
   whatsappHref = "https://wa.me/919876543210?text=Hi%20Zeelead!%20I%20would%20like%20to%20connect%20with%20the%20team.",
   campusLabel = "Manjeri Campus",
+  siteSettings,
 }: ContactNavigationSectionProps) {
+  const settings = siteSettings ?? resolveSiteSettings(null);
+
+  const resolvedPhoneHref = siteSettings ? settings.phoneHref : phoneHref;
+  const resolvedPhoneDisplay = siteSettings ? settings.phoneDisplay : phoneDisplay;
+  const resolvedEmailHref = siteSettings ? settings.emailHref : emailHref;
+  const resolvedEmailDisplay = siteSettings ? settings.email : emailDisplay;
+  const resolvedWhatsappHref = siteSettings ? settings.whatsappHref : whatsappHref;
+  const resolvedCampusLabel = siteSettings
+    ? getFirstWord(settings.address) || campusLabel
+    : campusLabel;
+
   return (
     <section
       id="contact-navigation"
@@ -73,24 +96,24 @@ export function ContactNavigationSection({
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1 text-xs">
             <a
-              href={phoneHref}
+              href={resolvedPhoneHref}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F7E6] hover:bg-[#84CDA7]/25 border border-[#C8A065]/40 text-[#152B23] font-medium transition-colors"
             >
               <PhoneCall className="w-3.5 h-3.5 text-[#152B23]" />
-              <span>{phoneDisplay}</span>
+              <span>{resolvedPhoneDisplay}</span>
             </a>
 
             <a
-              href={emailHref}
+              href={resolvedEmailHref}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F7E6] hover:bg-[#84CDA7]/25 border border-[#C8A065]/40 text-[#152B23] font-medium transition-colors"
             >
               <Mail className="w-3.5 h-3.5 text-[#A54C2E]" />
-              <span>{emailDisplay}</span>
+              <span>{resolvedEmailDisplay}</span>
             </a>
 
             <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#F8F7E6]/80 border border-[#C8A065]/30 text-[#152B23]/75 font-medium">
               <MapPin className="w-3.5 h-3.5 text-[#152B23]" />
-              <span>{campusLabel}</span>
+              <span>{resolvedCampusLabel}</span>
             </span>
           </div>
         </div>
@@ -98,7 +121,7 @@ export function ContactNavigationSection({
         {/* Right Navigation Actions */}
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <a
-            href={whatsappHref}
+            href={resolvedWhatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#F8F7E6] hover:bg-[#EDD2A2]/60 border border-[#152B23]/25 text-[#152B23] font-heading font-bold text-xs sm:text-sm transition-colors whitespace-nowrap"

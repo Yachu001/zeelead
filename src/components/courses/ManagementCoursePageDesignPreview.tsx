@@ -25,6 +25,8 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
+import type { ResolvedSiteSettings } from "@/lib/siteSettings";
+import type { ResolvedTeamMember } from "@/lib/teamMembers";
 import BusHeroSection from "./BusHeroSection";
 import BusCourseSection from "./BusCourseSection";
 import BusCourseHighlights from "./BusCourseHighlights";
@@ -118,7 +120,7 @@ const COURSE_HIGHLIGHTS = [
   {
     tag: "04 • Career Ready",
     title: "Capstone & Mock Interviews",
-    desc: "Graduate with a complete operations portfolio, resume polish, and structured interview practice.",
+    desc: "Graduate with an operations portfolio, resume polish, and structured interview practice.",
     icon: Sparkles,
   },
 ];
@@ -232,7 +234,15 @@ const FAQS = [
   },
 ];
 
-export function ManagementCoursePageDesignPreview() {
+export interface ManagementCoursePageDesignPreviewProps {
+  siteSettings?: ResolvedSiteSettings;
+  mentors?: ResolvedTeamMember[];
+}
+
+export function ManagementCoursePageDesignPreview({
+  siteSettings,
+  mentors = [],
+}: ManagementCoursePageDesignPreviewProps) {
   const [selectedTrack, setSelectedTrack] = useState<
     "Offline (Manjeri)" | "Weekend Executive"
   >("Offline (Manjeri)");
@@ -249,10 +259,17 @@ export function ManagementCoursePageDesignPreview() {
       <BusCourseSection />
       <BusCourseHighlights />
       <BusCareerPath />
-      <BusMentorsSection />
+      <BusMentorsSection cmsMentors={mentors} />
       <BusCertificationSection />
       <BusFaqSection />
-      <BusContactSection />
+      <BusContactSection
+        phoneDisplay={siteSettings?.phoneDisplay}
+        phoneHref={siteSettings?.phoneHref}
+        emailDisplay={siteSettings?.email}
+        emailHref={siteSettings?.emailHref}
+        whatsappNumber={siteSettings?.whatsappDigits}
+        campusAddress={siteSettings?.address}
+      />
     </div>
   );
 }

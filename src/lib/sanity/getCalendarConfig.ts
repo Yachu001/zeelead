@@ -5,10 +5,22 @@ import {
   type CourseBatchItem,
   type CourseCalendarConfig,
 } from "@/data/courseCalendarData";
-import { fetchActiveBatches, fetchSiteSettings } from "./queries";
+import {
+  fetchActiveBatches,
+  fetchSiteSettings,
+  type SanityCourseBatchDoc,
+} from "./queries";
+
+type BatchDocWithLegacyDuration = SanityCourseBatchDoc & {
+  durationMonths?: number;
+};
 
 function normalizeSchool(school?: string): BatchSchool {
-  if (school === "Finance" || school === "Management" || school === "Technology") {
+  if (
+    school === "Finance" ||
+    school === "Management" ||
+    school === "Technology"
+  ) {
     return school;
   }
   return "Technology";
@@ -22,25 +34,36 @@ function toSlug(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function formatDuration(doc: BatchDocWithLegacyDuration): string {
+  const textDuration = String(doc.duration || "").trim();
+  if (textDuration) return textDuration;
+
+  const months = Number(doc.durationMonths || 0);
+  if (months > 0) {
+    return `${months} ${months === 1 ? "Month" : "Months"}`;
+  }
+
+  return "Practical Batch";
+}
+
 export async function getLiveCourseCalendarConfig(): Promise<CourseCalendarConfig> {
   const [settings, sanityBatches] = await Promise.all([
     fetchSiteSettings(),
     fetchActiveBatches(),
   ]);
 
+  // Default to false when siteSettings has no boolean intakeOpen so CMS controls visibility
   const intakeOpen =
-    typeof settings?.intakeOpen === "boolean"
-      ? settings.intakeOpen
-      : courseCalendarConfig.intakeOpen;
+    typeof settings?.intakeOpen === "boolean" ? settings.intakeOpen : false;
 
-  const mapped: CourseBatchItem[] = sanityBatches
+  const mapped: CourseBatchItem[] = (sanityBatches as BatchDocWithLegacyDuration[])
     .filter((doc) => doc.isActive !== false && Boolean(doc.courseName?.trim()))
     .map((doc) => {
       const courseName = doc.courseName.trim();
-      const totalSeats = Math.max(1, Number(doc.totalCapacity || 20));
+      const totalSeats = Math.max(0, Number(doc.totalCapacity || 0));
       const mode = doc.deliveryType || "Offline";
       const campus = (doc.location || "Main Campus").trim();
-      const isActive = doc.isActive !== false;
+      const isActive = doc.isActive !== false && totalSeats > 0;
       const status: BatchIntakeStatus = isActive ? "open" : "closed";
 
       return {
@@ -53,7 +76,7 @@ export async function getLiveCourseCalendarConfig(): Promise<CourseCalendarConfi
         monthLabel: (doc.startDate || "Upcoming").trim(),
         schedule: (doc.weeklyDays || "Mon – Fri").trim(),
         timing: (doc.timing || "9:30 AM – 2:00 PM").trim(),
-        duration: (doc.duration || "6 Months").trim(),
+        duration: formatDuration(doc),
         mode,
         campus,
         totalSeats,
@@ -69,7 +92,8 @@ export async function getLiveCourseCalendarConfig(): Promise<CourseCalendarConfi
               .slice(0, 2)
           : [],
       };
-    });
+    })
+    .filter((item) => item.isActive);
 
   return {
     ...courseCalendarConfig,

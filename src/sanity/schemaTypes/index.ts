@@ -13,4 +13,4 @@ export const schemaTypes = [
     jobOpening,
     teamMember,
     galleryItem,
-]
+];

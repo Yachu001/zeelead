@@ -424,7 +424,7 @@ export function Navbar() {
                     <span className="relative z-10">About</span>
                   </Link>
 
-                  <Link
+                  {/* <Link
                     href="/gallery"
                     className={`relative px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-colors duration-300 whitespace-nowrap ${
                       pathname.startsWith("/gallery")
@@ -440,7 +440,7 @@ export function Navbar() {
                       />
                     )}
                     <span className="relative z-10">Gallery</span>
-                  </Link>
+                  </Link> */}
 
                   <Link
                     href="/blogs"
@@ -457,7 +457,7 @@ export function Navbar() {
                         className={`absolute inset-0 rounded-full ${activeIndicatorClass} -z-10`}
                       />
                     )}
-                    <span className="relative z-10">Blogs</span>
+                    <span className="relative z-10">Insights</span>
                   </Link>
 
                   <Link
@@ -631,7 +631,7 @@ export function Navbar() {
                     About
                   </Link>
 
-                  <Link
+                  {/* <Link
                     href="/gallery"
                     onClick={() => setMobileOpen(false)}
                     className={`block px-4 py-2 rounded-2xl text-xs font-heading font-bold transition-colors ${
@@ -643,7 +643,7 @@ export function Navbar() {
                     }`}
                   >
                     Gallery
-                  </Link>
+                  </Link> */}
 
                   <Link
                     href="/blogs"
@@ -656,7 +656,7 @@ export function Navbar() {
                         : "text-[#F8F7E6] hover:bg-[#F8F7E6]/10 hover:text-[#84CDA7]"
                     }`}
                   >
-                    Blogs
+                    Insights
                   </Link>
 
                   <Link

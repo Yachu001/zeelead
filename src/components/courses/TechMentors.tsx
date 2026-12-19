@@ -4,72 +4,15 @@ import { useState } from "react";
 import Image from "next/image";
 import { motion, MotionConfig, type Variants } from "framer-motion";
 import { ArrowUp, BatteryFull, Signal, Sparkles, Wifi } from "lucide-react";
-
-export interface MentorPhoneItem {
-  id: string;
-  name: string;
-  /** Short title shown under the name, e.g. "Lead Hardware Mentor" */
-  position: string;
-  /** Shown in the hover overlay */
-  role: string;
-  experience: string;
-  qualification?: string;
-  expertise: string[];
-  /** Cutout portrait image under public/images/mentors/... */
-  image?: string;
-  imageAlt?: string;
-}
+import type { ResolvedTeamMember } from "@/lib/teamMembers";
 
 export interface TechMentorsProps {
   eyebrow?: string;
   heading?: string;
   highlight?: string;
   subheading?: string;
-  mentors?: MentorPhoneItem[];
+  cmsMentors?: ResolvedTeamMember[];
 }
-
-const DEFAULT_TECH_MENTORS: MentorPhoneItem[] = [
-  {
-    id: "tech-mentor-1",
-    name: "Srang Aashan",
-    position: "Lead Hardware Mentor",
-    role: "Lead Hardware Mentor",
-    experience: "12+ years",
-    qualification: "Chip-Level & Schematic Specialist",
-    expertise: ["Chip-Level Repair", "Schematics", "Power Rails"],
-    image: "/images/mentors/mentor-1.webp",
-  },
-  {
-    id: "tech-mentor-2",
-    name: "Damu D",
-    position: "Mobile Systems Mentor",
-    role: "Mobile Systems Mentor",
-    experience: "8+ years",
-    qualification: "Mobile Diagnostics & OS",
-    expertise: ["Android & iOS", "Display & Battery", "OS Recovery"],
-    image: "/images/mentors/mentor-2-cutout.webp",
-  },
-  {
-    id: "tech-mentor-3",
-    name: "Damu Shelby",
-    position: "Laptop & Rework Mentor",
-    role: "Laptop & Rework Mentor",
-    experience: "9+ years",
-    qualification: "Rework & Board Diagnostics",
-    expertise: ["Hot-Air Rework", "BIOS & UEFI", "Thermal Care"],
-    image: "/images/mentors/mentor-4.webp",
-  },
-  {
-    id: "tech-mentor-4",
-    name: "Thankan Chettan",
-    position: "Bench & Lab Mentor",
-    role: "Bench & Lab Mentor",
-    experience: "6+ years",
-    qualification: "Lab SOPs & Service Desk",
-    expertise: ["Fault Diagnosis", "Lab SOPs", "Service Care"],
-    image: "/images/mentors/mentor-3.webp",
-  },
-];
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -124,10 +67,11 @@ const cutoutVariants: Variants = {
   open: { scale: 1.14, y: -5, transition: { duration: 0.75, ease: EASE } },
 };
 
-function CutoutPlaceholder({ name, index }: { name: string; index: number }) {
+function ProfileShadowPlaceholder({ name, index }: { name: string; index: number }) {
   const tone = CUTOUT_BACKDROPS[index % CUTOUT_BACKDROPS.length];
   const initials = name
     .split(" ")
+    .filter(Boolean)
     .map((w) => w[0])
     .join("")
     .slice(0, 2)
@@ -144,7 +88,7 @@ function CutoutPlaceholder({ name, index }: { name: string; index: number }) {
         className="pointer-events-none absolute left-1/2 top-[26%] -translate-x-1/2 -translate-y-1/2 font-heading text-[7.5rem] font-black leading-none select-none"
         style={{ color: tone.ghost }}
       >
-        {initials}
+        {initials || "ZM"}
       </span>
       <svg
         aria-hidden="true"
@@ -152,10 +96,11 @@ function CutoutPlaceholder({ name, index }: { name: string; index: number }) {
         className="pointer-events-none absolute bottom-[18%] left-1/2 h-[88%] w-full -translate-x-1/2 drop-shadow-[0_14px_24px_rgba(7,26,16,0.38)]"
         style={{ color: tone.fg }}
       >
-        <circle cx="50" cy="34" r="16" fill="currentColor" />
+        <circle cx="50" cy="34" r="16" fill="currentColor" opacity="0.88" />
         <path
           d="M10 100 C10 70 30 60 50 60 C70 60 90 70 90 100 Z"
           fill="currentColor"
+          opacity="0.88"
         />
       </svg>
     </div>
@@ -166,22 +111,29 @@ function MentorPhone({
   mentor,
   index,
 }: {
-  mentor: MentorPhoneItem;
+  mentor: ResolvedTeamMember;
   index: number;
 }) {
   const [open, setOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
   const backdrop = CUTOUT_BACKDROPS[index % CUTOUT_BACKDROPS.length];
 
+  const position = mentor.title || mentor.department || "Faculty Mentor";
+  const experience = mentor.experience || "Campus Faculty";
+  const expertise =
+    mentor.expertise.length > 0
+      ? mentor.expertise.slice(0, 3)
+      : [mentor.department || "Mentorship"];
+
   const details: { label: string; value: string }[] = [
-    { label: "Role", value: mentor.role },
-    { label: "Experience", value: mentor.experience },
+    { label: "Role", value: position },
+    { label: "Experience", value: experience },
     ...(mentor.qualification
       ? [{ label: "Qualification", value: mentor.qualification }]
       : []),
   ];
 
-  const showImage = Boolean(mentor.image) && !imgError;
+  const showImage = Boolean(mentor.imageUrl) && !imgError;
 
   return (
     <motion.div
@@ -217,7 +169,7 @@ function MentorPhone({
           role="button"
           tabIndex={0}
           aria-expanded={open}
-          aria-label={`${mentor.name},${mentor.position}. ${mentor.role}.${mentor.experience} experience. Press Enter to ${
+          aria-label={`${mentor.name}, ${position}. ${experience} experience. Press Enter to ${
             open ? "hide" : "show"
           } details.`}
           onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
@@ -248,11 +200,11 @@ function MentorPhone({
                 variants={cutoutVariants}
                 className="pointer-events-none absolute inset-x-0 bottom-0 top-[3%] pb-[18%] flex items-end justify-center"
               >
-                {showImage && mentor.image ? (
+                {showImage && mentor.imageUrl ? (
                   <div className="relative h-full w-full">
                     <Image
-                      src={mentor.image}
-                      alt={mentor.imageAlt ?? `${mentor.name},${mentor.position}`}
+                      src={mentor.imageUrl}
+                      alt={`${mentor.name}, ${position}`}
                       fill
                       sizes="(min-width: 1024px) 22vw, (min-width: 520px) 42vw, 246px"
                       onError={() => setImgError(true)}
@@ -260,7 +212,7 @@ function MentorPhone({
                     />
                   </div>
                 ) : (
-                  <CutoutPlaceholder name={mentor.name} index={index} />
+                  <ProfileShadowPlaceholder name={mentor.name} index={index} />
                 )}
               </motion.div>
 
@@ -281,7 +233,7 @@ function MentorPhone({
                   {mentor.name}
                 </h3>
                 <p className="mt-0.5 text-xs font-semibold text-[#84CDA7] sm:text-sm">
-                  {mentor.position}
+                  {position}
                 </p>
                 <span
                   aria-hidden="true"
@@ -322,7 +274,7 @@ function MentorPhone({
                       {mentor.name}
                     </h3>
                     <p className="text-xs font-bold text-[#EDD2A2] sm:text-sm">
-                      {mentor.position}
+                      {position}
                     </p>
                   </motion.div>
 
@@ -350,7 +302,7 @@ function MentorPhone({
                       Expertise
                     </p>
                     <ul className="flex flex-wrap gap-1">
-                      {mentor.expertise.slice(0, 4).map((skill) => (
+                      {expertise.map((skill) => (
                         <li
                           key={skill}
                           className="rounded-full border border-[#84CDA7]/40 bg-[#071A10]/85 px-2 py-0.5 text-[10px] font-bold text-[#84CDA7]"
@@ -397,9 +349,11 @@ export function TechMentors({
   heading = "Meet Our",
   highlight = "Hardware Mentors",
   subheading = "Practical hardware instructors guiding your offline bench training at Manjeri campus.",
-  mentors = DEFAULT_TECH_MENTORS,
+  cmsMentors = [],
 }: TechMentorsProps) {
-  const items = mentors.slice(0, 4);
+  const items = cmsMentors.slice(0, 4);
+
+  if (items.length === 0) return null;
 
   return (
     <MotionConfig reducedMotion="user">

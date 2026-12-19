@@ -22,6 +22,8 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import type { ResolvedSiteSettings } from "@/lib/siteSettings";
+import type { ResolvedTeamMember } from "@/lib/teamMembers";
 import FinHero from "./FinHero";
 import FinOurCourse from "./FinOurCourse";
 import FinOurHighlights from "./FinOurHighlights";
@@ -209,7 +211,15 @@ const FAQS = [
   },
 ];
 
-export function FinanceCoursePageDesignPreview() {
+export interface FinanceCoursePageDesignPreviewProps {
+  siteSettings?: ResolvedSiteSettings;
+  mentors?: ResolvedTeamMember[];
+}
+
+export function FinanceCoursePageDesignPreview({
+  siteSettings,
+  mentors = [],
+}: FinanceCoursePageDesignPreviewProps) {
   const [selectedMode, setSelectedMode] = useState<
     "Offline Campus" | "Hybrid Track"
   >("Offline Campus");
@@ -228,11 +238,15 @@ export function FinanceCoursePageDesignPreview() {
       <FinOurCourse />
       <FinOurHighlights />
       <FinCareerPath />
-      <FinMentors />
+      <FinMentors cmsMentors={mentors} />
       <FinCertification />
       <FinSkillsSection />
       <FinFaqSection />
-      <FinContact />
+      <FinContact
+        phone={siteSettings?.phoneDisplay}
+        phoneHref={siteSettings?.whatsappDigits}
+        email={siteSettings?.email}
+      />
     </div>
   );
 }

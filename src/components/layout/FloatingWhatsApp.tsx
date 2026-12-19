@@ -52,23 +52,36 @@ function OfficialWhatsAppIcon({ className = "w-6 h-6" }: { className?: string })
 
 interface FloatingWhatsAppProps {
   whatsappNumber?: string;
+  whatsappHref?: string;
   questions?: WhatsAppQuestion[];
 }
 
 export function FloatingWhatsApp({
   whatsappNumber = "916235999666",
+  whatsappHref,
   questions = DEFAULT_WHATSAPP_QUESTIONS,
 }: FloatingWhatsAppProps) {
   const [open, setOpen] = useState(false);
   const isDraggingRef = useRef(false);
 
-  const sanitizedNumber = whatsappNumber.replace(/\D/g, "");
+  const sanitizedNumber = whatsappNumber.replace(/\D/g, "") || "916235999666";
+
+  const buildWhatsAppUrl = (message: string) => {
+    if (whatsappHref) {
+      try {
+        const parsed = new URL(whatsappHref);
+        parsed.searchParams.set("text", message);
+        return parsed.toString();
+      } catch {
+        const separator = whatsappHref.includes("?") ? "&" : "?";
+        return `${whatsappHref}${separator}text=${encodeURIComponent(message)}`;
+      }
+    }
+    return `https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(message)}`;
+  };
 
   const redirectToWhatsApp = (message: string) => {
-    const url = `https://wa.me/${sanitizedNumber}?text=${encodeURIComponent(
-      message
-    )}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(buildWhatsAppUrl(message), "_blank", "noopener,noreferrer");
     setOpen(false);
   };
 

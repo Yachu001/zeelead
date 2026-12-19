@@ -3,98 +3,16 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Plus, Sparkles, Compass } from "lucide-react";
+import type { ResolvedTeamMember } from "@/lib/teamMembers";
 
-export interface TeamMember {
-  id: string;
-  name: string;
-  role: string;
-  track: string;
-  bio: string;
-  avatar: string;
+const FALLBACK_AVATAR =
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=85";
+
+export interface MeetOurTeamSectionProps {
+  members?: ResolvedTeamMember[];
 }
 
-const DUMMY_TEAM: TeamMember[] = [
-  {
-    id: "arjun-nair",
-    name: "Arjun Nair",
-    role: "Lead Hardware & Diagnostics Team",
-    track: "Mobile & Laptop Service",
-    bio: "Guides learners through chip-level troubleshooting, schematic reading, and real bench diagnostics.",
-    avatar:
-      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "meera-menon",
-    name: "Meera Menon",
-    role: "Senior Finance & Accounting Team",
-    track: "Corporate Finance",
-    bio: "Focuses on practical bookkeeping, financial reporting workflows, and real-world ledger accuracy.",
-    avatar:
-      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "rohan-das",
-    name: "Rohan Das",
-    role: "Operations & Administration Team",
-    track: "Management & Admin",
-    bio: "Supports learners on workplace coordination, business documentation, and structured office execution.",
-    avatar:
-      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "fathima-sherin",
-    name: "Fathima Sherin",
-    role: "Academic Curriculum & Lab Lead",
-    track: "Practical Labs",
-    bio: "Designs hands-on lab checklists and weekly review milestones so every learner builds steady habits.",
-    avatar:
-      "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "karthik-pillai",
-    name: "Karthik Pillai",
-    role: "Career Readiness & Coaching Team",
-    track: "Career Guidance",
-    bio: "Prepares trainees for practical assessments, clear workplace communication, and career transitions.",
-    avatar:
-      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "ananya-krishnan",
-    name: "Ananya Krishnan",
-    role: "Systems & Workflow Specialist",
-    track: "Hybrid & Digital Tools",
-    bio: "Supports structured digital documentation, tracking tools, and hybrid learning workflows.",
-    avatar:
-      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "salman-faris",
-    name: "Salman Faris",
-    role: "Technical Lab Instructor",
-    track: "Hardware Bench",
-    bio: "Helps learners master safe tool handling, component testing, and step-by-step fault isolation.",
-    avatar:
-      "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=85",
-  },
-  {
-    id: "divya-joseph",
-    name: "Divya Joseph",
-    role: "Student Success & Counselling Lead",
-    track: "Learner Support",
-    bio: "Provides individualized progress check-ins and helps students stay aligned with their goals.",
-    avatar:
-      "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=85",
-  },
-];
-
-interface MeetOurTeamSectionProps {
-  members?: TeamMember[];
-}
-
-export function MeetOurTeamSection({
-  members = DUMMY_TEAM,
-}: MeetOurTeamSectionProps) {
+export function MeetOurTeamSection({ members = [] }: MeetOurTeamSectionProps) {
   const [openMobileId, setOpenMobileId] = useState<string | null>(null);
 
   if (!members || members.length === 0) return null;
@@ -107,7 +25,7 @@ export function MeetOurTeamSection({
     <section
       id="meet-our-team"
       data-navbar-theme="dark"
-      className="relative w-full py-16 sm:py-24 lg:py-28 px-4 sm:px-8 lg:px-16 bg-[#152B23] text-[#F8F7E6] border-t border-[#C8A065]/30 overflow-hidden"
+      className="relative w-full scroll-mt-24 py-16 sm:py-24 lg:py-28 px-4 sm:px-8 lg:px-16 bg-[#152B23] text-[#F8F7E6] border-t border-[#C8A065]/30 overflow-hidden"
     >
       {/* Subtle Top Brand Glow */}
       <div
@@ -145,6 +63,19 @@ export function MeetOurTeamSection({
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
           {members.map((member, index) => {
             const isMobileOpen = openMobileId === member.id;
+            const roleLabel = member.title || "Team Member";
+            const metaLine = [
+              member.department,
+              member.experience ? `${member.experience}` : null,
+            ]
+              .filter(Boolean)
+              .join(" • ");
+            const detailsText =
+              member.bio ||
+              (member.expertise.length > 0
+                ? member.expertise.join(" • ")
+                : member.qualification) ||
+              "";
 
             return (
               <motion.article
@@ -165,7 +96,7 @@ export function MeetOurTeamSection({
               >
                 {/* Portrait: B&W by default -> Color on Plus open (mobile) or Hover (sm+) */}
                 <img
-                  src={member.avatar}
+                  src={member.imageUrl || FALLBACK_AVATAR}
                   alt={member.name}
                   className={`w-full h-full object-cover object-top contrast-110 transition-all duration-500 ${
                     isMobileOpen
@@ -197,9 +128,7 @@ export function MeetOurTeamSection({
                   />
                 </button>
 
-                {/* Bottom-to-Mid Dark Gradient Overlay:
-                    - Mobile (< sm): controlled by Plus button click
-                    - sm and up: controlled by hover */}
+                {/* Bottom-to-Mid Dark Gradient Overlay */}
                 <div
                   aria-hidden="true"
                   className={`pointer-events-none absolute inset-x-0 bottom-0 h-[62%] sm:h-[56%] bg-gradient-to-t from-[#071A10] via-[#071A10]/92 to-transparent transition-opacity duration-350 ${
@@ -209,7 +138,7 @@ export function MeetOurTeamSection({
                   }`}
                 />
 
-                {/* Default Bottom Name & Role (Hidden when overlay is active) */}
+                {/* Default Bottom Name & Title */}
                 <div
                   className={`pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-5 z-10 transition-all duration-350 ease-out ${
                     isMobileOpen
@@ -222,12 +151,12 @@ export function MeetOurTeamSection({
                       {member.name}
                     </h3>
                     <p className="text-[11px] sm:text-xs font-semibold text-[#EDD2A2] truncate">
-                      {member.role}
+                      {roleLabel}
                     </p>
                   </div>
                 </div>
 
-                {/* Expanded Content (Moves Up With Track & Bio on Plus Click for < sm, or Hover for sm+) */}
+                {/* Expanded Content */}
                 <div
                   className={`pointer-events-none absolute inset-x-0 bottom-0 p-3 sm:p-5 z-20 transition-all duration-350 ease-out space-y-1.5 sm:space-y-2 ${
                     isMobileOpen
@@ -240,19 +169,23 @@ export function MeetOurTeamSection({
                       {member.name}
                     </h3>
                     <p className="text-[10px] sm:text-xs font-semibold text-[#EDD2A2] truncate">
-                      {member.role}
+                      {roleLabel}
                     </p>
                   </div>
 
                   <div className="pt-1.5 sm:pt-2 border-t border-[#84CDA7]/25 space-y-1 sm:space-y-1.5">
-                    <div className="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#84CDA7]">
-                      <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-                      <span className="truncate">{member.track}</span>
-                    </div>
+                    {metaLine && (
+                      <div className="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#84CDA7]">
+                        <Compass className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+                        <span className="truncate">{metaLine}</span>
+                      </div>
+                    )}
 
-                    <p className="text-[10.5px] sm:text-xs text-[#F8F7E6]/90 leading-snug sm:leading-relaxed line-clamp-3">
-                      {member.bio}
-                    </p>
+                    {detailsText && (
+                      <p className="text-[10.5px] sm:text-xs text-[#F8F7E6]/90 leading-snug sm:leading-relaxed line-clamp-3">
+                        {detailsText}
+                      </p>
+                    )}
                   </div>
                 </div>
               </motion.article>
