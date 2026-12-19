@@ -1,5 +1,12 @@
 import { defineField, defineType } from "sanity";
 
+const CATEGORY_LABELS: Record<string, string> = {
+  infrastructure: "Infrastructure",
+  events: "Events",
+  festivals: "Festivals",
+  "campus-life": "Campus Life",
+};
+
 export const galleryItem = defineType({
   name: "galleryItem",
   title: "Gallery Item",
@@ -49,7 +56,7 @@ export const galleryItem = defineType({
       description:
         "Controls the display order inside the selected category (lower numbers appear first, e.g., 1, 2, 3).",
       initialValue: 1,
-      validation: (Rule) => Rule.min(1).integer(),
+      validation: (Rule) => Rule.min(0).integer(),
     }),
     defineField({
       name: "isVisible",
@@ -62,7 +69,8 @@ export const galleryItem = defineType({
       name: "featured",
       title: "Featured (Wide Card)",
       type: "boolean",
-      description: "Makes this card span 2 columns in the grid when a category has 4+ photos.",
+      description:
+        "Makes this card span 2 columns in the grid when a category has 4+ photos.",
       initialValue: false,
     }),
     defineField({
@@ -82,18 +90,12 @@ export const galleryItem = defineType({
     },
     prepare({ title, categoryId, categoryOrder, isVisible, media }) {
       const categoryLabel =
-        categoryId === "infrastructure"
-          ? "Infrastructure"
-          : categoryId === "events"
-            ? "Events"
-            : categoryId === "festivals"
-              ? "Festivals"
-              : categoryId === "campus-life"
-                ? "Campus Life"
-                : categoryId || "Uncategorized";
+        (categoryId && CATEGORY_LABELS[categoryId]) ||
+        categoryId ||
+        "Uncategorized";
       const status = isVisible === false ? "Hidden" : "Visible";
       return {
-        title,
+        title: title || "Untitled",
         subtitle: `${categoryLabel} • #${categoryOrder ?? 999} • ${status}`,
         media,
       };
