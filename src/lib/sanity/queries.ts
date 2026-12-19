@@ -42,13 +42,16 @@ export interface SanityJobOpening {
   _id: string;
   jobId?: string;
   title: string;
+  category?: string;
   department?: string;
   employmentType?: string;
+  mode?: string;
   location?: string;
   experience?: string;
   summary?: string;
   responsibilities?: string[];
   qualifications?: string[];
+  isActive?: boolean;
   isOpen?: boolean;
 }
 
@@ -137,7 +140,7 @@ export async function fetchOpenJobs(): Promise<SanityJobOpening[]> {
   if (!isSanityConfigured || !sanityClient) return [];
   try {
     return await sanityClient.fetch(
-      `*[_type == "jobOpening" && isOpen != false] | order(_createdAt desc)`,
+      `*[_type == "jobOpening" && isActive != false && isOpen != false] | order(_createdAt desc)`,
       {},
       { cache: "no-store" }
     );

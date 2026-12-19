@@ -1,21 +1,23 @@
-import type React from "react";
-import { defineField, defineType } from "sanity";
+import { defineField, defineType, type InputProps } from "sanity";
 
-interface FieldGuideProps {
+interface FieldGuideWrapperProps {
   title: string;
   description: string;
-  renderDefault: (props: unknown) => React.ReactNode;
+  inputProps: InputProps;
 }
 
-function FieldGuideInput(props: FieldGuideProps) {
-  const { title, description, renderDefault } = props;
+function FieldGuideInput({
+  title,
+  description,
+  inputProps,
+}: FieldGuideWrapperProps) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
       <div
         style={{
           padding: "10px 12px",
           borderRadius: "8px",
-          border: "1px solid rgba(200, 160, 101, 0.45)",
+          border: "1px solid rgba(43, 37, 29, 0.45)",
           background: "rgba(21, 43, 35, 0.05)",
           fontSize: "12px",
           lineHeight: 1.5,
@@ -24,7 +26,7 @@ function FieldGuideInput(props: FieldGuideProps) {
         <div style={{ fontWeight: 700, marginBottom: "2px" }}>{title}</div>
         <div>{description}</div>
       </div>
-      {renderDefault(props)}
+      {inputProps.renderDefault(inputProps)}
     </div>
   );
 }
@@ -62,13 +64,13 @@ export const teamMember = defineType({
       },
       initialValue: "Others",
       components: {
-        input: (props) =>
-          FieldGuideInput({
-            ...(props as unknown as FieldGuideProps),
-            title: "For Course Pages — Select Matching Course Department",
-            description:
-              "Each course page prioritizes members whose Department matches that course first (up to 4 items), and only fills remaining slots from other departments if fewer than 4 match.",
-          }),
+        input: (props) => (
+          <FieldGuideInput
+            inputProps={props}
+            title="For Course Pages — Select Matching Course Department"
+            description="Each course page prioritizes members whose Department matches that course first (up to 4 items), and only fills remaining slots from other departments if fewer than 4 match."
+          />
+        ),
       },
       validation: (Rule) => Rule.required(),
     }),
@@ -106,13 +108,13 @@ export const teamMember = defineType({
       type: "image",
       options: { hotspot: true },
       components: {
-        input: (props) =>
-          FieldGuideInput({
-            ...(props as unknown as FieldGuideProps),
-            title: "Image Upload Documentation",
-            description:
-              "Recommended: vertical 3:4 or 4:5 portrait (min 800×1000 px), framed waist-up with headroom. Transparent PNG cutouts (no background) work best for course mentor cards; use Hotspot to keep faces centered.",
-          }),
+        input: (props) => (
+          <FieldGuideInput
+            inputProps={props}
+            title="Image Upload Documentation"
+            description="Recommended: vertical 3:4 or 4:5 portrait (min 800×1000 px), framed waist-up with headroom. Transparent PNG cutouts (no background) work best for course mentor cards; use Hotspot to keep faces centered."
+          />
+        ),
       },
     }),
     defineField({
@@ -121,13 +123,13 @@ export const teamMember = defineType({
       type: "number",
       initialValue: 5,
       components: {
-        input: (props) =>
-          FieldGuideInput({
-            ...(props as unknown as FieldGuideProps),
-            title: "How Priority (0–10) Works",
-            description:
-              "Higher numbers display first (10 = top priority, 0 = lowest). Within a course page, matching-department members are sorted by Priority first, then ties use Display Order.",
-          }),
+        input: (props) => (
+          <FieldGuideInput
+            inputProps={props}
+            title="How Priority (0–10) Works"
+            description="Higher numbers display first (10 = top priority, 0 = lowest). Within a course page, matching-department members are sorted by Priority first, then ties use Display Order."
+          />
+        ),
       },
       validation: (Rule) => Rule.min(0).max(10).integer(),
     }),
@@ -137,13 +139,13 @@ export const teamMember = defineType({
       type: "boolean",
       initialValue: false,
       components: {
-        input: (props) =>
-          FieldGuideInput({
-            ...(props as unknown as FieldGuideProps),
-            title: "Home Page Visibility",
-            description:
-              "Turn ON to include this person in the Home page Meet Our Team section.",
-          }),
+        input: (props) => (
+          <FieldGuideInput
+            inputProps={props}
+            title="Home Page Visibility"
+            description="Turn ON to include this person in the Home page Meet Our Team section."
+          />
+        ),
       },
     }),
     defineField({
@@ -152,13 +154,13 @@ export const teamMember = defineType({
       type: "boolean",
       initialValue: true,
       components: {
-        input: (props) =>
-          FieldGuideInput({
-            ...(props as unknown as FieldGuideProps),
-            title: "About Page Visibility",
-            description:
-              "Turn ON to include this person in the About page team grid.",
-          }),
+        input: (props) => (
+          <FieldGuideInput
+            inputProps={props}
+            title="About Page Visibility"
+            description="Turn ON to include this person in the About page team grid."
+          />
+        ),
       },
     }),
     defineField({
@@ -174,20 +176,21 @@ export const teamMember = defineType({
         ],
       },
       components: {
-        input: (props) =>
-          FieldGuideInput({
-            ...(props as unknown as FieldGuideProps),
-            title: "Mentors / Course Pages Override",
-            description:
-              "Leave blank to rely on Department matching above. Select specific tracks only if a mentor should also be eligible for another course.",
-          }),
+        input: (props: InputProps) => (
+          <FieldGuideInput
+            inputProps={props}
+            title="Mentors / Course Pages Override"
+            description="Leave blank to rely on Department matching above. Select specific tracks only if a mentor should also be eligible for another course."
+          />
+        ),
       },
     }),
     defineField({
       name: "order",
       title: "Display Order (Tie-Breaker)",
       type: "number",
-      description: "Lower numbers appear first when two members share the same priority.",
+      description:
+        "Lower numbers appear first when two members share the same priority.",
     }),
   ],
   preview: {
